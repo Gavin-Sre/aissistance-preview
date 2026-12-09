@@ -1,7 +1,8 @@
 /* Showcase C · The index.
-   Six products as a contents page. One row is open at a time; opening a row animates its
-   height (with a measured value) while the page scroll is corrected every frame, so the
-   opened row's heading stays put, or glides up under the nav if it was low on the screen.
+   Nine products in four numbered groups, as a contents page. One group is expanded and one
+   row is open at a time; opening one animates the heights (measured values) while the page
+   scroll is corrected every frame, so the row or heading the visitor tapped stays put, or
+   glides up under the running head if it was off to one side of the screen.
    Each open row has a gold-line drawing, built in real pixels for the size of its box
    (so labels stay 13 px and readable on a phone), that plays its idea once and then holds,
    with one slow glint passing along a line now and then.
@@ -206,12 +207,12 @@
     /* sample palette for "your brand" (content, not site styling) */
     const SW = ['#F4EEE4', '#E4D8C6', '#C9B29A', '#B9C2AE', '#B39363', '#2B2722'];
 
-    /* ═════════════════════════ the six drawings ═════════════════════════
+    /* ═════════════════════════ the nine drawings ═════════════════════════
        Each takes { svg, W, H, cmp, id } (cmp = narrow box, stack things) and returns
        { dur, render(t), glint } where render is a pure function of time t in seconds. */
     const DRAW = {};
 
-    /* BRAND BOOK · a bottle; its colours, type, logo, photo style and tone lift out into a sheet */
+    /* BRAND BOOK · a bottle; its colours, type, logo and photo style lift out into a sheet, then into brand templates */
     DRAW.brand = ({ svg, W, H, cmp, id }) => {
       const P = defs(svg, id, W);
       const L = mk('g', svg);
@@ -241,7 +242,7 @@
       const headR = sh.w > 300 ? T(L, sh.x + sh.w - pad, sh.y + 27, 'LEARNED ONCE', 'si-tm is-dim', 'end') : null;
       const headLine = new S(L, hl(sh.x + pad, sh.y + hh, sh.x + sh.w - pad), 'is-faint', false);
       const y0 = sh.y + hh, rowH = (sh.h - hh - 4) / 5;
-      const NAMES = ['COLOURS', 'TYPE', 'LOGO', 'PHOTO STYLE', 'TONE'];
+      const NAMES = ['COLOURS', 'TYPE', 'LOGO', 'PHOTO STYLE', 'TEMPLATES'];
       const lw = Math.max(...NAMES.map((s) => tw(s, 'mono', 13))) + 14;
       const cx0 = sh.x + pad + lw, cw = sh.w - 2 * pad - lw;
       const labels = [], seps = [], pieces = [];
@@ -291,20 +292,25 @@
         }
         pieces.push({ g, fx: cx0 + (3 * fw + 2 * gp) / 2, fy: cy, sx: b.cx, sy: b.by - b.h * 0.36 });
       }
-      // tone words
+      // brand templates: a square and a wide layout, built from the pieces above
       {
-        const cy = cyOf(4), words = ['Calm', 'Clear', 'Warm'];
-        let fs = 18;
-        const width = (s) => words.reduce((a, w) => a + tw(w, 'jost', s), 0) + 2 * s * 1.2;
-        while (fs > 14 && width(fs) > cw) fs -= 1;
+        const cy = cyOf(4), gp = 8;
+        let fh = Math.min(rowH * 0.74, 54);
+        if (fh * 3 + gp > cw) fh = (cw - gp) / 3;
         const g = G(L);
-        let x = cx0;
-        words.forEach((w, k) => {
-          T(g.e, x, cy + fs * 0.34, w, 'si-tj is-cream', null, fs);
-          x += tw(w, 'jost', fs);
-          if (k < 2) { mk('path', g.e, { d: circ(x + fs * 0.6, cy, 1.5) }, 'si-dot is-mid'); x += fs * 1.2; }
+        const sq = R(cx0, cy - fh / 2, fh, fh), wd = R(cx0 + fh + gp, cy - fh / 2, fh * 2, fh);
+        [sq, wd].forEach((r, k) => {
+          mk('path', g.e, { d: rrd(r, 4) }, 'si-s is-thin');
+          const wide = k === 1;
+          const bb = bottle(wide ? r.x + r.w * 0.26 : r.x + r.w * 0.5, r.y + r.h * 0.86, r.h * 0.6);
+          mk('path', g.e, { d: outline(bb) }, 'si-s is-thin is-dim');
+          mk('path', g.e, { d: circ(r.x + 6.5, r.y + 6.5, 2) }, 'si-dot is-mid');
+          if (wide) {
+            mk('path', g.e, { d: hl(r.x + r.w * 0.52, r.y + r.h * 0.42, r.x + r.w * 0.88) }, 'si-s is-thin is-hi');
+            mk('path', g.e, { d: hl(r.x + r.w * 0.52, r.y + r.h * 0.6, r.x + r.w * 0.76) }, 'si-s is-thin is-faint');
+          }
         });
-        pieces.push({ g, fx: cx0 + width(fs) / 2, fy: cy, sx: b.cx, sy: b.label.y + b.label.h * 0.82 });
+        pieces.push({ g, fx: cx0 + (fh * 3 + gp) / 2, fy: cy, sx: b.cx, sy: b.label.y + b.label.h * 0.82 });
       }
       const flashes = pieces.map((p) => F(L, circ(p.sx, p.sy, 3.2), 'si-dot'));
 
@@ -334,6 +340,156 @@
             const s = lerp(0.28, 1, e);
             p.g.set('transform', `translate(${f(x)} ${f(y)}) scale(${s.toFixed(3)}) translate(${f(-p.fx)} ${f(-p.fy)})`);
           });
+        },
+      };
+    };
+
+    /* BRAND VOICE · what your brand has written becomes one voice (a gold waveform) with sub-voices;
+       then a new line of copy is read against it and scored */
+    function wave(x0, x1, cy, amp, cyc, ph) {
+      const n = Math.max(24, Math.round((x1 - x0) / 3));
+      let d = '';
+      for (let j = 0; j <= n; j++) {
+        const u = j / n, x = lerp(x0, x1, u);
+        const env = Math.pow(Math.sin(Math.PI * u), 0.85) * (0.62 + 0.38 * Math.sin(u * 6.1 + ph * 1.7));
+        d += (j ? 'L' : 'M') + f(x) + ' ' + f(cy + amp * env * Math.sin(2 * Math.PI * cyc * u + ph));
+      }
+      return d;
+    }
+    DRAW.voice = ({ svg, W, H, cmp, id }) => {
+      defs(svg, id, W);
+      const L = mk('g', svg);
+      const m = clamp(Math.min(W, H) * 0.06, 14, 30);
+      const mx = cmp ? m * 0.6 : m;
+      const LB = 22;
+      let zs, vc, sc;
+      if (!cmp) {
+        const cx = W * 0.36, gap = clamp(H * 0.08, 26, 44);
+        const vh = (H - 2 * mx - 2 * LB - gap) * 0.6;
+        vc = R(cx, mx + LB, W - mx - cx, vh);
+        sc = R(cx, vc.y + vc.h + gap + LB, vc.w, H - mx - (vc.y + vc.h + gap + LB));
+        zs = R(mx, vc.y, cx - mx - clamp(W * 0.07, 30, 56), vc.h);
+      } else {
+        const avail = H - 2 * mx - 3 * LB - 2 * 14;
+        zs = R(mx, mx + LB, W - 2 * mx, avail * 0.17);
+        vc = R(mx, zs.y + zs.h + 14 + LB, W - 2 * mx, avail * 0.5);
+        sc = R(mx, vc.y + vc.h + 14 + LB, W - 2 * mx, avail * 0.33);
+      }
+      // what you have written: three pages
+      const zl = T(L, zs.x, zs.y - 10, 'YOUR WRITING', 'si-tm is-dim');
+      const pages = [];
+      {
+        const n = 3;
+        let pw, ph, xs, ys;
+        if (!cmp) {
+          ph = Math.min(zs.h * 0.74, zs.w * 1.05); pw = Math.min(ph * 0.76, zs.w - 2 * 14);
+          const dx = Math.min(14, (zs.w - pw) / 2), dy = 12;
+          const x0 = zs.x + (zs.w - pw - 2 * dx) / 2, y0 = zs.y + (zs.h - ph - 2 * dy) / 2;
+          xs = [0, 1, 2].map((k) => x0 + k * dx); ys = [0, 1, 2].map((k) => y0 + k * dy);
+        } else {
+          const gp = 10; ph = zs.h; pw = Math.min(ph * 1.25, (zs.w - 2 * gp) / 3);
+          xs = [0, 1, 2].map((k) => zs.x + k * (pw + gp)); ys = [zs.y, zs.y, zs.y];
+        }
+        const LN = [[0.82, 0.6, 0.9, 0.7, 0.5], [0.66, 0.9, 0.74, 0.86, 0.4], [0.9, 0.7, 0.62, 0.84, 0.56]];
+        for (let k = 0; k < n; k++) {
+          const r = R(xs[k], ys[k], pw, ph);
+          const pad = Math.min(12, pw * 0.14), nl = cmp ? 3 : 5, ls = (r.h - 2 * pad) / (nl + 0.4);
+          const o = { fill: F(L, rrd(r, 6), 'si-f'), frame: new S(L, rrd(r, 6), k === n - 1 ? '' : 'is-dim', false), lines: [] };
+          for (let j = 0; j < nl; j++) o.lines.push(new S(L, hl(r.x + pad, r.y + pad + ls * (j + 0.6), r.x + pad + (r.w - 2 * pad) * LN[k][j]), j === 0 ? 'is-dim' : 'is-faint', false));
+          pages.push(o);
+        }
+      }
+      // the voice card
+      const vl_ = T(L, vc.x, vc.y - 10, 'YOUR VOICE', 'si-tm');
+      const vfill = F(L, rrd(vc, 14), 'si-f');
+      const vframe = new S(L, rrd(vc, 14));
+      const vp = clamp(vc.w * 0.05, 12, 22);
+      const tone = 'Calm · Clear · Warm', tfs = cmp ? 15 : 17;
+      const toneT = T(L, vc.x + vp, vc.y + vp + tfs * 0.8, tone, 'si-tj is-cream', null, tfs);
+      const mainY = vc.y + vp + tfs + (vc.h - vp - tfs) * (cmp ? 0.26 : 0.3);
+      const mainAmp = Math.min((vc.h - vp - tfs) * 0.16, 22);
+      const main = new S(L, wave(vc.x + vp, vc.x + vc.w - vp, mainY, mainAmp, cmp ? 7 : 9, 0.3), 'is-hi', 'is-hi');
+      const SUB = ['Product line', 'Market'];
+      const subW = Math.max(...SUB.map((x) => tw(x, 'text', 13))) + 14;
+      const subTop = mainY + mainAmp + (cmp ? 8 : 16), subH = (vc.y + vc.h - vp * 0.5 - subTop) / 2;
+      const subs = SUB.map((n, j) => {
+        const cy = subTop + subH * (j + 0.5);
+        return {
+          lab: T(L, vc.x + vp, cy + 4.5, n, 'si-tt is-dim', null, 13),
+          w: new S(L, wave(vc.x + vp + subW, vc.x + vc.w - vp, cy, Math.min(subH * 0.28, 11), (cmp ? 5 : 7) + j, 1.2 + j * 1.9), 'is-dim', false),
+        };
+      });
+      // links: writing → voice → new copy
+      let link1, link2;
+      if (!cmp) {
+        const ly = vc.y + vc.h / 2;
+        link1 = new S(L, hl(zs.x + zs.w + 6, ly, vc.x - 4), 'is-dim', false);
+        link2 = new S(L, vl(vc.x + vc.w - 28, vc.y + vc.h + 4, sc.y - 4), 'is-dim', false);
+      } else {
+        link1 = new S(L, vl(vc.x + vc.w - 22, zs.y + zs.h + 4, vc.y - 4), 'is-dim', false);
+        link2 = new S(L, vl(vc.x + vc.w - 22, vc.y + vc.h + 4, sc.y - 4), 'is-dim', false);
+      }
+      const pulse1 = F(L, circ(0, 0, 3), 'si-dot'), pulse2 = F(L, circ(0, 0, 3), 'si-dot');
+      // the new copy, scored
+      const sl = T(L, sc.x, sc.y - 10, 'NEW COPY, SCORED', 'si-tm is-dim');
+      const sfill = F(L, rrd(sc, 12), 'si-f');
+      const sframe = new S(L, rrd(sc, 12), 'is-dim', false);
+      const sp = clamp(sc.w * 0.05, 12, 20);
+      const COPY = 'A calm, clear serum for every day.';
+      const cfs = cmp ? 16 : 19;
+      const meterH = 30;
+      const clines = wrapEven(COPY, 'jost', cfs, sc.w - 2 * sp);
+      const textH = clines.length * cfs * 1.3;
+      const ty0 = sc.y + Math.max(sp, (sc.h - meterH - textH) / 2 - 2) + cfs * 0.85;
+      const ctext = clines.map((x, k) => T(L, sc.x + sp, ty0 + k * cfs * 1.3, x, 'si-tj', null, cfs));
+      const unders = clines.map((x, k) => new S(L, hl(sc.x + sp, ty0 + k * cfs * 1.3 + 6, sc.x + sp + tw(x, 'jost', cfs)), 'is-hi is-thin', false));
+      const myy = sc.y + sc.h - sp - 6;
+      const okW = tw('ON VOICE', 'mono', 13) + 30;
+      const mx0 = sc.x + sp, mx1 = sc.x + sc.w - sp - okW - 10;
+      const track = new S(L, hl(mx0, myy, mx1), 'is-faint', false);
+      let tk = '';
+      for (let j = 0; j <= 4; j++) tk += vl(lerp(mx0, mx1, j / 4), myy - 3, myy + 3);
+      const ticks = new S(L, tk, 'is-faint is-thin', false);
+      const fillTo = 0.86;
+      const mfill = new S(L, hl(mx0, myy, lerp(mx0, mx1, fillTo)), 'is-hi is-bold', 'is-hi');
+      const knob = F(L, circ(mx0, myy, 4.5), 'si-dot');
+      const okG = G(L);
+      const kx = mx1 + 20, ky = myy;
+      mk('path', okG.e, { d: circ(kx, ky, 8.5) }, 'si-s is-hi');
+      mk('path', okG.e, { d: `M${f(kx - 3.8)} ${f(ky + 0.3)}l2.6 2.6 5-5.4` }, 'si-s is-hi');
+      const okT = T(L, kx + 15, ky + 4.5, 'ON VOICE', 'si-tm is-hi');
+      const along = (S_, e, P_) => { if (P_.op(e > 0 && e < 1 ? bell(e, 0, 1) : 0)) { const el = S_.m.e, pt = el.getPointAtLength(el.getTotalLength() * e); P_.set('d', circ(pt.x, pt.y, 3)); } };
+      return {
+        dur: 4.7,
+        glint: main.dd,
+        render(t) {
+          zl.op(es(t, 0, 0.35));
+          pages.forEach((o, k) => {
+            const a = 0.05 + k * 0.16;
+            o.fill.op(es(t, a, a + 0.4) * 0.95);
+            o.frame.show(es(t, a, a + 0.6));
+            o.lines.forEach((l, j) => l.show(es(t, a + 0.3 + j * 0.05, a + 0.6 + j * 0.05)));
+          });
+          const e1 = es(t, 0.95, 1.45);
+          link1.show(e1); along(link1, e1, pulse1);
+          vl_.op(es(t, 1.15, 1.5));
+          vfill.op(es(t, 1.2, 1.6) * 0.95);
+          vframe.show(es(t, 1.2, 1.8));
+          main.show(es(t, 1.5, 2.45));
+          toneT.op(es(t, 2.1, 2.5));
+          subs.forEach((o, j) => { o.lab.op(es(t, 2.35 + j * 0.15, 2.7 + j * 0.15)); o.w.show(es(t, 2.4 + j * 0.15, 3.0 + j * 0.15)); });
+          const e2 = es(t, 2.95, 3.35);
+          link2.show(e2); along(link2, e2, pulse2);
+          sl.op(es(t, 3.1, 3.4));
+          sfill.op(es(t, 3.1, 3.45) * 0.95);
+          sframe.show(es(t, 3.1, 3.6));
+          ctext.forEach((x) => x.op(es(t, 3.25, 3.55)));
+          unders.forEach((u, k) => u.show(es(t, 3.5 + k * 0.25, 3.85 + k * 0.25)));
+          track.show(es(t, 3.4, 3.7)); ticks.show(es(t, 3.45, 3.75));
+          const mf = es(t, 3.85, 4.4);
+          mfill.d(hl(mx0, myy, lerp(mx0, lerp(mx0, mx1, fillTo), mf))).show(mf > 0.004 ? 1 : 0);
+          knob.set('d', circ(lerp(mx0, lerp(mx0, mx1, fillTo), mf), myy, 4.5)).op(es(t, 3.8, 3.95));
+          okG.op(es(t, 4.3, 4.6)); okT.op(es(t, 4.35, 4.65));
         },
       };
     };
@@ -463,35 +619,54 @@
       };
     };
 
-    /* AI IMAGE STUDIO · one product photo recomposes into five sizes, labelled by ratio */
+    /* AI IMAGE STUDIO · one product photo recomposes into five sizes, labelled by ratio; then a sheet
+       of offers stamps one campaign template onto every size (campaign frames) */
     DRAW.image = ({ svg, W, H, cmp, id }) => {
       const P = defs(svg, id, W);
       const L = mk('g', svg);
       const m = clamp(Math.min(W, H) * 0.06, 14, 30);
       const RAT = [['1:1', 1], ['4:5', 0.8], ['9:16', 0.5625], ['16:9', 16 / 9], ['4:1', 4]];
-      const rows = cmp ? [[0, 1, 2], [3], [4]] : [[0, 1, 2, 3], [4]];
+      const SR = cmp ? 1.12 : 1.3;                       // the offer sheet's width : height
+      const ra = (i) => (i === 'S' ? SR : RAT[i][1]);
+      const rows = cmp ? [[0, 1, 2], [3, 'S'], [4]] : [[0, 1, 2, 3], ['S', 4]];
       const LBL = 26, gap = clamp(W * 0.024, 10, 18);
       const mx = cmp ? m * 0.6 : m;
-      let hs = rows.map((row) => (W - 2 * mx - gap * (row.length - 1)) / row.reduce((s, i) => s + RAT[i][1], 0));
+      let hs = rows.map((row) => (W - 2 * mx - gap * (row.length - 1)) / row.reduce((s, i) => s + ra(i), 0));
       if (!cmp) hs[1] = Math.min(hs[1], hs[0] * 0.8);
       else { hs[1] = Math.min(hs[1], hs[0] * 0.95); hs[2] = Math.min(hs[2], hs[0] * 0.62); }
       const tot = (a) => a.reduce((s, h) => s + h, 0) + rows.length * LBL + gap * (rows.length - 1);
       const k = Math.min(1, (H - 2 * m * 0.8) / tot(hs));
       hs = hs.map((h) => h * k);
-      const slots = [];
+      const slots = {};
       let y = (H - tot(hs)) / 2;
       rows.forEach((row, ri) => {
-        const h = hs[ri], rw = row.reduce((s, i) => s + RAT[i][1] * h, 0) + gap * (row.length - 1);
+        const h = hs[ri], rw = row.reduce((s, i) => s + ra(i) * h, 0) + gap * (row.length - 1);
         let x = (W - rw) / 2;
-        row.forEach((i) => { slots[i] = R(x, y, RAT[i][1] * h, h); x += RAT[i][1] * h + gap; });
+        row.forEach((i) => { slots[i] = R(x, y, ra(i) * h, h); x += ra(i) * h + gap; });
         y += h + LBL + gap;
       });
       const sw = Math.min(cmp ? W * 0.7 : W * 0.46, ((H - 2 * m) * 0.78 * 4) / 3);
       const src = R((W - sw) / 2, (H - (sw * 3) / 4) / 2, sw, (sw * 3) / 4);
       const sun = new S(L, circ(src.x + src.w / 2, src.y + src.h * 0.5, src.h * 0.3), 'is-faint', false);
       const srcPool = F(L, `M${f(src.x + src.w * 0.15)} ${f(src.y + src.h * 0.86)}a${f(src.w * 0.35)} ${f(src.h * 0.06)} 0 1 0 ${f(src.w * 0.7)} 0a${f(src.w * 0.35)} ${f(src.h * 0.06)} 0 1 0 ${f(-src.w * 0.7)} 0Z`, '', { fill: P.pool });
+      const srcLab = T(L, src.x, src.y - 12, 'YOUR PRODUCT PHOTO', 'si-tm is-dim');
       const rad = (r) => Math.min(8, Math.min(r.w, r.h) * 0.08);
       const plinthD = (r, fb) => (r.w / r.h > 1.4 ? hl(r.x + r.w * 0.05, fb.by, fb.cx + fb.h * 0.6) : hl(r.x + r.w * 0.08, fb.by, r.x + r.w * 0.92));
+      // the offer sheet
+      const so = slots.S, OF = ['Gift set', 'Bundle', 'New in'];
+      const sFill = F(L, rrd(so, rad(so)), 'si-f');
+      const sFrame = new S(L, rrd(so, rad(so)), 'is-dim', false);
+      const sLab = T(L, so.x, so.y + so.h + 19, 'OFFERS', 'si-tm is-dim');
+      const orh = so.h / 3;
+      const offers = OF.map((txt, j) => {
+        const cy = so.y + orh * (j + 0.5);
+        return {
+          sep: j ? new S(L, hl(so.x + 8, so.y + orh * j, so.x + so.w - 8), 'is-faint is-thin', false) : null,
+          dot: F(L, circ(so.x + 14, cy, 3), 'si-dot'),
+          txt: T(L, so.x + 25, cy + 4.5, txt, 'si-tt', null, 13),
+          hi: F(L, rrd(R(so.x + 4, so.y + orh * j + 3, so.w - 8, orh - 6), 5), 'si-f is-wash'),
+        };
+      });
       const O = [];
       for (let i = 0; i < 5; i++) {
         const fb = fitB(src, 0.92), bb = bottle(fb.cx, fb.by, fb.h);
@@ -502,28 +677,55 @@
         o.bot = mkBottle(L, bb, i === 4);
         const s = slots[i];
         o.lbl = T(L, s.x, s.y + s.h + 19, RAT[i][0], 'si-tm is-dim');
+        // the campaign template, stamped on later: headline, line and offer
         if (RAT[i][1] > 1.5) {
           const x0 = s.x + s.w * 0.52, x1 = s.x + s.w * 0.9;
+          const pill = R(x0, s.y + s.h * 0.64, Math.min(s.w * 0.16, 80), Math.max(8, s.h * 0.13));
           o.hd = [
             new S(L, hl(x0, s.y + s.h * 0.36, x1), 'is-bold', false),
             new S(L, hl(x0, s.y + s.h * 0.52, lerp(x0, x1, 0.62)), 'is-dim', false),
-            new S(L, rrd(R(x0, s.y + s.h * 0.64, Math.min(s.w * 0.16, 80), Math.max(8, s.h * 0.13)), s.h * 0.065), 'is-hi', false),
           ];
+          o.badgeF = F(L, rrd(pill, pill.h / 2), '', { fill: P.gold });
+          o.badge = new S(L, rrd(pill, pill.h / 2), 'is-hi', false);
+        } else {
+          const u = Math.min(s.w, s.h), br = u * 0.085;
+          o.hd = [
+            new S(L, hl(s.x + s.w * 0.14, s.y + s.h * 0.1, s.x + s.w * 0.6), 'is-bold', false),
+            new S(L, hl(s.x + s.w * 0.14, s.y + s.h * 0.1 + Math.max(6, u * 0.07), s.x + s.w * 0.42), 'is-dim is-thin', false),
+          ];
+          const bc = { x: s.x + s.w - br - u * 0.08, y: s.y + br + u * 0.08 };
+          o.badgeF = F(L, circ(bc.x, bc.y, br), '', { fill: P.gold });
+          o.badge = new S(L, circ(bc.x, bc.y, br), 'is-hi', false);
         }
         O.push(o);
       }
       const drawer = O[4];
+      const ST = 3.45, SS = 0.2;     // template stamps, one size after another
       return {
-        dur: 3.5,
+        dur: ST + 4 * SS + 0.6,
         glint: rrd(slots[4], rad(slots[4])),
         render(t) {
           sun.show(es(t, 0.3, 1.0), 1 - seg(t, 1.3, 1.7));
           srcPool.op(es(t, 0, 0.8) * (1 - seg(t, 1.35, 1.8)));
+          srcLab.op(es(t, 0.1, 0.5) * (1 - seg(t, 1.25, 1.55)));
+          sFill.op(es(t, 2.75, 3.1) * 0.95);
+          sFrame.show(es(t, 2.75, 3.25));
+          sLab.op(es(t, 2.9, 3.25));
+          offers.forEach((r, j) => {
+            const a = 2.95 + j * 0.09;
+            if (r.sep) r.sep.show(es(t, a, a + 0.3));
+            r.dot.op(es(t, a + 0.05, a + 0.3));
+            r.txt.op(es(t, a + 0.08, a + 0.38));
+            // the row lights while its offer is stamped
+            let h = 0;
+            O.forEach((o) => { if (o.i % 3 === j) h = Math.max(h, bell(t, ST + o.i * SS - 0.05, ST + o.i * SS + 0.45)); });
+            r.hi.op(h);
+          });
           O.forEach((o) => {
             const a = 1.4 + o.i * 0.08, e = es(t, a, a + 1.05);
             const before = t < 1.4;
             if (before && o !== drawer) {
-              o.fill.op(0); o.frame.show(0); o.plinth.show(0); stillBottle(o.bot, 0); o.lbl.op(0); if (o.hd) o.hd.forEach((h) => h.show(0));
+              o.fill.op(0); o.frame.show(0); o.plinth.show(0); stillBottle(o.bot, 0); o.lbl.op(0); o.hd.forEach((h) => h.show(0)); o.badge.show(0); o.badgeF.op(0);
               return;
             }
             const kk = Math.round(e * 2000);
@@ -546,7 +748,123 @@
             }
             const la = 2.45 + o.i * 0.08;
             o.lbl.op(es(t, la, la + 0.4));
-            if (o.hd) o.hd.forEach((h, k) => h.show(es(t, 2.6 + k * 0.12, 3.0 + k * 0.12)));
+            const sa = ST + o.i * SS;
+            o.hd.forEach((h, k) => h.show(es(t, sa + k * 0.08, sa + 0.36 + k * 0.08)));
+            o.badge.show(es(t, sa + 0.1, sa + 0.42));
+            o.badgeF.op(es(t, sa + 0.25, sa + 0.5));
+          });
+        },
+      };
+    };
+
+    /* MINI APPS · one click each: Product Swap puts your product into a banner;
+       AI Feature Cards makes feature cards, each one checked against a source */
+    DRAW.mini = ({ svg, W, H, cmp, id }) => {
+      const P = defs(svg, id, W);
+      const L = mk('g', svg);
+      const m = clamp(Math.min(W, H) * 0.06, 14, 30);
+      const mx = cmp ? m * 0.6 : m;
+      const LB = 24, gapB = cmp ? 24 : 34;
+      const avail = H - 2 * mx - 2 * LB - gapB;
+      const topH = avail * (cmp ? 0.47 : 0.5), botH = avail - topH;
+      // PRODUCT SWAP
+      const y1 = mx + LB;
+      const lab1 = T(L, mx, y1 - 10, 'PRODUCT SWAP', 'si-tm');
+      const arrowW = cmp ? 30 : 46;
+      const thW = Math.min(cmp ? W * 0.22 : W * 0.18, topH * 0.72), thH = Math.min(thW * 1.25, topH);
+      const banX = mx + thW + arrowW, banW = W - mx - banX, banH = Math.min(topH, banW / 1.7);
+      const ban = R(banX, y1 + (topH - banH) / 2, banW, banH);
+      const th = R(mx, ban.y + (banH - thH) / 2 - (cmp ? 0 : 8), thW, thH);
+      const thLab = cmp ? null : T(L, th.x, th.y + th.h + 20, 'Your product', 'si-tt is-dim', null, 13);
+      const thFill = F(L, rrd(th, 8), 'si-f');
+      const thFrame = new S(L, rrd(th, 8), 'is-dim', false);
+      const tb = fitB(R(th.x, th.y, th.w, th.h), 0.92);
+      const thBot = mkBottle(L, bottle(tb.cx, tb.by, tb.h), false);
+      const arrow = new S(L, `M${f(th.x + th.w + 8)} ${f(ban.y + ban.h / 2)}H${f(ban.x - 8)}M${f(ban.x - 13)} ${f(ban.y + ban.h / 2 - 5)}l5 5-5 5`, 'is-dim', false);
+      const banFill = F(L, rrd(ban, 10), 'si-f');
+      const banFrame = new S(L, rrd(ban, 10));
+      // the slot in the banner: another product (a plain jar) that gives way to yours
+      const slot = R(ban.x + ban.w * 0.06, ban.y + ban.h * 0.1, ban.w * 0.4, ban.h * 0.8);
+      const fb = fitB(slot, 0.95);
+      const jh = fb.h * 0.62, jw = jh * 0.82, jx = fb.cx - jw / 2, jy = fb.by - jh;
+      const jar = new S(L, rrd(R(jx, jy + jh * 0.2, jw, jh * 0.8), jw * 0.14) + rrd(R(jx + jw * 0.08, jy, jw * 0.84, jh * 0.18), 3), 'is-faint', false);
+      const plinth = new S(L, hl(slot.x + slot.w * 0.05, fb.by, slot.x + slot.w * 0.95), 'is-faint', false);
+      const pool = F(L, `M${f(fb.cx - slot.w * 0.38)} ${f(fb.by)}a${f(slot.w * 0.38)} ${f(fb.h * 0.08)} 0 1 0 ${f(slot.w * 0.76)} 0a${f(slot.w * 0.38)} ${f(fb.h * 0.08)} 0 1 0 ${f(-slot.w * 0.76)} 0Z`, '', { fill: P.pool });
+      const hx0 = ban.x + ban.w * 0.54, hx1 = ban.x + ban.w - ban.w * 0.07;
+      const head = [
+        new S(L, hl(hx0, ban.y + ban.h * 0.34, hx1), 'is-bold', false),
+        new S(L, hl(hx0, ban.y + ban.h * 0.48, lerp(hx0, hx1, 0.66)), 'is-dim', false),
+        new S(L, rrd(R(hx0, ban.y + ban.h * 0.62, Math.min(ban.w * 0.2, 86), Math.max(10, ban.h * 0.11)), Math.max(5, ban.h * 0.055)), 'is-hi', false),
+      ];
+      const mover = mkBottle(L, bottle(tb.cx, tb.by, tb.h));
+      const A0 = { cx: tb.cx, by: tb.by, h: tb.h }, A1 = { cx: fb.cx, by: fb.by, h: fb.h };
+      let mk_ = -1;
+      // AI FEATURE CARDS
+      const y2 = y1 + topH + gapB + LB;
+      const lab2 = T(L, mx, y2 - 10, 'AI FEATURE CARDS', 'si-tm');
+      const cg = cmp ? 8 : clamp(W * 0.025, 12, 18);
+      const cw = (W - 2 * mx - 2 * cg) / 3, ch = Math.min(botH, cw * (cmp ? 1.1 : 0.8));
+      const cy0 = y2 + (botH - ch) / 2;
+      const ICON = [
+        (x, y, r) => circ(x, y, r) + circ(x, y, r * 0.35),
+        (x, y, r) => leaf(x, y, r * 1.5),
+        (x, y, r) => `M${f(x)} ${f(y - r)}C${f(x + r * 0.9)} ${f(y - r * 0.1)} ${f(x + r * 0.9)} ${f(y + r)} ${f(x)} ${f(y + r)}C${f(x - r * 0.9)} ${f(y + r)} ${f(x - r * 0.9)} ${f(y - r * 0.1)} ${f(x)} ${f(y - r)}Z`,
+      ];
+      const cards = [0, 1, 2].map((i) => {
+        const r = R(mx + i * (cw + cg), cy0, cw, ch);
+        const pad = Math.min(12, cw * 0.11), ir = Math.min(9, ch * 0.08);
+        const o = {};
+        o.fill = F(L, rrd(r, 10), 'si-f');
+        o.frame = new S(L, rrd(r, 10), 'is-dim', false);
+        o.icon = new S(L, ICON[i](r.x + pad + ir, r.y + pad + ir, ir), 'is-hi is-thin', false);
+        const ly = r.y + pad + ir * 2 + Math.max(10, ch * 0.1);
+        const lsp = Math.max(9, ch * 0.09);
+        o.lines = [
+          new S(L, hl(r.x + pad, ly, r.x + r.w - pad - cw * 0.12), 'is-bold', false),
+          new S(L, hl(r.x + pad, ly + lsp * 1.25, r.x + r.w - pad), 'is-faint', false),
+          new S(L, hl(r.x + pad, ly + lsp * 2.1, r.x + r.w - pad - cw * 0.28), 'is-faint', false),
+        ];
+        const by = r.y + r.h - pad - 9;
+        o.div = new S(L, hl(r.x + pad, by - 15, r.x + r.w - pad), 'is-faint is-thin', false);
+        o.ok = G(L);
+        mk('path', o.ok.e, { d: circ(r.x + pad + 7.5, by, 7.5) }, 'si-s is-hi');
+        mk('path', o.ok.e, { d: `M${f(r.x + pad + 4)} ${f(by + 0.3)}l2.4 2.4 4.4-4.8` }, 'si-s is-hi');
+        o.src = T(L, r.x + pad + 21, by + 4.5, 'SOURCE', 'si-tm is-dim');
+        return o;
+      });
+      return {
+        dur: 4.7,
+        glint: rrd(ban, 10),
+        render(t) {
+          lab1.op(es(t, 0, 0.35));
+          thFill.op(es(t, 0.05, 0.45) * 0.95); thFrame.show(es(t, 0.05, 0.6));
+          if (thLab) thLab.op(es(t, 0.3, 0.6));
+          showBottle(thBot, t, 0.15, 0.8, 0.6);
+          banFill.op(es(t, 0.2, 0.6) * 0.95); banFrame.show(es(t, 0.2, 0.95));
+          plinth.show(es(t, 0.5, 0.9));
+          jar.show(es(t, 0.55, 1.0), 1 - es(t, 1.45, 1.85));
+          head.forEach((h, k) => h.show(es(t, 0.7 + k * 0.1, 1.1 + k * 0.1)));
+          arrow.show(es(t, 1.0, 1.3));
+          // your product travels into the banner along a soft arc
+          const e = es(t, 1.25, 2.15);
+          const kk = Math.round(e * 1500);
+          if (kk !== mk_) {
+            mk_ = kk;
+            const lift = Math.sin(Math.PI * e) * Math.min(40, ban.h * 0.22);
+            setBottle(mover, bottle(lerp(A0.cx, A1.cx, e), lerp(A0.by, A1.by, e) - lift, lerp(A0.h, A1.h, e)));
+          }
+          stillBottle(mover, t < 1.25 ? 0 : 1);
+          pool.op(es(t, 2.0, 2.4));
+          lab2.op(es(t, 2.3, 2.6));
+          cards.forEach((o, i) => {
+            const a = 2.4 + i * 0.32;
+            o.fill.op(es(t, a, a + 0.35) * 0.95);
+            o.frame.show(es(t, a, a + 0.5));
+            o.icon.show(es(t, a + 0.2, a + 0.55));
+            o.lines.forEach((l, k) => l.show(es(t, a + 0.25 + k * 0.06, a + 0.55 + k * 0.06)));
+            o.div.show(es(t, a + 0.4, a + 0.7));
+            o.src.op(es(t, a + 0.5, a + 0.8));
+            o.ok.op(es(t, a + 0.75, a + 1.0));
           });
         },
       };
@@ -676,14 +994,15 @@
       };
     };
 
-    /* AI RANK MONITOR · a shopper's question goes to five assistants; your brand lights up in some answers */
+    /* AI RANK MONITOR · a shopper's question goes to three assistants; your brand lights up in some answers */
     DRAW.rank = ({ svg, W, H, cmp, id }) => {
       const P = defs(svg, id, W);
       const L = mk('g', svg);
       const m = clamp(Math.min(W, H) * 0.06, 14, 30);
       const Q = 'Which serum is best for dry skin?';
-      const AS = ['ChatGPT', 'Gemini', 'Perplexity', 'Claude', 'Copilot'];
-      const LIT = [true, false, true, false, true];
+      const AS = ['ChatGPT', 'Gemini', 'Perplexity'];
+      const LIT = [true, false, true];
+      const NA = AS.length;
       const fs = cmp ? 18 : 23;
       let qx, qw, qy, rx0, rx1, ry0, ry1;
       if (!cmp) { qx = m; qw = W * 0.34 - m * 0.4; rx0 = W * 0.42; rx1 = W - m; ry0 = m + 6; ry1 = H - m - 50; }
@@ -698,7 +1017,7 @@
       const qfill = F(L, rrd(qr, 12), 'si-f');
       const qframe = new S(L, rrd(qr, 12));
       const qtext = qlines.map((s, k) => T(L, qx + qpad, qy + qpad + fs * 0.8 + k * fs * 1.28, '', 'si-tj', null, fs));
-      const rowH = (ry1 - ry0) / 5;
+      const rowH = (ry1 - ry0) / NA;
       const ry = (i) => ry0 + rowH * (i + 0.5);
       const spineX = cmp ? qx + 16 : (qx + qw + rx0) / 2 - 4;
       const nodeX = cmp ? spineX + 34 : rx0 + 16, nr = 14;
@@ -739,7 +1058,7 @@
         return o;
       });
       const cy = cmp ? H - m * 0.6 - 12 : H - m - 8;
-      const cnt = 'Named in 3 of 5';
+      const cnt = 'Named in 2 of 3';
       const cfs = cmp ? 17 : 19;
       const count = T(L, rx0, cy, cnt, 'si-tj', null, cfs);
       const tagX = rx0 + tw(cnt, 'jost', cfs) + 14, tagW = tw('ILLUSTRATION', 'mono', 13) + 16;
@@ -790,13 +1109,151 @@
       };
     };
 
-    /* AI COMMERCE AGENT · a request in plain words; the five tools light in turn and hand back work */
-    DRAW.agent = ({ svg, W, H, cmp, id }) => {
+    /* CONTENT ENGINE · research → plan → write → publish, and the published page is what an AI answer reads */
+    DRAW.content = ({ svg, W, H, cmp, id }) => {
       const P = defs(svg, id, W);
       const L = mk('g', svg);
       const m = clamp(Math.min(W, H) * 0.06, 14, 30);
+      const mx = cmp ? m * 0.6 : m;
+      const LB = 24;
+      const NAMES = ['RESEARCH', 'PLAN', 'WRITE', 'PUBLISH'];
+      const tiles = [];
+      let ans;
+      if (!cmp) {
+        const gap = clamp(W * 0.05, 26, 46);
+        const tw_ = (W - 2 * mx - 3 * gap) / 4, th = Math.min(tw_ * 1.12, H * 0.4);
+        const ah = clamp(H * 0.2, 74, 110), gap2 = clamp(H * 0.09, 34, 56);
+        const tot = LB + th + gap2 + LB + ah, y0 = (H - tot) / 2 + LB;
+        for (let i = 0; i < 4; i++) tiles.push(R(mx + i * (tw_ + gap), y0, tw_, th));
+        ans = R(mx, y0 + th + gap2 + LB, W - 2 * mx, ah);
+      } else {
+        const gap = 14, tw_ = (W - 2 * mx - gap) / 2;
+        const ah = clamp(H * 0.2, 66, 92), gap2 = 26;
+        const th = Math.min(tw_ * 0.7, (H - 2 * mx - 3 * LB - gap2 - ah - 18) / 2);
+        const tot = 2 * (LB + th) + 18 + gap2 + LB + ah, y0 = Math.max(mx, (H - tot) / 2) + LB;
+        tiles.push(R(mx, y0, tw_, th), R(mx + tw_ + gap, y0, tw_, th));
+        const y1 = y0 + th + 18 + LB;
+        tiles.push(R(mx, y1, tw_, th), R(mx + tw_ + gap, y1, tw_, th));
+        ans = R(mx, y1 + th + gap2 + LB, W - 2 * mx, ah);
+      }
+      const T_ = tiles.map((r, i) => {
+        const o = { r };
+        o.lab = T(L, r.x, r.y - 10, NAMES[i], 'si-tm' + (i === 3 ? '' : ' is-dim'));
+        o.fill = F(L, rrd(r, 10), 'si-f');
+        o.frame = new S(L, rrd(r, 10), i === 3 ? '' : 'is-dim', i === 3);
+        o.parts = [];
+        const pad = Math.min(14, r.w * 0.1), ix = r.x + pad, iy = r.y + pad, iw = r.w - 2 * pad, ih = r.h - 2 * pad;
+        if (i === 0) {
+          // sources: three pages fanned, one line found
+          const pw = iw * 0.6, ph = ih * 0.78, dx = (iw - pw) / 2, dy = (ih - ph) / 2;
+          for (let k = 0; k < 3; k++) {
+            const q = R(ix + k * dx, iy + (2 - k) * dy, pw, ph);
+            o.parts.push(new S(L, rrd(q, 4), k === 2 ? 'is-thin' : 'is-thin is-faint', false));
+            if (k === 2) {
+              o.inF = F(L, rrd(q, 4), 'si-f');
+              const ls = q.h / 5;
+              for (let j = 0; j < 4; j++) o.parts.push(new S(L, hl(q.x + 7, q.y + ls * (j + 0.8), q.x + q.w * [0.8, 0.6, 0.86, 0.5][j]), j === 2 ? 'is-hi is-bold' : 'is-faint', false));
+            }
+          }
+          // the front page and its marks sit on top: move them after their fill
+          const fr = o.parts.splice(2);
+          fr.forEach((p) => { L.appendChild(p.m.e); });
+          o.parts.push(...fr);
+        } else if (i === 1) {
+          // a calendar of topics
+          const cols = 5, rws = 3, cg = 4;
+          const cw = (iw - (cols - 1) * cg) / cols, chh = Math.min((ih - (rws - 1) * cg) / rws, cw * 0.9);
+          const gy = iy + (ih - (rws * chh + (rws - 1) * cg)) / 2;
+          const DOT = [[1, 0], [3, 0], [0, 1], [2, 1], [4, 2], [1, 2]];
+          for (let rr = 0; rr < rws; rr++) for (let c = 0; c < cols; c++) o.parts.push(new S(L, rrd(R(ix + c * (cw + cg), gy + rr * (chh + cg), cw, chh), 3), 'is-thin is-faint', false));
+          o.dots = DOT.map(([c, rr]) => F(L, circ(ix + c * (cw + cg) + cw / 2, gy + rr * (chh + cg) + chh / 2, Math.min(3.2, cw * 0.18)), 'si-dot'));
+        } else if (i === 2) {
+          // an article being written
+          const ls = ih / 6.2;
+          o.parts.push(new S(L, hl(ix, iy + ls * 0.7, ix + iw * 0.78), 'is-bold', false));
+          [0.95, 0.88, 1, 0.7, 0.9].forEach((k, j) => o.parts.push(new S(L, hl(ix, iy + ls * (2.1 + j * 0.85), ix + iw * k), j === 3 ? 'is-faint' : 'is-dim', false)));
+        } else {
+          // your site, live
+          const bar = iy + 10;
+          o.parts.push(new S(L, hl(r.x + 1, bar + 6, r.x + r.w - 1), 'is-faint', false));
+          o.dots = [0, 1, 2].map((k) => F(L, circ(ix + 3 + k * 9, bar - 1, 2.2), 'si-dot is-mid'));
+          const by = bar + 16, ls = (iy + ih - by) / 4.6;
+          o.parts.push(new S(L, hl(ix, by + ls * 0.6, ix + iw * 0.72), 'is-bold', false));
+          o.parts.push(new S(L, rrd(R(ix, by + ls * 1.4, iw * 0.34, ls * 2.6), 3), 'is-thin is-dim', false));
+          [0.95, 0.8, 0.9].forEach((k, j) => o.parts.push(new S(L, hl(ix + iw * 0.42, by + ls * (1.7 + j * 0.9), ix + iw * k), 'is-dim', false)));
+        }
+        return o;
+      });
+      // the joins between steps
+      const joins = [];
+      const c = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+      if (!cmp) {
+        for (let i = 0; i < 3; i++) {
+          const a = tiles[i], b = tiles[i + 1], y = a.y + a.h / 2;
+          joins.push(new S(L, `M${f(a.x + a.w + 6)} ${f(y)}H${f(b.x - 6)}M${f(b.x - 11)} ${f(y - 4.5)}l4.5 4.5-4.5 4.5`, 'is-dim', false));
+        }
+      } else {
+        const [a, b, cc, d] = tiles;
+        joins.push(new S(L, `M${f(a.x + a.w + 3)} ${f(c(a).y)}H${f(b.x - 3)}`, 'is-dim', false));
+        const my = b.y + b.h + 9;
+        joins.push(new S(L, poly([[c(b).x, b.y + b.h + 2], [c(b).x, my], [c(cc).x, my], [c(cc).x, cc.y - LB + 2]], 8), 'is-dim', false));
+        joins.push(new S(L, `M${f(cc.x + cc.w + 3)} ${f(c(cc).y)}H${f(d.x - 3)}`, 'is-dim', false));
+      }
+      const pulses = joins.map(() => F(L, circ(0, 0, 3), 'si-dot'));
+      // an AI answer that reads your page
+      const pub = tiles[3];
+      const al = T(L, ans.x, ans.y - 10, 'AN AI ANSWER', 'si-tm is-dim');
+      const afill = F(L, rrd(ans, 12), 'si-f');
+      const aframe = new S(L, rrd(ans, 12), 'is-dim', false);
+      const ap = clamp(ans.w * 0.04, 12, 20);
+      const chipTxt = 'Source: your site', chW = tw(chipTxt, 'text', 13) + 22, chH = 26;
+      const chip = R(ans.x + ans.w - ap - chW, ans.y + ap - 3, chW, chH);
+      const lw = ans.w - 2 * ap;
+      const als = (ans.h - 2 * ap) / 3;
+      const alines = [[1, Math.max(0.2, (chip.x - 16 - (ans.x + ap)) / lw)], [2, 0.94], [3, 0.62]].map(([j, k]) => new S(L, hl(ans.x + ap, ans.y + ap + als * (j - 0.5) + 4, ans.x + ap + lw * k), j === 3 ? 'is-faint' : 'is-dim', false));
+      const chipF = F(L, rrd(chip, chH / 2), '', { fill: P.gold });
+      const chipS = new S(L, rrd(chip, chH / 2), 'is-hi', 'is-hi');
+      const chipT = T(L, chip.x + chip.w / 2, chip.y + chH / 2 + 4.5, chipTxt, 'si-tt is-dark', 'middle', 13);
+      const lx = Math.min(c(pub).x, chip.x + chip.w / 2);
+      const link = new S(L, poly([[c(pub).x, pub.y + pub.h + 4], [c(pub).x, pub.y + pub.h + (ans.y - LB - pub.y - pub.h) / 2 + 4], [chip.x + chip.w / 2, pub.y + pub.h + (ans.y - LB - pub.y - pub.h) / 2 + 4], [chip.x + chip.w / 2, chip.y - 4]], 8), 'is-hi', false);
+      void lx;
+      const along = (S_, e, P_) => { if (P_.op(e > 0 && e < 1 ? bell(e, 0, 1) : 0)) { const el = S_.m.e, pt = el.getPointAtLength(el.getTotalLength() * e); P_.set('d', circ(pt.x, pt.y, 3)); } };
+      const STEP = 0.62;
+      return {
+        dur: 0.1 + 3 * STEP + 0.7 + 2.0,
+        glint: link.dd,
+        render(t) {
+          T_.forEach((o, i) => {
+            const a = 0.1 + i * STEP;
+            o.lab.op(es(t, a, a + 0.3));
+            o.fill.op(es(t, a, a + 0.35) * 0.95);
+            o.frame.show(es(t, a, a + 0.55));
+            if (o.inF) o.inF.op(es(t, a + 0.15, a + 0.4));
+            o.parts.forEach((p, k) => p.show(es(t, a + 0.15 + k * 0.03, a + 0.5 + k * 0.03)));
+            if (o.dots) o.dots.forEach((d, k) => d.op(es(t, a + 0.35 + k * 0.06, a + 0.55 + k * 0.06)));
+            if (i < 3) { const e = es(t, a + 0.45, a + 0.75); joins[i].show(e); along(joins[i], e, pulses[i]); }
+          });
+          const b = 0.1 + 3 * STEP + 0.55;
+          al.op(es(t, b, b + 0.3));
+          afill.op(es(t, b, b + 0.35) * 0.95);
+          aframe.show(es(t, b, b + 0.55));
+          alines.forEach((l, k) => l.show(es(t, b + 0.2 + k * 0.08, b + 0.55 + k * 0.08)));
+          link.show(es(t, b + 0.5, b + 1.05));
+          chipS.show(es(t, b + 0.95, b + 1.25));
+          const cf = es(t, b + 1.15, b + 1.45);
+          chipF.op(cf); chipT.op(cf);
+        },
+      };
+    };
+
+    /* AI COMMERCE AGENT · a request in plain words; the three groups of tools light in turn and hand back work */
+    DRAW.agent = ({ svg, W, H, cmp, id }) => {
+      defs(svg, id, W);
+      const L = mk('g', svg);
+      const m = clamp(Math.min(W, H) * 0.06, 14, 30);
       const Q = 'Get our new serum ready for the Christmas campaign, in every market.';
-      const TOOLS = [['brand', 'Brand Book'], ['pdp', 'AI PDP'], ['image', 'AI Image Studio'], ['video', 'AI Video Studio'], ['rank', 'AI Rank Monitor']];
+      const TOOLS = [['know', 'Know your brand', ['brand', 'voice']], ['make', 'Make the content', ['pdp', 'image', 'mini', 'video']], ['found', 'Get found by AI', ['rank', 'content']]];
+      const NT = TOOLS.length;
       const mx = cmp ? m * 0.6 : m;
       const fs = cmp ? 15 : 17, lh = fs * 1.45;
       const bx = mx, bw = W - 2 * mx, padL = 40;
@@ -805,8 +1262,8 @@
       // measure the whole block first so it can sit centred in the box
       const gapA = cmp ? 34 : 50;
       let th, total, rowsH, oh;
-      if (!cmp) { th = clamp(H * 0.19, 76, 100); oh = clamp(H * 0.15, 52, 80); total = 22 + bh + gapA + th + 30 + oh; }
-      else { rowsH = Math.min(H - (22 + bh + gapA) - mx, 5 * 52); total = 22 + bh + gapA + rowsH; }
+      if (!cmp) { th = clamp(H * 0.2, 84, 108); oh = clamp(H * 0.15, 52, 80); total = 22 + bh + gapA + th + 30 + oh; }
+      else { rowsH = Math.min(H - (22 + bh + gapA) - mx, NT * 74); total = 22 + bh + gapA + rowsH; }
       const top = Math.max(mx * 0.6, (H - total) / 2);
       const by = top + 22;
       const lab = T(L, bx, by - 11, 'YOUR TEAM ASKS', 'si-tm is-dim');
@@ -820,43 +1277,45 @@
       const tiles = [], outs = [];
       let bus, drops = [];
       if (!cmp) {
-        const gp = clamp(W * 0.018, 8, 14), cw = (bw - 4 * gp) / 5;
+        const gp = clamp(W * 0.022, 10, 18), cw = (bw - (NT - 1) * gp) / NT;
         const ty = by + bh + gapA, busY = ty - 20;
         const xs = TOOLS.map((_, i) => bx + i * (cw + gp) + cw / 2);
-        bus = new S(L, `M${f(W / 2)} ${f(by + bh)}V${f(busY)}M${f(xs[0])} ${f(busY)}H${f(xs[4])}`, 'is-dim', false);
-        TOOLS.forEach(([key, name], i) => {
+        bus = new S(L, `M${f(W / 2)} ${f(by + bh)}V${f(busY)}M${f(xs[0])} ${f(busY)}H${f(xs[NT - 1])}`, 'is-dim', false);
+        TOOLS.forEach(([key, name, keys], i) => {
           const r = R(bx + i * (cw + gp), ty, cw, th);
           drops.push(new S(L, vl(xs[i], busY, ty), 'is-hi', false));
-          tiles.push(mkTile(r, key, name, false));
-          const or = R(r.x, ty + th + 30, cw, oh);
+          tiles.push(mkTile(r, keys, name, false));
+          const ow = Math.min(cw, oh * 2.2), or = R(xs[i] - ow / 2, ty + th + 30, ow, oh);
           outs.push(mkOut(or, key, vl(xs[i], ty + th, or.y)));
         });
       } else {
-        const ty = by + bh + gapA, rh = rowsH / 5, spX = bx + 12;
-        bus = new S(L, `M${f(spX)} ${f(by + bh)}V${f(ty + rh * 4.5)}`, 'is-dim', false);
-        TOOLS.forEach(([key, name], i) => {
+        const ty = by + bh + gapA, rh = rowsH / NT, spX = bx + 12;
+        bus = new S(L, `M${f(spX)} ${f(by + bh)}V${f(ty + rh * (NT - 0.5))}`, 'is-dim', false);
+        TOOLS.forEach(([key, name, keys], i) => {
           const y = ty + rh * i;
           const r = R(spX + 18, y + 4, W - mx - (spX + 18), rh - 8);
           drops.push(new S(L, hl(spX, y + rh / 2, r.x), 'is-hi', false));
-          tiles.push(mkTile(r, key, name, true));
-          const ow = Math.min(58, r.h * 1.5);
-          const or = R(r.x + r.w - ow - 34, r.y + 5, ow, r.h - 10);
+          tiles.push(mkTile(r, keys, name, true));
+          const ow = Math.min(62, r.h * 1.3);
+          const or = R(r.x + r.w - ow - 34, r.y + 6, ow, r.h - 12);
           outs.push(mkOut(or, key, null));
         });
       }
-      function mkTile(r, key, name, row) {
+      /* a group tile: its name and the glyphs of its products */
+      function mkTile(r, keys, name, row) {
         const o = {};
         o.fill = F(L, rrd(r, 10), 'si-f');
         o.wash = F(L, rrd(r, 10), 'si-f is-wash');
         o.base = new S(L, rrd(r, 10), 'is-faint', false);
         o.lit = new S(L, rrd(r, 10), 'is-hi', true);
-        const gs = row ? Math.min(20, r.h * 0.5) : 24;
-        const gx = r.x + 12, gy = row ? r.y + (r.h - gs) / 2 : r.y + 12;
-        const gg = mk('g', L, { transform: `translate(${f(gx)} ${f(gy)}) scale(${(gs / 24).toFixed(3)})` });
-        o.glyph = new N(mk('path', gg, { d: GLYPH[key] || '' }, 'si-s is-thin'));
-        if (row) {
-          o.name = [T(L, gx + gs + 12, r.y + r.h / 2 + 5, name, 'si-tt', null, 14)];
-        } else {
+        const gs = row ? clamp(r.h * 0.3, 15, 20) : 22, gg = row ? 7 : 10;
+        const gx = r.x + 12, gy = row ? r.y + r.h - 10 - gs : r.y + 14;
+        o.glyphs = keys.map((k, j) => {
+          const g = mk('g', L, { transform: `translate(${f(gx + j * (gs + gg))} ${f(gy)}) scale(${(gs / 24).toFixed(3)})` });
+          return new N(mk('path', g, { d: GLYPH[k] || '' }, 'si-s is-thin'));
+        });
+        if (row) o.name = [T(L, gx, r.y + 21, name, 'si-tt', null, 14)];
+        else {
           const nl = wrap(name, 'text', 14, r.w - 24);
           o.name = nl.map((s, k) => T(L, r.x + 12, r.y + r.h - 14 - (nl.length - 1 - k) * 18, s, 'si-tt', null, 14));
         }
@@ -869,21 +1328,13 @@
         mk('path', g, { d: rrd(r, 8) }, 'si-f');
         mk('path', g, { d: rrd(r, 8) }, 'si-s is-dim');
         const cx = r.x + r.w / 2, cy = r.y + r.h / 2, u = Math.min(r.w, r.h * 1.4);
-        if (key === 'brand') {
+        if (key === 'know') {
           for (let k = 0; k < 3; k++) mk('path', g, { d: circ(cx - u * 0.18 + k * u * 0.18, cy - r.h * 0.08, u * 0.065), style: `fill:${SW[k + 2]}` }, 'si-sw');
           mk('path', g, { d: hl(cx - u * 0.24, cy + r.h * 0.2, cx + u * 0.24) }, 'si-s is-faint');
-        } else if (key === 'pdp') {
-          const pw = u * 0.2, ph = r.h * 0.56;
-          for (let k = 0; k < 3; k++) mk('path', g, { d: rrd(R(cx - pw * 1.35 + k * pw * 0.95, cy - ph / 2 + (1 - k) * 2, pw, ph), 2) }, 'si-f'), mk('path', g, { d: rrd(R(cx - pw * 1.35 + k * pw * 0.95, cy - ph / 2 + (1 - k) * 2, pw, ph), 2) }, 'si-s is-thin');
-        } else if (key === 'image') {
-          const hgt = r.h * 0.46;
+        } else if (key === 'make') {
+          const hgt = Math.min(r.h * 0.5, (r.w - 22) / 2.3625);
           let x = cx - (hgt * (1 + 0.8 + 0.5625) + 8) / 2;
           [1, 0.8, 0.5625].forEach((a) => { mk('path', g, { d: rrd(R(x, cy - hgt / 2, hgt * a, hgt), 2) }, 'si-s is-thin'); x += hgt * a + 4; });
-        } else if (key === 'video') {
-          const fw = u * 0.42, fh = r.h * 0.42;
-          mk('path', g, { d: rrd(R(cx - fw / 2, cy - fh / 2, fw, fh), 2) }, 'si-s is-thin');
-          mk('path', g, { d: hl(cx - fw / 2 - 4, cy - fh / 2 - 4, cx + fw / 2 + 4) + hl(cx - fw / 2 - 4, cy + fh / 2 + 4, cx + fw / 2 + 4) }, 'si-s is-thin is-faint');
-          mk('path', g, { d: `M${f(cx - 3)} ${f(cy - 4.5)}v9l7.5-4.5Z` }, 'si-dot');
         } else {
           [0.5, 0.78, 0.36].forEach((k, j) => mk('path', g, { d: hl(cx - u * 0.26, cy - r.h * 0.2 + j * r.h * 0.2, cx - u * 0.26 + u * 0.52 * k) }, j === 1 ? 'si-s is-hi' : 'si-s is-dim'));
         }
@@ -896,9 +1347,9 @@
         return o;
       }
       let tlen = -1;
-      const T0 = 2.55, STEP = 0.46;
+      const T0 = 2.55, STEP = 0.62;
       return {
-        dur: T0 + 4 * STEP + 0.95,
+        dur: T0 + (NT - 1) * STEP + 1.05,
         glint: bus.dd,
         render(t) {
           lab.op(es(t, 0, 0.35));
@@ -930,7 +1381,7 @@
             const on = es(t, a + 0.12, a + 0.36);
             o.lit.show(on);
             o.wash.op(on * (1 - 0.7 * es(t, a + 0.6, a + 1.1)));
-            o.glyph.op(0.55 + 0.45 * on);
+            o.glyphs.forEach((gl, j) => gl.op(0.5 + 0.5 * es(t, a + 0.14 + j * 0.07, a + 0.34 + j * 0.07)));
             const out = outs[i];
             if (out.link) out.link.show(es(t, a + 0.28, a + 0.48));
             const d = es(t, a + 0.34, a + 0.74);
@@ -999,17 +1450,32 @@
       }
     }
 
-    /* ═════════════════════════ the list ═════════════════════════ */
+    /* ═════════════════════════ groups and rows ═════════════════════════ */
+    const groups = [...root.querySelectorAll('.si-grp')].map((el, g) => ({
+      el, g,
+      btn: el.querySelector('.si-gbtn'),
+      panel: el.querySelector('.si-gpanel'),
+      list: el.querySelector('.si-gpanel > .si-list'),
+      peek: el.querySelector('.si-gpeek'),
+      peekIn: el.querySelector('.si-gpeek-in'),
+      items: [], last: -1,
+    }));
     const items = [...root.querySelectorAll('.si-item')].map((li, i) => ({
       li, i, key: li.dataset.key,
+      grp: groups[+li.closest('.si-grp').dataset.g],
       btn: li.querySelector('.si-row'),
       panel: li.querySelector('.si-panel'),
       inner: li.querySelector('.si-panel-in'),
       prog: li.querySelector('.si-prog > span'),
     }));
-    items.forEach((it) => { it.art = new Art(it); });
+    items.forEach((it) => { it.grp.items.push(it); it.art = new Art(it); });
     let openIdx = items.findIndex((it) => it.btn.getAttribute('aria-expanded') === 'true');
+    let openG = groups.findIndex((g) => g.btn.getAttribute('aria-expanded') === 'true');
+    if (openIdx >= 0) items[openIdx].grp.last = openIdx;
     const openArt = () => (openIdx >= 0 ? items[openIdx].art : null);
+    const run = root.querySelector('.si-run');
+    const tabs = [...root.querySelectorAll('.si-tab')];
+    const groupsEl = root.querySelector('.si-groups');
 
     /* one rAF loop for the open drawing and its glint */
     let raf = 0, last = 0;
@@ -1031,56 +1497,81 @@
       if (more) { raf = requestAnimationFrame(loop); }
     }
 
-    /* opening and closing, with the scroll corrected each frame */
+    /* Opening and closing. Every change (a row panel, a whole group, a group's folded names)
+       is a region whose height eases from a measured value to another, while the page scroll
+       is corrected each frame so the anchor (the row or heading the visitor acted on) stays
+       put, or glides up under the running head if it was off to one side of the screen. */
     let anim = null;
     const navH = () => { const v = parseFloat(getComputedStyle(root).getPropertyValue('--nav-h')); return isNaN(v) ? 56 : v; };
+    const runH = () => (run ? run.offsetHeight : 0);
     const scrollToY = (y) => { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } };
     function finishAnim() { if (anim) { const a = anim; anim = null; cancelAnimationFrame(a.raf); a.step(1); a.done(); } }
 
-    function setOpen(k, opts = {}) {
+    /* show group nG (-1: none) with row nR (-1: none) open */
+    function setState(nG, nR, opts = {}) {
       finishAnim();
-      const prev = openIdx >= 0 ? items[openIdx] : null;
-      const next = k >= 0 && k !== openIdx ? items[k] : null;
-      if (!prev && !next) return;
-      root.classList.add('si-touched');
-      const anchor = next || prev;
-      const nh = navH();
-      const top0 = anchor.btn.getBoundingClientRect().top;
+      const pG = openG, pR = openIdx;
+      if (nG === pG && nR === pR && !opts.toTop) return;
+      if (opts.touch !== false) root.classList.add('si-touched');
+      const anchor = opts.anchor || (nR >= 0 ? items[nR].btn : groups[nG >= 0 ? nG : Math.max(0, pG)].btn);
+      const nh = navH(), want = nh + runH();
+      const top0 = anchor.getBoundingClientRect().top;
       let top1 = top0;
-      if (next && (top0 < nh + 8 || top0 > nh + window.innerHeight * 0.3)) top1 = nh + 12;
+      const moved = nR >= 0 ? nR !== pR : nG >= 0 && nG !== pG;
+      if (opts.toTop || (moved && (top0 < want - 2 || top0 > nh + window.innerHeight * 0.3))) top1 = want;
 
-      let hPrev = 0, hNext = 0;
-      if (prev) {
-        hPrev = prev.panel.offsetHeight;
-        prev.panel.style.height = hPrev + 'px';
-        prev.btn.setAttribute('aria-expanded', 'false');
-        prev.li.classList.remove('is-open');
-        prev.art.stop();
-      }
-      if (next) {
-        next.panel.removeAttribute('hidden');
-        next.panel.style.height = '0px';
-        next.inner.style.opacity = '0';
-        next.btn.setAttribute('aria-expanded', 'true');
-        next.li.classList.add('is-open');
-        next.art.reset();
-        hNext = next.inner.offsetHeight;
-      }
-      openIdx = next ? k : -1;
+      const regs = [];            // { el, fade, from, to, after }
+      const R0 = (el, fade, closing) => ({ el, fade, closing, from: el.hidden ? 0 : el.offsetHeight, to: 0 });
+      const gOpen = nG >= 0 && nG !== pG ? groups[nG] : null;
+      const gClose = pG >= 0 && pG !== nG ? groups[pG] : null;
+      const rPrev = pR >= 0 && pR !== nR ? items[pR] : null;
+      const rNext = nR >= 0 && nR !== pR ? items[nR] : null;
+      const hideLater = [];
+
+      // measure what is on screen now
+      if (gClose) { regs.push(R0(gClose.panel, gClose.list, true)); regs.push(R0(gClose.peek, gClose.peekIn, false)); }
+      if (gOpen) { regs.push(R0(gOpen.panel, gOpen.list, false)); regs.push(R0(gOpen.peek, gOpen.peekIn, true)); }
+      if (rPrev) { if (rPrev.grp === gClose) hideLater.push(rPrev.panel); else regs.push(R0(rPrev.panel, rPrev.inner, true)); }
+      if (rNext && rNext.grp !== gOpen) regs.push(R0(rNext.panel, rNext.inner, false));
+
+      // move to the new state
+      if (gClose) { gClose.btn.setAttribute('aria-expanded', 'false'); gClose.el.classList.remove('is-open'); }
+      if (gOpen) { gOpen.btn.setAttribute('aria-expanded', 'true'); gOpen.el.classList.add('is-open'); }
+      if (rPrev) { rPrev.btn.setAttribute('aria-expanded', 'false'); rPrev.li.classList.remove('is-open'); rPrev.art.stop(); }
+      if (rNext) { rNext.btn.setAttribute('aria-expanded', 'true'); rNext.li.classList.add('is-open'); rNext.grp.last = rNext.i; }
+      openG = nG; openIdx = nR;
+      regs.forEach((r) => { if (!r.closing) r.el.removeAttribute('hidden'); });
+      if (rNext) rNext.panel.removeAttribute('hidden');
+      if (rNext) rNext.art.reset();
+      regs.forEach((r) => {
+        r.el.style.height = '';
+        r.to = r.closing ? 0 : r.el.offsetHeight;
+        r.el.style.height = f(r.from) + 'px';
+        r.el.style.overflow = 'hidden';
+        if (r.fade) r.fade.style.opacity = r.closing ? '1' : '0';
+      });
+      syncTabs();
 
       const step = (e) => {
-        if (prev) { prev.panel.style.height = f(hPrev * (1 - e)) + 'px'; prev.inner.style.opacity = String(1 - clamp(e / 0.45)); }
-        if (next) { next.panel.style.height = f(hNext * e) + 'px'; next.inner.style.opacity = String(clamp((e - 0.25) / 0.6)); }
-        const cur = anchor.btn.getBoundingClientRect().top, want = lerp(top0, top1, e);
-        if (Math.abs(cur - want) > 0.5) scrollToY(window.scrollY + cur - want);
+        regs.forEach((r) => {
+          r.el.style.height = f(lerp(r.from, r.to, e)) + 'px';
+          if (r.fade) r.fade.style.opacity = String(r.closing ? 1 - clamp(e / 0.45) : clamp((e - 0.25) / 0.6));
+        });
+        const cur = anchor.getBoundingClientRect().top, w = lerp(top0, top1, e);
+        if (Math.abs(cur - w) > 0.5) scrollToY(window.scrollY + cur - w);
       };
       const done = () => {
-        if (prev) { prev.panel.style.height = ''; prev.inner.style.opacity = ''; prev.panel.setAttribute('hidden', 'until-found'); }
-        if (next) { next.panel.style.height = ''; next.inner.style.opacity = ''; next.art.arm(); }
-        if (opts.focus && next) next.btn.focus({ preventScroll: true });
+        regs.forEach((r) => {
+          r.el.style.height = ''; r.el.style.overflow = ''; if (r.fade) r.fade.style.opacity = '';
+          if (r.closing) r.el.setAttribute('hidden', r.el.classList.contains('si-gpeek') ? '' : 'until-found');
+        });
+        hideLater.forEach((el) => el.setAttribute('hidden', 'until-found'));
+        if (rNext) rNext.art.arm();
+        if (opts.focus) (rNext ? rNext.btn : anchor).focus({ preventScroll: true });
+        spy();
       };
       if (reduced || opts.instant) { step(1); done(); return; }
-      const dur = 700, t0 = performance.now();
+      const dur = regs.some((r) => Math.abs(r.to - r.from) > 900) ? 820 : 700, t0 = performance.now();
       anim = { step, done, raf: 0 };
       const tick = (now) => {
         if (!anim) return;
@@ -1091,18 +1582,53 @@
       };
       anim.raf = requestAnimationFrame(tick);
     }
+    const firstOf = (g) => (g.last >= 0 ? g.last : g.items[0].i);
+    const openRow = (k, opts) => setState(items[k].grp.g, k, opts);
+    function openGroup(g, opts = {}) {
+      const G = groups[g];
+      if (openG === g) { setState(g, openIdx, Object.assign({ anchor: G.btn }, opts)); return; }
+      setState(g, firstOf(G), Object.assign({ anchor: G.btn }, opts));
+    }
 
     items.forEach((it) => {
-      it.btn.addEventListener('click', () => setOpen(it.i === openIdx ? -1 : it.i));
-      it.btn.addEventListener('keydown', (e) => {
-        const map = { ArrowDown: it.i + 1, ArrowUp: it.i - 1, Home: 0, End: items.length - 1 };
-        if (!(e.key in map)) return;
-        const j = clamp(map[e.key], 0, items.length - 1);
-        if (j !== it.i) { e.preventDefault(); items[j].btn.focus(); }
-      });
-      it.panel.addEventListener('beforematch', () => { if (openIdx !== it.i) setOpen(it.i, { instant: true }); });
-      it.li.querySelectorAll('[data-si-go]').forEach((b) => b.addEventListener('click', () => setOpen(+b.dataset.siGo, { focus: true })));
+      it.btn.addEventListener('click', () => (it.i === openIdx ? setState(openG, -1) : openRow(it.i)));
+      it.panel.addEventListener('beforematch', () => { if (openIdx !== it.i) openRow(it.i, { instant: true }); });
+      it.li.querySelectorAll('[data-si-go]').forEach((b) => b.addEventListener('click', () => openRow(+b.dataset.siGo, { focus: true })));
     });
+    groups.forEach((G) => {
+      G.btn.addEventListener('click', () => (openG === G.g ? setState(-1, -1, { anchor: G.btn }) : openGroup(G.g)));
+      G.panel.addEventListener('beforematch', () => { if (openG !== G.g) setState(G.g, -1, { instant: true, anchor: G.btn }); });
+    });
+    tabs.forEach((b) => b.addEventListener('click', () => openGroup(+b.dataset.siGrp, { toTop: true, focus: true })));
+
+    /* arrow keys move between the headings and rows that are on screen */
+    root.addEventListener('keydown', (e) => {
+      const map = { ArrowDown: 1, ArrowUp: -1, Home: -99, End: 99 };
+      if (!(e.key in map) || !e.target.matches('.si-gbtn, .si-row')) return;
+      const list = [...root.querySelectorAll('.si-gbtn, .si-row')].filter((b) => b.classList.contains('si-gbtn') || +b.closest('.si-grp').dataset.g === openG);
+      const i = list.indexOf(e.target), j = clamp(i + map[e.key], 0, list.length - 1);
+      if (j !== i) { e.preventDefault(); list[j].focus(); }
+    });
+
+    /* running head: shown once the list reaches the nav; lights the group in view */
+    let curG = -1;
+    function syncTabs() {
+      tabs.forEach((b, i) => { if (i === curG) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }
+    function spy() {
+      if (root.hidden) return;
+      const nh = navH(), rh = runH(), line = nh + rh + 48;
+      const gr = groupsEl.getBoundingClientRect();
+      root.classList.toggle('si-stuck', gr.top < nh + rh + 6 && gr.bottom > nh + rh + 160);
+      let c = 0;
+      groups.forEach((G, i) => { if (G.el.getBoundingClientRect().top <= line) c = i; });
+      if (c !== curG) { curG = c; syncTabs(); }
+    }
+    let spyRaf = 0;
+    const onScroll = () => { if (!spyRaf) spyRaf = requestAnimationFrame(() => { spyRaf = 0; spy(); }); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    spy();
 
     /* the drawing plays when its box is on screen */
     const ioArt = new IntersectionObserver((ents) => {
@@ -1128,12 +1654,11 @@
     items.forEach((it) => ro.observe(it.art.box));
 
     /* hairlines draw on once when the list first comes into view */
-    const list = root.querySelector('.si-list');
     if (!reduced) root.classList.add('si-pre');
     const ioList = new IntersectionObserver((ents) => {
       if (ents.some((e) => e.isIntersecting)) { root.classList.add('si-in'); ioList.disconnect(); }
     }, { rootMargin: '0px 0px -12% 0px' });
-    ioList.observe(list);
+    ioList.observe(groupsEl);
 
     function applyMotion() {
       reduced = rmq.matches;
@@ -1144,6 +1669,7 @@
     root.addEventListener('sc:show', () => {
       applyMotion();
       requestAnimationFrame(() => {
+        spy();
         const a = openArt();
         if (!a) return;
         a.build(true);
@@ -1152,12 +1678,14 @@
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const a = openArt(); if (a && a.d) a.build(true); });
 
-    /* first view: the first row is open and its drawing waits to be seen */
+    /* first view: group 01 is open with its first row, and the drawing waits to be seen */
     if (openIdx >= 0) items[openIdx].art.arm(0.8);
 
     window.SC_C = {
-      open: (k) => setOpen(k),
+      open: (k) => (k < 0 ? setState(openG, -1) : openRow(k)),
+      openGroup: (g) => (g < 0 ? setState(-1, -1) : openGroup(g)),
       get openIdx() { return openIdx; },
+      get openG() { return openG; },
       /* review aid: hold the open drawing at time t (seconds) */
       seek(t) { const a = openArt(); if (!a) return; a.stopGlint(); a.state = 'idle'; a.t = t; a.build(); a.paint(); },
     };

@@ -1,13 +1,16 @@
 /* Showcase E · The deck.
-   Six gold-foil cards, one per product. Two layouts, picked from the viewport:
-   - fan (wide and tall screens): the cards fan out on a dark table. A card is laid out at its
+   Nine gold-foil cards in four suits, one suit per product group. Suit tabs above the table pick a
+   group; only that suit's cards are on the table (one to four). Changing suit gathers the cards
+   into a pile and deals the new suit out of it, one card after another.
+   Two layouts, picked from the viewport:
+   - fan (wide and tall screens): the suit fans out on a dark table. A card is laid out at its
      open size and scaled down into the fan, so when it lifts to the centre and turns over it
      is already sharp. Hover lifts and tilts a card and sweeps light across its foil.
    - row (everything else): one swipe row with native scroll-snap; the centred card turns over
-     in place.
+     in place. The suit tabs stay pinned under the nav, and a "Next suit" button ends the row.
    The back of each card carries a short gold-line drawing of the idea. Its default state is
    the finished drawing; .se-arm puts it at its start, .se-play runs it once after the flip.
-   Reduced motion: no tilt, no sweeps, faces swap at once, drawings shown finished. */
+   Reduced motion: no tilt, no sweeps, no deal, faces swap at once, drawings shown finished. */
 {
   const root = document.getElementById('the-deck');
   const NS = 'http://www.w3.org/2000/svg';
@@ -32,6 +35,7 @@
       const q = Math.min(r, w / 2, h / 2);
       return `M${f1(x + q)} ${f1(y)}H${f1(x + w - q)}A${q} ${q} 0 0 1 ${f1(x + w)} ${f1(y + q)}V${f1(y + h - q)}A${q} ${q} 0 0 1 ${f1(x + w - q)} ${f1(y + h)}H${f1(x + q)}A${q} ${q} 0 0 1 ${f1(x)} ${f1(y + h - q)}V${f1(y + q)}A${q} ${q} 0 0 1 ${f1(x + q)} ${f1(y)}Z`;
     };
+    const ring = (cx, cy, r) => `M${cx} ${f1(cy - r)}A${r} ${r} 0 1 1 ${(cx - 0.02).toFixed(2)} ${f1(cy - r)}Z`;
     const star = (cx, cy, r) => {
       const k = r * 0.16;
       return `M${cx} ${cy - r}C${cx + k} ${cy - k} ${cx + k} ${cy - k} ${cx + r} ${cy}C${cx + k} ${cy + k} ${cx + k} ${cy + k} ${cx} ${cy + r}C${cx - k} ${cy + k} ${cx - k} ${cy + k} ${cx - r} ${cy}C${cx - k} ${cy - k} ${cx - k} ${cy - k} ${cx} ${cy - r}Z`;
@@ -78,34 +82,72 @@
       host.appendChild(sv);
       return sv;
     };
+    const check = (cx, cy, r) => `M${f1(cx - r * 0.45)} ${f1(cy + r * 0.02)}L${f1(cx - r * 0.1)} ${f1(cy + r * 0.38)}L${f1(cx + r * 0.48)} ${f1(cy - r * 0.34)}`;
 
-    /* ---------------- The six back drawings (viewBox 300 × 170) ---------------- */
+    /* ---------------- The nine back drawings (viewBox 300 × 170) ---------------- */
     const ART = {
-      /* a bottle; its colours, type, logo and tone words lift out into a brand sheet */
+      /* a bottle; its colours, type and logo lift out into a brand sheet, which turns into templates */
       brand(sv) {
         bottle(G(sv), 52, 148, 106, { dl: 0, du: 0.75, glow: true });
         P(sv, 'M82 96C100 96 106 86 124 86', { c: 'se-ln se-dm', dl: 0.75, du: 0.5 });
-        P(sv, rr(128, 12, 162, 146, 7), { dl: 0.35, du: 0.9, glow: true, glint: 2.5, gd: 1.5 });
-        P(sv, 'M140 60H278M140 116H278', { c: 'se-ln se-dm', dl: 0.9, du: 0.6 });
-        T(fade(G(sv), 0.9, 0.5), 140, 30, 'COLOURS', 'se-tx', 9);
+        P(sv, rr(128, 8, 164, 154, 7), { dl: 0.35, du: 0.9, glow: true, glint: 2.9, gd: 1.5 });
+        P(sv, 'M140 56H280M140 106H280', { c: 'se-ln se-dm', dl: 0.9, du: 0.6 });
+        const lb = fade(G(sv), 0.9, 0.5);
+        T(lb, 140, 24, 'COLOURS', 'se-tx', 9);
         const sx = [151, 178, 205, 232, 259];
         SW.forEach((col, k) => {
-          const g = move(G(sv), 1.0 + k * 0.08, 0.9, 52 - sx[k], 104 - 44, 0.3);
-          S('circle', { cx: sx[k], cy: 44, r: 9.5, fill: col }, g);
-          S('circle', { cx: sx[k], cy: 44, r: 9.5, class: 'se-ln se-dm' }, g);
+          const g = move(G(sv), 1.0 + k * 0.08, 0.9, 52 - sx[k], 104 - 38, 0.3);
+          S('circle', { cx: sx[k], cy: 38, r: 9.5, fill: col }, g);
+          S('circle', { cx: sx[k], cy: 38, r: 9.5, class: 'se-ln se-dm' }, g);
         });
-        const ty = move(G(sv), 1.45, 0.9, 52 - 168, 104 - 88, 0.35);
-        T(ty, 140, 100, 'Aa', 'se-tx-d', 34);
-        P(ty, 'M186 80H222M186 89H214M186 98H218', { c: 'se-ln se-dm', draw: false });
-        const lg = move(G(sv), 1.6, 0.9, 52 - 256, 104 - 88, 0.35);
-        P(lg, 'M256 72.5A15.5 15.5 0 1 1 255.9 72.5Z', { draw: false, c: 'se-ln se-hi' });
-        P(lg, 'M256 78C262 83 262 93 256 98C250 93 250 83 256 78ZM256 84V98', { draw: false });
-        const words = [['calm', 140, 42], ['clear', 188, 46], ['warm', 240, 44]];
-        words.forEach(([w, x, ww], k) => {
-          const g = move(G(sv), 1.78 + k * 0.1, 0.9, 52 - (x + ww / 2), 104 - 137, 0.35);
-          P(g, rr(x, 127, ww, 20, 10), { draw: false, c: 'se-ln se-dm' });
-          T(g, x + ww / 2, 141, w, 'se-tx', 11, { 'text-anchor': 'middle' });
+        const ty = move(G(sv), 1.45, 0.9, 52 - 168, 104 - 81, 0.35);
+        T(ty, 140, 93, 'Aa', 'se-tx-d', 34);
+        P(ty, 'M186 72H222M186 81H214M186 90H218', { c: 'se-ln se-dm', draw: false });
+        const lg = move(G(sv), 1.6, 0.9, 52 - 256, 104 - 81, 0.35);
+        P(lg, ring(256, 81, 14.5), { draw: false, c: 'se-ln se-hi' });
+        P(lg, 'M256 72C262 77 262 86 256 91C250 86 250 77 256 72ZM256 78V91', { draw: false });
+        /* the sheet becomes templates the other tools use */
+        T(fade(G(sv), 2.05, 0.4), 140, 122, 'TEMPLATES', 'se-tx', 9);
+        [[140, 40], [188, 40], [236, 44]].forEach(([x, w], k) => {
+          const g = fade(G(sv), 2.2 + k * 0.16, 0.5);
+          P(g, rr(x, 129, w, 25, 3), { draw: false, c: 'se-ln se-hi' });
+          bottle(g, x + 10, 150, 16, { draw: false });
+          P(g, `M${x + 20} ${136}H${x + w - 5}M${x + 20} ${142}H${x + w - 11}`, { draw: false, c: 'se-ln se-dm' });
+          S('circle', { cx: x + w - 8, cy: 148.5, r: 2.4, fill: SW[k + 2] }, g);
         });
+      },
+
+      /* what the brand already wrote becomes one voice with sub-voices; new text is scored against it */
+      voice(sv) {
+        [10, 48, 86].forEach((y, k) => {
+          P(sv, rr(8, y, 70, 28, 4), { dl: k * 0.12, du: 0.55, glow: k === 1 });
+          P(sv, `M16 ${y + 10}H68M16 ${y + 18}H54`, { c: 'se-ln se-dm', dl: 0.2 + k * 0.12, du: 0.45 });
+          P(sv, `M78 ${y + 14}C96 ${y + 14} 94 56 112 56`, { c: 'se-ln se-dm', dl: 0.6 + k * 0.08, du: 0.5, glint: 1.05 + k * 0.08, gd: 0.8 });
+        });
+        P(sv, rr(112, 8, 88, 96, 8), { dl: 0.85, du: 0.8, glow: true });
+        T(fade(G(sv), 1.2, 0.4), 122, 25, 'YOUR VOICE', 'se-tx se-tx-g', 9);
+        ['calm', 'clear', 'warm'].forEach((w, k) => {
+          const g = fade(G(sv), 1.35 + k * 0.12, 0.45);
+          P(g, rr(122, 34 + k * 22, 54, 16, 8), { draw: false, c: 'se-ln se-dm' });
+          T(g, 149, 45.5 + k * 22, w, 'se-tx', 10.5, { 'text-anchor': 'middle' });
+        });
+        [['Serum line', 30], ['Thailand', 72]].forEach(([w, yc], k) => {
+          P(sv, `M200 56C210 56 206 ${yc} 216 ${yc}`, { c: 'se-ln se-dm', dl: 1.8 + k * 0.15, du: 0.45 });
+          const g = fade(G(sv), 1.95 + k * 0.15, 0.5);
+          P(g, rr(216, yc - 11, 76, 22, 11), { draw: false, c: 'se-ln se-hi' });
+          T(g, 254, yc + 4, w, 'se-tx-i', 11, { 'text-anchor': 'middle' });
+        });
+        T(fade(G(sv), 2.2, 0.4), 254, 103, 'SUB-VOICES', 'se-tx', 9, { 'text-anchor': 'middle' });
+        /* a new line of text, checked against the voice */
+        P(sv, rr(8, 124, 182, 40, 6), { dl: 2.35, du: 0.6 });
+        P(sv, 'M18 138H150M18 149H118', { c: 'se-ln se-dm', dl: 2.55, du: 0.5, glint: 3.0, gd: 1.0 });
+        T(fade(G(sv), 2.5, 0.4), 204, 134, 'SCORE', 'se-tx', 9);
+        P(sv, 'M204 144H292', { c: 'se-ln se-dm', dl: 2.6, du: 0.4 });
+        P(sv, 'M204 144H280', { c: 'se-ln se-hi', dl: 3.15, du: 0.8, glow: true });
+        const ok = fade(G(sv), 3.85, 0.45);
+        S('circle', { cx: 280, cy: 144, r: 3.4, class: 'se-fill' }, ok);
+        P(ok, check(210, 158, 8), { draw: false, c: 'se-ln se-hi' });
+        T(ok, 220, 161.5, 'On voice', 'se-tx-i', 11);
       },
 
       /* one page splits into five pages, one per market */
@@ -130,28 +172,67 @@
         });
       },
 
-      /* one frame recomposes into five ad sizes */
+      /* the real photo and a sheet of offers become a set of frames: three sizes, one row per offer */
       image(sv) {
-        const src = S('g', { class: 'se-out' }, sv);
-        time(src, 1.05, 0.45);
-        P(src, rr(108, 34, 84, 84, 4), { dl: 0, du: 0.7, glow: true });
-        P(src, 'M114 100H186', { c: 'se-ln se-dm', dl: 0.3, du: 0.5 });
-        bottle(src, 150, 108, 56, { dl: 0.2, du: 0.6 });
-        const F = [
-          ['9:16', 4, 22, 48, 85, 0.5, 13, 42],
-          ['4:5', 58, 29, 62, 78, 0.5, 10, 42],
-          ['1:1', 126, 35, 72, 72, 0.64, 9, 40],
-          ['16:9', 204, 55, 92, 52, 0.74, 7, 33],
-          ['BANNER', 4, 120, 292, 40, 0.86, 5, 30],
-        ];
-        F.forEach(([lab, x, y, w, h, bx, bb, bh], k) => {
-          const g = move(G(sv), 1.0 + k * 0.12, 1.0, 150 - (x + w / 2), 76 - (y + h / 2), 0.55, 0);
-          P(g, rr(x, y, w, h, 3), { draw: false, c: 'se-ln', glow: true, glint: 2.35 + k * 0.1, gd: 1.1 });
-          T(g, x + 6, y + 12.5, lab, 'se-tx', 9.5);
-          bottle(g, x + w * bx, y + h - bb, bh, { draw: false });
-          if (k === 2) P(g, `M${x + 8} ${y + h - 22}H${x + 26}M${x + 8} ${y + h - 15}H${x + 22}`, { draw: false, c: 'se-ln se-dm' });
-          if (k === 3) P(g, `M${x + 9} ${y + 26}H${x + 44}M${x + 9} ${y + 34}H${x + 34}`, { draw: false, c: 'se-ln se-dm' });
-          if (k === 4) P(g, `M${x + 58} ${y + 17}H${x + 150}M${x + 58} ${y + 26}H${x + 122}`, { draw: false, c: 'se-ln se-dm' });
+        P(sv, rr(8, 8, 84, 88, 4), { dl: 0, du: 0.7, glow: true });
+        T(fade(G(sv), 0.3, 0.4), 15, 21, 'PHOTO', 'se-tx', 9);
+        bottle(G(sv), 50, 88, 58, { dl: 0.2, du: 0.6 });
+        P(sv, rr(8, 106, 84, 58, 4), { dl: 0.5, du: 0.6 });
+        T(fade(G(sv), 0.7, 0.4), 15, 119, 'OFFERS', 'se-tx', 9);
+        [130, 141, 152].forEach((y, k) => {
+          P(sv, `M15 ${y}H58`, { c: 'se-ln se-dm', dl: 0.8 + k * 0.1, du: 0.4 });
+          P(sv, rr(64, y - 4, 21, 8, 4), { c: 'se-ln se-hi', dl: 0.9 + k * 0.1, du: 0.4 });
+        });
+        const COL = [[112, 36, 64, '9:16'], [158, 64, 64, '1:1'], [232, 62, 36, '16:9']];
+        const lab = fade(G(sv), 1.25, 0.5);
+        COL.forEach(([x, w, , l]) => T(lab, x + w / 2, 11, l, 'se-tx', 9, { 'text-anchor': 'middle' }));
+        [16, 98].forEach((y0, row) => {
+          COL.forEach(([x, w, h], c) => {
+            const k = row * 3 + c;
+            const y = y0 + (64 - h) / 2;
+            const g = move(G(sv), 1.3 + k * 0.14, 0.95, 50 - (x + w / 2), (row ? 135 : 52) - (y + h / 2), 0.45, 0);
+            P(g, rr(x, y, w, h, 3), { draw: false, c: 'se-ln', glow: true, glint: 2.6 + k * 0.08, gd: 1.0 });
+            if (c === 0) {
+              bottle(g, x + 18, y + 42, 26, { draw: false });
+              P(g, rr(x + 6, y + h - 14, w - 12 - row * 6, 7, 3.5), { draw: false, c: 'se-ln se-hi' });
+            } else if (c === 1) {
+              bottle(g, x + 20, y + 56, 36, { draw: false });
+              P(g, `M${x + 38} ${y + 18}H${x + 56}M${x + 38} ${y + 25}H${x + 52}`, { draw: false, c: 'se-ln se-dm' });
+              P(g, rr(x + 37, y + 40 + row * 4, 20 - row * 4, 9, 4.5), { draw: false, c: 'se-ln se-hi' });
+            } else {
+              bottle(g, x + 15, y + 32, 24, { draw: false });
+              P(g, `M${x + 29} ${y + 11}H${x + 54}`, { draw: false, c: 'se-ln se-dm' });
+              P(g, rr(x + 29, y + 19, 24 - row * 6, 8, 4), { draw: false, c: 'se-ln se-hi' });
+            }
+          });
+        });
+      },
+
+      /* Product Swap: your product goes into any banner. Feature Cards: each claim checked against a source */
+      apps(sv) {
+        T(fade(G(sv), 0, 0.4), 8, 12, 'PRODUCT SWAP', 'se-tx', 9);
+        P(sv, rr(8, 20, 136, 92, 5), { dl: 0, du: 0.7, glow: true });
+        P(sv, 'M78 46H132M78 56H120', { c: 'se-ln se-dm', dl: 0.3, du: 0.5 });
+        P(sv, rr(78, 72, 40, 14, 7), { c: 'se-ln se-dm', dl: 0.45, du: 0.4 });
+        const old = S('g', { class: 'se-out' }, sv);
+        time(old, 1.05, 0.45);
+        bottle(old, 40, 102, 66, { dl: 0.3, du: 0.6, c: 'se-ln se-dm' });
+        P(sv, rr(8, 122, 136, 42, 5), { c: 'se-ln se-dm', dl: 0.2, du: 0.6 });
+        T(fade(G(sv), 0.45, 0.4), 52, 146.5, 'YOUR PRODUCT', 'se-tx', 9);
+        const mine = move(G(fade(G(sv), 0.5, 0.4)), 1.15, 1.0, 30 - 40, 143 - 69, 0.42, 1);
+        bottle(mine, 40, 102, 66, { draw: false, c: 'se-ln se-hi', glow: true });
+        T(fade(G(sv), 1.85, 0.4), 160, 12, 'FEATURE CARDS', 'se-tx', 9);
+        T(fade(G(sv), 1.95, 0.4), 292, 12, 'SOURCE', 'se-tx', 9, { 'text-anchor': 'end' });
+        P(sv, rr(264, 20, 28, 144, 3), { c: 'se-ln se-dm', dl: 1.95, du: 0.6 });
+        P(sv, 'M270 32H286M270 39H284M270 46H286M270 80H286M270 87H282M270 128H286M270 135H283', { c: 'se-ln se-dm', dl: 2.2, du: 0.5 });
+        [20, 68, 116].forEach((y, k) => {
+          P(sv, rr(160, y, 92, 44, 5), { dl: 1.95 + k * 0.15, du: 0.55 });
+          P(sv, ring(175, y + 22, 7), { c: 'se-ln se-dm', dl: 2.15 + k * 0.15, du: 0.4 });
+          P(sv, `M188 ${y + 17}H226M188 ${y + 27}H216`, { c: 'se-ln se-dm', dl: 2.2 + k * 0.15, du: 0.4 });
+          const on = fade(G(sv), 2.75 + k * 0.34, 0.4);
+          P(on, `M252 ${y + 22}H264`, { draw: false, c: 'se-ln se-hi' });
+          P(on, ring(240, y + 22, 6.5), { draw: false, c: 'se-ln se-hi', glow: true });
+          P(on, check(240, y + 22, 6.5), { draw: false, c: 'se-ln se-hi' });
         });
       },
 
@@ -189,43 +270,94 @@
         });
       },
 
-      /* a question to five assistants; your brand lights up in some answers */
+      /* a question to three assistants; your brand lights up in some answers; the cited sources show */
       rank(sv) {
         P(sv, 'M18 10H114A10 10 0 0 1 124 20V50A10 10 0 0 1 114 60H44L32 72V60H18A10 10 0 0 1 8 50V20A10 10 0 0 1 18 10Z', { dl: 0, du: 0.65, glow: true });
         const q = fade(G(sv), 0.3, 0.5);
         T(q, 19, 31, 'Best serum for', 'se-tx-i', 13);
         T(q, 19, 48, 'dry skin?', 'se-tx-i', 13);
-        const NAMES = ['ChatGPT', 'Gemini', 'Perplexity', 'Claude', 'Copilot'];
-        const HIT = [0, 2, 3];
+        const NAMES = ['ChatGPT', 'Gemini', 'Perplexity'];
+        const HIT = [0, 2];
         const marks = [
-          (cx, cy) => `M${cx} ${cy - 8}A8 8 0 1 1 ${cx - 0.1} ${cy - 8}ZM${cx} ${cy - 3}A3 3 0 1 1 ${cx - 0.1} ${cy - 3}Z`,
+          (cx, cy) => `${ring(cx, cy, 8)}${ring(cx, cy, 3)}`,
           (cx, cy) => { let d = ''; for (let j = 0; j < 6; j++) { const a = Math.PI / 6 + j * Math.PI / 3; d += `${j ? 'L' : 'M'}${f1(cx + 8.5 * Math.cos(a))} ${f1(cy + 8.5 * Math.sin(a))}`; } return `${d}Z`; },
           (cx, cy) => `M${cx} ${cy - 9}L${cx + 9} ${cy}L${cx} ${cy + 9}L${cx - 9} ${cy}ZM${cx} ${cy - 4}L${cx + 4} ${cy}L${cx} ${cy + 4}L${cx - 4} ${cy}Z`,
-          (cx, cy) => `M${cx} ${cy - 8}A8 8 0 1 1 ${cx - 0.1} ${cy - 8}Z${star(cx, cy, 4.6)}`,
-          (cx, cy) => `${rr(cx - 7.5, cy - 7.5, 15, 15, 4)}M${cx - 3} ${cy}H${cx + 3}`,
         ];
         NAMES.forEach((nm, k) => {
-          const yc = 18 + k * 31;
-          P(sv, `M124 34C138 34 134 ${yc} 146 ${yc}`, { c: 'se-ln se-dm', dl: 0.45 + k * 0.07, du: 0.5 });
-          P(sv, marks[k](158, yc), { dl: 0.6 + k * 0.08, du: 0.5 });
-          T(fade(G(sv), 0.7 + k * 0.08, 0.5), 175, yc - 1, nm, 'se-tx-i', 11.5, { opacity: 0.86 });
-          P(sv, `M175 ${yc + 9}H199M204 ${yc + 9}H238M243 ${yc + 9}H266`, { c: 'se-ln se-dm', dl: 0.95 + k * 0.09, du: 0.5 });
+          const yc = 20 + k * 36;
+          P(sv, `M124 34C138 34 134 ${yc} 146 ${yc}`, { c: 'se-ln se-dm', dl: 0.45 + k * 0.08, du: 0.5 });
+          P(sv, marks[k](158, yc), { dl: 0.6 + k * 0.1, du: 0.5 });
+          T(fade(G(sv), 0.7 + k * 0.1, 0.5), 175, yc - 1, nm, 'se-tx-i', 11.5, { opacity: 0.86 });
+          P(sv, `M175 ${yc + 9}H199M204 ${yc + 9}H238M243 ${yc + 9}H266`, { c: 'se-ln se-dm', dl: 0.95 + k * 0.1, du: 0.5 });
           const h = HIT.indexOf(k);
           if (h >= 0) {
-            const t = 1.75 + h * 0.32;
+            const t = 1.7 + h * 0.36;
             P(sv, `M204 ${yc + 9}H238`, { c: 'se-ln se-hi', dl: t, du: 0.45, glow: true });
             const s = fade(G(sv), t + 0.3, 0.45);
             S('path', { d: star(281, yc + 4, 5.5), class: 'se-fill' }, s);
           }
         });
-        const tl = fade(G(sv), 2.75, 0.6);
-        T(tl, 8, 110, '3 of 5', 'se-tx-d', 30);
+        /* which sources the answers cite */
+        T(fade(G(sv), 2.5, 0.4), 146, 134, 'SOURCES CITED', 'se-tx', 9);
+        [146, 174, 202, 230].forEach((x, k) => {
+          P(sv, rr(x, 141, 20, 24, 2.5), { c: 'se-ln se-dm', dl: 2.55 + k * 0.08, du: 0.4 });
+          P(sv, `M${x + 4} ${149}H${x + 16}M${x + 4} ${155}H${x + 13}`, { c: 'se-ln se-dm', dl: 2.65 + k * 0.08, du: 0.3 });
+        });
+        const cited = fade(G(sv), 3.0, 0.45);
+        P(cited, rr(174, 141, 20, 24, 2.5), { draw: false, c: 'se-ln se-hi', glow: true });
+        const tl = fade(G(sv), 3.2, 0.6);
+        T(tl, 8, 110, '2 of 3', 'se-tx-d', 30);
         T(tl, 8, 129, 'answers name you', 'se-tx', 10);
         P(tl, rr(8, 141, 84, 18, 9), { draw: false, c: 'se-ln se-dm' });
         T(tl, 50, 153.5, 'ILLUSTRATION', 'se-tx', 8.5, { 'text-anchor': 'middle' });
       },
 
-      /* a request types itself; the other five cards' glyphs light in turn */
+      /* research, plan, write, publish, then an AI answer reads the article */
+      engine(sv) {
+        const L = fade(G(sv), 0.1, 0.5);
+        [['RESEARCH', 36], ['PLAN', 112], ['WRITE', 188], ['PUBLISH', 264]].forEach(([w, x]) => T(L, x, 80, w, 'se-tx', 9, { 'text-anchor': 'middle' }));
+        /* research: a source, under a lens */
+        P(sv, rr(12, 12, 32, 42, 3), { dl: 0, du: 0.55 });
+        P(sv, 'M18 22H38M18 29H38M18 36H32', { c: 'se-ln se-dm', dl: 0.2, du: 0.4 });
+        S('circle', { cx: 46, cy: 44, r: 11, class: 'se-dk' }, sv);
+        P(sv, ring(46, 44, 11), { dl: 0.35, du: 0.5, glow: true, c: 'se-ln se-hi' });
+        P(sv, 'M54 52L61 59', { dl: 0.6, du: 0.3, c: 'se-ln se-hi' });
+        /* plan: a content calendar */
+        P(sv, 'M66 34H82', { c: 'se-ln se-dm', dl: 0.7, du: 0.3, glint: 2.6, gd: 0.6 });
+        P(sv, rr(86, 12, 52, 44, 4), { dl: 0.85, du: 0.55 });
+        P(sv, 'M86 22H138', { c: 'se-ln se-dm', dl: 1.0, du: 0.3 });
+        const cal = fade(G(sv), 1.1, 0.4);
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+          const lit = (r === 0 && c === 1) || (r === 1 && c === 3) || (r === 2 && c === 0);
+          P(cal, rr(91 + c * 11.5, 27 + r * 9.5, 8, 6, 1.4), { draw: false, c: lit ? 'se-ln se-hi' : 'se-ln se-dm' });
+        }
+        /* write: the article writes itself */
+        P(sv, 'M142 34H160', { c: 'se-ln se-dm', dl: 1.3, du: 0.3, glint: 2.85, gd: 0.6 });
+        P(sv, rr(166, 8, 44, 52, 3), { dl: 1.45, du: 0.55, glow: true });
+        P(sv, 'M173 19H199', { c: 'se-ln se-hi', dl: 1.7, du: 0.35 });
+        ['M173 28H203', 'M173 35H203', 'M173 42H197', 'M173 49H189'].forEach((d, k) => P(sv, d, { c: 'se-ln se-dm', dl: 1.95 + k * 0.18, du: 0.3 }));
+        /* publish: on your site */
+        P(sv, 'M214 34H230', { c: 'se-ln se-dm', dl: 2.6, du: 0.3, glint: 3.1, gd: 0.6 });
+        P(sv, rr(234, 10, 60, 48, 4), { dl: 2.7, du: 0.55 });
+        P(sv, 'M234 19H294', { c: 'se-ln se-dm', dl: 2.85, du: 0.3 });
+        const site = fade(G(sv), 2.95, 0.4);
+        [239.5, 244, 248.5].forEach((x) => S('circle', { cx: x, cy: 14.5, r: 1.3, class: 'se-ln se-dm' }, site));
+        P(site, 'M242 28H268', { draw: false, c: 'se-ln se-hi' });
+        P(site, 'M242 36H286M242 43H280M242 50H272', { draw: false, c: 'se-ln se-dm' });
+        /* an AI answer reads it */
+        P(sv, 'M294 40C306 60 298 116 272 124', { c: 'se-ln se-dm', dl: 3.2, du: 0.6 });
+        P(sv, `${rr(36, 94, 236, 60, 10)}`, { dl: 3.2, du: 0.7, glow: true });
+        P(sv, 'M52 154L46 166L64 154', { dl: 3.6, du: 0.3 });
+        const ans = fade(G(sv), 3.5, 0.45);
+        S('path', { d: star(56, 113, 7.5), class: 'se-fill' }, ans);
+        T(ans, 72, 112, 'AI ANSWER', 'se-tx', 9);
+        P(ans, 'M72 126H252M72 140H160', { draw: false, c: 'se-ln se-dm' });
+        const cite = fade(G(sv), 3.95, 0.45);
+        P(cite, rr(168, 132, 86, 16, 8), { draw: false, c: 'se-ln se-hi', glow: true });
+        T(cite, 211, 143.5, 'your article', 'se-tx-g', 10, { 'text-anchor': 'middle' });
+      },
+
+      /* a request types itself; the three other suits light in turn */
       agent(sv, host) {
         P(sv, rr(6, 6, 288, 62, 16), { dl: 0, du: 0.6, glow: true });
         const sp = fade(G(sv), 0.25, 0.4);
@@ -242,19 +374,20 @@
         });
         const TY0 = 0.45, TYC = 0.026, TYE = TY0 + chars.length * TYC;
         host._type = (later) => chars.forEach((c, j) => later(() => c.classList.add('se-on'), (TY0 + j * TYC) * 1000));
-        const KEYS = ['brand', 'pdp', 'image', 'video', 'rank'];
-        const CX = [34, 92, 150, 208, 266];
-        P(sv, `M150 68V80M${CX[0]} 80H${CX[4]}${CX.map((x) => `M${x} 80V90`).join('')}`, { c: 'se-ln se-dm', dl: TYE + 0.1, du: 0.6, glint: TYE + 2.2, gd: 1.2 });
+        const SU = [['know', 'Know your brand'], ['make', 'Make the content'], ['found', 'Get found by AI']];
+        const CX = [52, 150, 248];
+        P(sv, `M150 68V78M${CX[0]} 78H${CX[2]}${CX.map((x) => `M${x} 78V88`).join('')}`, { c: 'se-ln se-dm', dl: TYE + 0.1, du: 0.6, glint: TYE + 2.0, gd: 1.2 });
         const LIT = TYE + 0.55;
-        KEYS.forEach((k, j) => {
+        SU.forEach(([g, nm], j) => {
           const cx = CX[j];
-          P(sv, rr(cx - 25, 90, 50, 50, 9), { c: 'se-ln se-dm', dl: TYE + 0.2 + j * 0.05, du: 0.5 });
-          S('use', { href: `#se-g-${k}`, x: cx - 19, y: 96, width: 38, height: 38, class: 'se-u se-f', style: `--dl:${f1(TYE + 0.3)}s;--du:.5s` }, sv);
-          const on = fade(G(sv), LIT + j * 0.32, 0.4);
-          P(on, rr(cx - 25, 90, 50, 50, 9), { draw: false, c: 'se-ln se-hi', glow: true });
-          S('use', { href: `#se-g-${k}`, x: cx - 19, y: 96, width: 38, height: 38, class: 'se-u se-u-hi' }, on);
+          P(sv, rr(cx - 46, 88, 92, 54, 9), { c: 'se-ln se-dm', dl: TYE + 0.2 + j * 0.05, du: 0.5 });
+          S('use', { href: `#se-s-${g}`, x: cx - 11, y: 95, width: 22, height: 22, class: 'se-u se-f', style: `--dl:${f1(TYE + 0.3)}s;--du:.5s` }, sv);
+          T(fade(G(sv), TYE + 0.35, 0.5), cx, 133, nm, 'se-tx se-tx-i', 10.5, { 'text-anchor': 'middle', opacity: 0.86 });
+          const on = fade(G(sv), LIT + j * 0.4, 0.4);
+          P(on, rr(cx - 46, 88, 92, 54, 9), { draw: false, c: 'se-ln se-hi', glow: true });
+          S('use', { href: `#se-s-${g}`, x: cx - 11, y: 95, width: 22, height: 22, class: 'se-u se-u-hi' }, on);
         });
-        T(fade(G(sv), LIT + 5 * 0.32 + 0.15, 0.6), 150, 162, 'Finished work, back to your team.', 'se-tx se-tx-i', 11.5, { 'text-anchor': 'middle', opacity: 0.8 });
+        T(fade(G(sv), LIT + 3 * 0.4 + 0.15, 0.6), 150, 162, 'Finished work, back to your team.', 'se-tx se-tx-i', 11.5, { 'text-anchor': 'middle', opacity: 0.8 });
       },
     };
 
@@ -265,18 +398,25 @@
       site: L1(`${rr(4, 6, 22, 18, 2.5)}M4 11H26`) + L2('M8 16H19M8 20H15'),
       sheet: L1(rr(7, 3.5, 16, 23, 2)) + L2('M10.5 10A1.8 1.8 0 1 1 10.4 10ZM15.5 10A1.8 1.8 0 1 1 15.4 10ZM20.5 10A1.8 1.8 0 1 1 20.4 10Z') + L1('M10.5 16.5H19.5M10.5 20.5H16.5'),
       tools: L1(rr(5, 5, 9, 9, 2) + rr(16, 5, 9, 9, 2) + rr(5, 16, 9, 9, 2)) + L2(rr(16, 16, 9, 9, 2)),
+      quote: L1(rr(4, 4, 22, 22, 2.5)) + L1('M9 10.5H21') + L2('M9 15H21M9 19.5H16'),
+      voice: L1(rr(5, 5, 20, 7, 3.5)) + L2(rr(5, 14.5, 14, 6, 3) + rr(9, 23, 16, 6, 3)),
+      score: L2('M4 21H26') + L1('M4 21H20M20 18.4A2.6 2.6 0 1 1 19.9 18.4Z') + L1('M9 10L12 13L18 6.5'),
       page: L1(rr(7, 3.5, 16, 23, 2)) + L2(rr(10, 7, 6, 6, 1)) + L1('M10 17.5H20M10 21.5H17'),
       pages: L2('M11 6V3.5H25V22H22.5') + L1(rr(5, 7, 16, 20, 2)) + L1('M8.5 13H17.5M8.5 17H17.5M8.5 21H14'),
       market: L1('M5 12L7.5 6H22.5L25 12ZM6.5 12V25H23.5V12') + L2('M13 25V18.5H17V25'),
       photo: L1(rr(4, 6, 22, 18, 2.5)) + L2(`${rr(13, 9.5, 4, 3, 0.6)}${rr(11.5, 13, 7, 8.5, 1.5)}`),
       frames: L1(rr(4, 5, 9, 16, 1.5) + rr(15, 12, 11, 11, 1.5)) + L2(rr(15, 5, 11, 5, 1)),
+      repeat: L1('M7.5 13A7.5 7.5 0 0 1 21.2 9.2M22 4.6V9.8H16.8M22.5 17A7.5 7.5 0 0 1 8.8 20.8M8 25.4V20.2H13.2'),
+      click: L1(ring(15, 15, 10.5)) + L2(star(15, 15, 5.5)),
       film: L1(`${rr(4, 8, 22, 14, 1.5)}M4 11.5H26M4 18.5H26`) + L2('M13.5 13.2L17.5 15L13.5 16.8Z'),
       feed: L1(rr(10, 3, 11, 24, 2.5)) + L2('M13.5 6.5H17.5M13 23H18'),
       question: L1('M6 6H24V19H14L9 23.5V19H6Z') + L2('M13.2 10.6A1.9 1.9 0 1 1 15.6 12.4C15 12.8 15 13.2 15 14M15 16.3V16.4'),
       named: L2('M5 9H16M5 15H12M5 21H16') + L1(star(21.5, 15, 5)),
       fix: L1('M5 22L11.5 15.5L15.5 19.5L24.5 10.5') + L2('M19.5 10.5H24.5V15.5'),
+      research: L2('M4 6H15M4 10.5H12M4 15H10') + L1(`${ring(17, 16, 6.5)}M21.7 20.7L26 25`),
+      article: L1(rr(7, 3.5, 16, 23, 2)) + L1('M10.5 9H19.5') + L2('M10.5 14H19.5M10.5 18H19.5M10.5 22H16'),
       spark: L1(star(15, 15, 10)),
-      done: L1('M15 4A11 11 0 1 1 14.9 4Z') + L2('M10 15.5L13.5 19L20.5 11.5'),
+      done: L1(ring(15, 15, 11)) + L2('M10 15.5L13.5 19L20.5 11.5'),
       team: L1('M11 7.5A3.5 3.5 0 1 1 10.9 7.5ZM4.5 24C5 19.5 7.8 17.5 11 17.5S17 19.5 17.5 24') + L2('M20 7A3 3 0 1 1 19.9 7ZM18.8 16C22 15.6 25 17.6 25.6 22'),
     };
 
@@ -313,7 +453,6 @@
     /* ---------------- DOM ---------------- */
     const $ = (s, p = root) => p.querySelector(s);
     const slots = [...root.querySelectorAll('.se-slot')];
-    const N = slots.length;
     const deck = $('.se-deck');
     const table = $('.se-table');
     const btns = slots.map((s) => $('.se-hit', s));
@@ -325,8 +464,23 @@
     const names = slots.map((s) => $('.se-name', s).textContent.trim());
     const prevB = $('.se-prev'), nextB = $('.se-next'), closeB = $('.se-close');
     const rprev = $('.se-rprev'), rnext = $('.se-rnext');
-    const dots = [...root.querySelectorAll('.se-dot')];
+    const rowctl = $('.se-rowctl');
+    const dotsBox = $('.se-dots');
     const live = $('.se-live');
+    const tabs = [...root.querySelectorAll('.se-tab')];
+    const suitbar = $('.se-suitbar');
+    const suitsK = $('.se-suits-k');
+    const panel = $('.se-panel');
+    const glinesBox = $('.se-glines');
+    const glines = [...root.querySelectorAll('.se-gline')];
+    const nextSuitB = $('.se-nextsuit');
+    const hintRowT = $('.se-hint-row .se-hint-t');
+    const hintFanT = $('.se-hint-fan .se-hint-t');
+    const KEYS = tabs.map((t) => t.dataset.g);
+    const SUITN = tabs.map((t) => $('.se-tab-n', t).textContent.trim());
+    const groupOf = slots.map((s) => KEYS.indexOf(s.dataset.g));
+    const members = (g) => slots.map((_, i) => i).filter((i) => groupOf[i] === g);
+    const NUM = ['no', 'one', 'two', 'three', 'four'];
 
     const gp = $('.se-guil-p');
     if (gp) gp.setAttribute('d', guilloche());
@@ -341,16 +495,23 @@
     let rm = mqRM.matches;
     root.classList.toggle('se-rm', rm);
     let mode = '';
-    let open = -1;          // fan: the card at the centre
-    let flipped = -1;       // row: the card turned over
-    let active = 0;         // row: the centred card
+    let suit = 0;           // the suit on the table
+    let cur = [];           // its slot indexes, in order
+    let open = -1;          // fan: the card at the centre (slot index)
+    let flipped = -1;       // row: the card turned over (slot index)
+    let active = 0;         // row: the centred card (slot index)
     let hover = -1;
     let geo = null;
     let timers = [];
+    let dots = [];
+    let dealT = 0, dealing = false, anims = [];
     const later = (fn, ms) => { if (ms <= 0) { fn(); return; } timers.push(setTimeout(fn, ms)); };
     const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
     const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 56;
+    const barH = () => (mode === 'row' ? suitbar.offsetHeight - 16 : 0);
     const say = (msg) => { if (live) live.textContent = msg; };
+    const pos = (i) => cur.indexOf(i);
+    const N = () => cur.length;
 
     const armArt = (i) => {
       const a = arts[i];
@@ -380,41 +541,45 @@
 
     /* ---------------- Fan geometry ---------------- */
     const fanTf = (i, drop = 0) => {
-      const u = i - (N - 1) / 2;
+      const u = pos(i) - (N() - 1) / 2;
       const x = u * geo.pitch;
-      const y = geo.fy - geo.oh / 2 + u * u * 5.5 + drop;
-      return `translate(${f1(x)}px, ${f1(y)}px) rotate(${f1(u * 3.4)}deg) scale(${geo.s.toFixed(4)})`;
+      const y = geo.fy - geo.oh / 2 + u * u * 7 + drop;
+      return `translate(${f1(x)}px, ${f1(y)}px) rotate(${f1(u * 3.8)}deg) scale(${geo.s.toFixed(4)})`;
     };
     const openTf = () => `translate(0px, ${f1(geo.oy - geo.oh / 2)}px) rotate(0deg) scale(1)`;
+    const pileTf = () => `translate(0px, ${f1(geo.fy - geo.oh / 2 + 34)}px) rotate(0deg) scale(${(geo.s * 0.94).toFixed(4)})`;
     const place = (i) => {
       const s = slots[i];
       if (mode !== 'fan' || !geo) { s.style.transform = ''; return; }
+      if (pos(i) < 0) return;
       s.style.transform = open === i ? openTf() : fanTf(i, open >= 0 ? 28 : 0);
     };
 
     const layoutFan = (vw, vh) => {
       const tw = table.clientWidth;
-      const fw = Math.min(244, tw / 5.3);
+      const n = N();
+      const fw = Math.min(262, tw / 4.5);
       const fh = fw / AR;
       const oh = Math.round(clamp(vh - navH() - 46 - 18 - 36, 470, 700));
       const ow = Math.round(oh * AR);
-      /* the fan sits close under the heading; the open card may rise over the (dimmed) heading */
-      const fy = Math.round(fh / 2 + 34);
+      /* the fan sits close under the suit line; the open card may rise over the (dimmed) heading */
+      const fy = Math.round(fh / 2 + 40);
       const th0 = Math.round(fy + fh / 2 + 112);
       const headroom = table.getBoundingClientRect().top - root.getBoundingClientRect().top - 12;
       const oy = Math.max(th0 - 64 - oh / 2, oh / 2 - headroom);
       const th = Math.round(Math.max(th0, oy + oh / 2 + 64));
-      geo = { fw, fh, ow, oh, s: fw / ow, th, fy, oy, pitch: Math.min(fw * 0.86, (tw - fw * 1.14) / 5) };
+      const pitch = n > 1 ? Math.min(fw * 0.9, (tw - fw * 1.14) / (n - 1)) : 0;
+      geo = { fw, fh, ow, oh, s: fw / ow, th, fy, oy, pitch };
       const st = root.style;
       st.setProperty('--se-ow', `${ow}px`);
       st.setProperty('--se-oh', `${oh}px`);
       st.setProperty('--se-th', `${th}px`);
       st.setProperty('--se-fy', `${fy}px`);
-      st.setProperty('--se-hy', `${Math.round(fy + fh / 2 + 40)}px`);
+      st.setProperty('--se-hy', `${Math.round(fy + fh / 2 + 44)}px`);
       st.setProperty('--se-oc', `${Math.round(geo.oy)}px`);
       st.setProperty('--se-cb', `${Math.round(geo.oy + oh / 2 + 18)}px`);
       st.setProperty('--se-lift', `${f1(22 / geo.s)}px`);
-      slots.forEach((_, i) => place(i));
+      cur.forEach((i) => place(i));
     };
 
     const layoutRow = (vw, vh) => {
@@ -422,11 +587,17 @@
       const phone = vw < 600;
       const gap = phone ? 8 : 16;
       let w = phone ? dw - 2 * (gap + 24) : Math.min(400, dw * 0.56);
-      let h = phone ? w / 0.56 : w / 0.6;
-      const hMax = vh - navH() - 150;
-      if (h > hMax) {
-        h = Math.max(hMax, phone ? w * 1.7 : 540);
-        if (!phone) w = Math.min(w, Math.max(340, h * 0.64));
+      let h;
+      if (phone) {
+        /* as tall as the screen allows under the pinned suit bar, but still a playing card */
+        h = Math.min(w / 0.53, Math.max(vh - navH() - barH() - 64, w * 1.7));
+      } else {
+        h = w / 0.6;
+        const hMax = vh - navH() - barH() - 120;
+        if (h > hMax) {
+          h = Math.max(hMax, 540);
+          w = Math.min(w, Math.max(340, h * 0.64));
+        }
       }
       const st = root.style;
       st.setProperty('--se-ow', `${Math.round(w)}px`);
@@ -446,43 +617,174 @@
       const m = vw >= 1200 && vh >= 640 ? 'fan' : 'row';
       root.classList.add('se-nt');
       if (m !== mode) {
+        stopDeal();
         if (open >= 0) { const i = open; open = -1; slots[i].classList.remove('se-open', 'se-flipped', 'se-landed'); resetArt(i); root.classList.remove('se-is-open'); }
         if (flipped >= 0) { slots[flipped].classList.remove('se-flipped', 'se-landed'); resetArt(flipped); flipped = -1; }
-        slots.forEach((s) => { s.classList.remove('se-dim', 'se-hover', 'se-going', 'se-active', 'se-touched'); s.inert = false; });
+        slots.forEach((s) => { s.classList.remove('se-dim', 'se-hover', 'se-going', 'se-active', 'se-touched', 'se-invite'); s.inert = false; });
         cards.forEach((c) => { c.style.transform = ''; });
+        suitbar.inert = false;
         clearTimers();
         mode = m;
         root.classList.toggle('se-fan', m === 'fan');
         root.classList.toggle('se-row', m === 'row');
-        slots[0].classList.toggle('se-invite', m === 'fan' && !root.dataset.seTouched);
-        if (m === 'row') {
-          deck.tabIndex = 0;
-          deck.setAttribute('aria-label', 'Six product cards, scrolls sideways');
-        } else {
-          deck.removeAttribute('tabindex');
-          deck.setAttribute('aria-label', 'Six product cards');
-        }
+        if (m === 'fan' && !root.dataset.seTouched && cur.length) slots[cur[0]].classList.add('se-invite');
+        if (m === 'row') deck.tabIndex = 0; else deck.removeAttribute('tabindex');
+        labelDeck();
         setTabs();
       }
       if (m === 'fan') layoutFan(vw, vh); else { layoutRow(vw, vh); setActive(active, true); }
+      stuck();
       void root.offsetWidth;
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('se-nt')));
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(layout); };
 
+    /* ---------------- Suits: pick a group, deal its cards ---------------- */
+    const labelDeck = () => {
+      const n = N();
+      deck.setAttribute('aria-label', `${SUITN[suit]}, ${NUM[n] || n} card${n === 1 ? '' : 's'}${mode === 'row' && n > 1 ? ', scrolls sideways' : ''}`);
+    };
+    const buildDots = () => {
+      dotsBox.textContent = '';
+      dots = cur.map((i, p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'se-dot';
+        b.setAttribute('aria-label', `Card ${p + 1} of ${cur.length}, ${names[i]}`);
+        b.appendChild(document.createElement('span'));
+        b.addEventListener('click', () => scrollToPos(p));
+        dotsBox.appendChild(b);
+        return b;
+      });
+      rowctl.classList.toggle('se-one', cur.length < 2);
+      if (hintRowT) hintRowT.textContent = cur.length < 2 ? 'Tap the card to turn it over' : 'Swipe or tap a card';
+      if (hintFanT) hintFanT.textContent = cur.length < 2 ? 'Tap the card to turn it over' : 'Tap a card to turn it over';
+    };
+    const updateNextSuit = () => {
+      const last = suit >= KEYS.length - 1;
+      nextSuitB.hidden = last;
+      if (last) return;
+      $('.se-ns-t', nextSuitB).textContent = SUITN[suit + 1];
+      $('use', nextSuitB).setAttribute('href', `#se-s-${KEYS[suit + 1]}`);
+      nextSuitB.setAttribute('aria-label', `Next suit, ${SUITN[suit + 1]}`);
+    };
+    const showVisible = () => { slots.forEach((s, i) => { s.hidden = groupOf[i] !== suit; }); };
+    const stopDeal = () => {
+      clearTimeout(dealT);
+      dealT = 0;
+      anims.forEach((a) => a.cancel());
+      anims = [];
+      if (dealing) showVisible();
+      dealing = false;
+    };
+    const putAway = () => {
+      if (open >= 0) {
+        const i = open;
+        open = -1;
+        slots[i].classList.remove('se-open', 'se-flipped', 'se-landed', 'se-going');
+        resetArt(i);
+        root.classList.remove('se-is-open');
+        suitbar.inert = false;
+      }
+      if (flipped >= 0) { slots[flipped].classList.remove('se-flipped', 'se-landed'); resetArt(flipped); flipped = -1; }
+      /* se-touched goes too: a card shown again must not replay its turn shading */
+      slots.forEach((x) => { x.classList.remove('se-dim', 'se-going', 'se-hover', 'se-invite', 'se-touched'); x.inert = false; });
+      hover = -1;
+      cards.forEach((c) => { c.style.transform = ''; });
+      clearTimers();
+    };
+    const EASE_IN = 'cubic-bezier(.4, 0, .2, 1)';
+    const EASE_DEAL = 'cubic-bezier(.2, .7, .2, 1)';
+    const dealFan = (old) => {
+      const pile = pileTf();
+      old.forEach((i, k) => {
+        const s = slots[i];
+        anims.push(s.animate([{ transform: s.style.transform, opacity: 1 }, { transform: pile, opacity: 0 }], { duration: 420, delay: k * 30, easing: EASE_IN, fill: 'forwards' }));
+      });
+      dealT = setTimeout(() => {
+        anims.forEach((a) => a.cancel());
+        anims = [];
+        showVisible();
+        layout();
+        const from = pileTf();
+        cur.forEach((i, p) => {
+          const s = slots[i];
+          anims.push(s.animate([{ transform: from, opacity: 0 }, { transform: s.style.transform, opacity: 1 }], { duration: 820, delay: p * 140, easing: EASE_DEAL, fill: 'backwards' }));
+        });
+        dealT = setTimeout(() => { anims = []; dealing = false; dealT = 0; }, 820 + cur.length * 140);
+      }, 440 + old.length * 30);
+    };
+    const dealRow = (old) => {
+      old.forEach((i) => {
+        anims.push(cards[i].animate([{ opacity: 1, transform: 'translateX(0px)' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 260, easing: EASE_IN, fill: 'forwards' }));
+      });
+      dealT = setTimeout(() => {
+        anims.forEach((a) => a.cancel());
+        anims = [];
+        showVisible();
+        layout();
+        cur.forEach((i, p) => {
+          anims.push(cards[i].animate([{ opacity: 0, transform: 'translateX(64px)' }, { opacity: 1, transform: 'translateX(0px)' }], { duration: 640, delay: p * 90, easing: EASE_DEAL, fill: 'backwards' }));
+        });
+        dealT = setTimeout(() => { anims = []; dealing = false; dealT = 0; }, 640 + cur.length * 90);
+      }, 280);
+    };
+    const setSuit = (g, how = {}) => {
+      g = clamp(g, 0, KEYS.length - 1);
+      if (g === suit && cur.length && !how.force) return;
+      stopDeal();
+      putAway();
+      const old = cur.filter((i) => !slots[i].hidden);
+      suit = g;
+      cur = members(g);
+      active = cur[0];
+      tabs.forEach((t, j) => {
+        const on = j === g;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', tabs[g].id);
+      glines.forEach((l, j) => {
+        l.hidden = false;
+        l.classList.toggle('se-off', j !== g);
+        l.setAttribute('aria-hidden', String(j !== g));
+        l.classList.remove('se-in');
+        if (j === g && how.anim) { void l.offsetWidth; l.classList.add('se-in'); }
+      });
+      buildDots();
+      updateNextSuit();
+      labelDeck();
+      if (how.anim) touch();
+      const deal = how.anim && !rm && mode && old.length && !root.hidden;
+      if (!deal) { showVisible(); layout(); }
+      else {
+        dealing = true;
+        if (mode === 'fan') dealFan(old); else dealRow(old);
+      }
+      setTabs();
+      if (how.anim) say(`${SUITN[g]}: ${NUM[cur.length]} card${cur.length === 1 ? '' : 's'} on the table.`);
+    };
+    /* bring the group line and the first card into view under the pinned suit bar (row only) */
+    const showTable = (always) => {
+      if (mode !== 'row') return;
+      const d = glinesBox.getBoundingClientRect().top - (navH() + barH() + 14);
+      if (d < -2 || (always && Math.abs(d) > 2)) window.scrollBy({ top: d, behavior: rm ? 'auto' : 'smooth' });
+    };
+
     /* ---------------- Fan: open, close, step ---------------- */
     const touch = () => {
       root.dataset.seTouched = '1';
-      slots[0].classList.remove('se-invite');
+      slots.forEach((s) => s.classList.remove('se-invite'));
     };
     const updateBar = () => {
-      const a = open;
-      prevB.disabled = a <= 0;
-      nextB.disabled = a >= N - 1;
-      $('.se-nav-n', prevB).textContent = a > 0 ? names[a - 1] : '';
-      $('.se-nav-n', nextB).textContent = a < N - 1 ? names[a + 1] : '';
-      prevB.setAttribute('aria-label', a > 0 ? `Previous card, ${names[a - 1]}` : 'Previous card');
-      nextB.setAttribute('aria-label', a < N - 1 ? `Next card, ${names[a + 1]}` : 'Next card');
+      const p = pos(open), n = N();
+      const pv = p > 0 ? cur[p - 1] : -1, nx = p < n - 1 ? cur[p + 1] : -1;
+      prevB.disabled = pv < 0;
+      nextB.disabled = nx < 0;
+      $('.se-nav-n', prevB).textContent = pv >= 0 ? names[pv] : '';
+      $('.se-nav-n', nextB).textContent = nx >= 0 ? names[nx] : '';
+      prevB.setAttribute('aria-label', pv >= 0 ? `Previous card, ${names[pv]}` : 'Previous card');
+      nextB.setAttribute('aria-label', nx >= 0 ? `Next card, ${names[nx]}` : 'Next card');
       if (document.activeElement && document.activeElement.disabled) closeB.focus({ preventScroll: true });
     };
     const ensureVisible = () => {
@@ -495,7 +797,7 @@
       window.scrollBy({ top: d, behavior: rm ? 'auto' : 'smooth' });
     };
     const openCard = (i, focus = true) => {
-      if (mode !== 'fan' || i < 0 || i >= N || i === open) return;
+      if (mode !== 'fan' || pos(i) < 0 || i === open || dealing) return;
       clearTimers();
       touch();
       setHover(-1);
@@ -509,11 +811,12 @@
       open = i;
       const s = slots[i];
       root.classList.add('se-is-open');
-      slots.forEach((x, j) => { x.classList.toggle('se-dim', j !== i); x.inert = j !== i; });
+      suitbar.inert = true;
+      cur.forEach((j) => { slots[j].classList.toggle('se-dim', j !== i); slots[j].inert = j !== i; });
       s.classList.remove('se-going');
       s.classList.add('se-open', 'se-touched');
       armArt(i);
-      slots.forEach((_, j) => place(j));
+      cur.forEach((j) => place(j));
       if (rm) { s.classList.add('se-flipped', 'se-landed'); }
       else {
         later(() => s.classList.add('se-flipped'), 130);
@@ -524,7 +827,7 @@
       updateBar();
       ensureVisible();
       if (focus) backs[i].focus({ preventScroll: true });
-      say(`${names[i]}, card ${i + 1} of ${N}, turned over.`);
+      say(`${names[i]}, card ${pos(i) + 1} of ${N()} in ${SUITN[suit]}, turned over.`);
     };
     const closeCard = (focus = true) => {
       if (open < 0) return;
@@ -536,11 +839,12 @@
       s.classList.add('se-going');
       later(() => { s.classList.remove('se-going'); resetArt(i); }, rm ? 0 : 900);
       root.classList.remove('se-is-open');
+      suitbar.inert = false;
       slots.forEach((x) => { x.classList.remove('se-dim'); x.inert = false; });
-      slots.forEach((_, j) => place(j));
+      cur.forEach((j) => place(j));
       setTabs();
       if (focus) btns[i].focus({ preventScroll: true });
-      say('Back to the deck.');
+      say(`Back to the ${SUITN[suit]} cards.`);
     };
     const setHover = (i) => {
       if (i === hover) return;
@@ -551,24 +855,24 @@
       hover = i;
       if (i >= 0) {
         slots[i].classList.add('se-hover');
-        if (i !== 0) touch();
+        if (i !== cur[0]) touch();
       }
     };
 
     /* ---------------- Row: flip in place, track the centred card ---------------- */
     const centreLeft = (i) => {
       const s = slots[i];
-      return s ? s.offsetLeft + s.offsetWidth / 2 - deck.clientWidth / 2 : 0;
+      return s && !s.hidden ? s.offsetLeft + s.offsetWidth / 2 - deck.clientWidth / 2 : 0;
     };
     const nearest = () => {
       const c = deck.scrollLeft + deck.clientWidth / 2;
-      let best = 0, bd = Infinity;
-      slots.forEach((s, j) => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - c); if (d < bd) { bd = d; best = j; } });
+      let best = cur[0], bd = Infinity;
+      cur.forEach((j) => { const s = slots[j]; const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - c); if (d < bd) { bd = d; best = j; } });
       return best;
     };
-    const scrollToCard = (i) => {
-      i = clamp(i, 0, N - 1);
-      deck.scrollTo({ left: centreLeft(i), behavior: rm ? 'auto' : 'smooth' });
+    const scrollToPos = (p) => {
+      p = clamp(p, 0, N() - 1);
+      deck.scrollTo({ left: centreLeft(cur[p]), behavior: rm ? 'auto' : 'smooth' });
     };
     const unflipRow = (i, focus = false) => {
       if (i < 0) return;
@@ -581,8 +885,10 @@
       if (focus) btns[i].focus({ preventScroll: true });
     };
     const flipRow = (i) => {
+      if (mode !== 'row' || pos(i) < 0 || dealing) return;
       if (flipped >= 0 && flipped !== i) unflipRow(flipped);
       clearTimers();
+      touch();
       flipped = i;
       const s = slots[i];
       s.classList.add('se-touched', 'se-flipped');
@@ -592,7 +898,7 @@
       setTabs();
       backs[i].focus({ preventScroll: true });
       const r = s.getBoundingClientRect();
-      const vt = navH() + 8, vb = window.innerHeight - 8;
+      const vt = navH() + barH() + 6, vb = window.innerHeight - 8;
       if (r.top < vt || r.bottom > vb) {
         const d = r.height > vb - vt ? r.top - vt : (r.top + r.bottom) / 2 - (vt + vb) / 2;
         window.scrollBy({ top: d, behavior: rm ? 'auto' : 'smooth' });
@@ -600,40 +906,80 @@
       say(`${names[i]}, turned over.`);
     };
     const setActive = (i, force) => {
+      if (pos(i) < 0) i = cur[0];
       if (i === active && !force) return;
       active = i;
+      const p = pos(i);
       slots.forEach((s, j) => s.classList.toggle('se-active', j === i));
-      dots.forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
-      rprev.disabled = i <= 0;
-      rnext.disabled = i >= N - 1;
+      dots.forEach((d, j) => d.setAttribute('aria-current', String(j === p)));
+      rprev.disabled = p <= 0;
+      rnext.disabled = p >= N() - 1;
       if (flipped >= 0 && flipped !== i) unflipRow(flipped);
     };
     let sraf = 0;
     deck.addEventListener('scroll', () => {
-      if (mode !== 'row' || sraf) return;
+      if (mode !== 'row' || sraf || dealing) return;
       sraf = requestAnimationFrame(() => { sraf = 0; setActive(nearest()); });
     }, { passive: true });
 
+    /* the suit bar's backing shows only while it is pinned under the nav */
+    const stuck = () => {
+      /* pinned = the bar sits under the nav and its label has scrolled away above it */
+      const bt = suitbar.getBoundingClientRect().top;
+      const on = mode === 'row' && bt <= navH() + 0.5 && suitsK.getBoundingClientRect().bottom < bt - 5;
+      suitbar.classList.toggle('se-stuck', on);
+    };
+    let wraf = 0;
+    window.addEventListener('scroll', () => {
+      if (mode !== 'row' || wraf) return;
+      wraf = requestAnimationFrame(() => { wraf = 0; stuck(); });
+    }, { passive: true });
+
     /* ---------------- Events ---------------- */
+    tabs.forEach((t, j) => {
+      t.addEventListener('click', () => {
+        if (j !== suit) setSuit(j, { anim: true });
+        showTable();
+      });
+      t.addEventListener('keydown', (e) => {
+        let k = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') k = (j + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') k = (j - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') k = 0;
+        else if (e.key === 'End') k = tabs.length - 1;
+        if (k < 0) return;
+        e.preventDefault();
+        tabs[k].focus();
+        setSuit(k, { anim: true });
+      });
+    });
+    nextSuitB.addEventListener('click', () => {
+      if (suit >= KEYS.length - 1) return;
+      setSuit(suit + 1, { anim: true });
+      tabs[suit].focus({ preventScroll: true });
+      showTable(true);
+    });
     slots.forEach((s, i) => {
       s.addEventListener('click', (e) => {
+        if (dealing) return;
         if (mode === 'fan') {
           if (open === i) return;
           openCard(i);
           return;
         }
         if (e.target.closest('.se-turnback')) { unflipRow(i, true); return; }
-        if (i !== nearest()) { scrollToCard(i); return; }
+        if (i !== nearest()) { scrollToPos(pos(i)); return; }
         if (s.classList.contains('se-flipped')) { unflipRow(i, true); return; }
         flipRow(i);
       });
       s.addEventListener('pointerenter', (e) => {
-        if (mode !== 'fan' || open >= 0 || e.pointerType === 'touch') return;
+        if (mode !== 'fan' || open >= 0 || dealing || e.pointerType === 'touch') return;
         setHover(i);
       });
       s.addEventListener('pointerleave', () => { if (hover === i) setHover(-1); });
       s.addEventListener('pointermove', (e) => {
-        if (mode !== 'fan' || open >= 0 || hover !== i || e.pointerType === 'touch') return;
+        if (mode !== 'fan' || open >= 0 || dealing || e.pointerType === 'touch') return;
+        if (hover !== i) setHover(i);
         const r = s.getBoundingClientRect();
         const nx = clamp((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
         const ny = clamp((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
@@ -641,22 +987,22 @@
         if (geo) sheens[i].style.transform = `translate(${f1((nx + 0.5) * geo.ow)}px, ${f1((ny + 0.5) * geo.oh)}px)`;
       });
       btns[i].addEventListener('focus', () => {
-        if (mode === 'fan' && open < 0 && btns[i].matches(':focus-visible')) setHover(i);
+        if (mode === 'fan' && open < 0 && !dealing && btns[i].matches(':focus-visible')) setHover(i);
       });
       btns[i].addEventListener('blur', () => { if (mode === 'fan' && hover === i) setHover(-1); });
     });
     $('.se-scrim').addEventListener('click', () => closeCard());
     closeB.addEventListener('click', () => closeCard());
-    prevB.addEventListener('click', () => { if (open > 0) openCard(open - 1, false); });
-    nextB.addEventListener('click', () => { if (open < N - 1) openCard(open + 1, false); });
-    rprev.addEventListener('click', () => scrollToCard(active - 1));
-    rnext.addEventListener('click', () => scrollToCard(active + 1));
-    dots.forEach((d, j) => d.addEventListener('click', () => scrollToCard(j)));
+    prevB.addEventListener('click', () => { const p = pos(open); if (p > 0) openCard(cur[p - 1], false); });
+    nextB.addEventListener('click', () => { const p = pos(open); if (p >= 0 && p < N() - 1) openCard(cur[p + 1], false); });
+    rprev.addEventListener('click', () => scrollToPos(pos(active) - 1));
+    rnext.addEventListener('click', () => scrollToPos(pos(active) + 1));
     root.addEventListener('keydown', (e) => {
       if (mode === 'fan' && open >= 0) {
+        const p = pos(open);
         if (e.key === 'Escape') { e.preventDefault(); closeCard(); }
-        else if (e.key === 'ArrowLeft' && open > 0) { e.preventDefault(); openCard(open - 1, false); }
-        else if (e.key === 'ArrowRight' && open < N - 1) { e.preventDefault(); openCard(open + 1, false); }
+        else if (e.key === 'ArrowLeft' && p > 0) { e.preventDefault(); openCard(cur[p - 1], false); }
+        else if (e.key === 'ArrowRight' && p < N() - 1) { e.preventDefault(); openCard(cur[p + 1], false); }
       } else if (mode === 'row' && flipped >= 0 && e.key === 'Escape') {
         e.preventDefault(); unflipRow(flipped, true);
       }
@@ -669,10 +1015,16 @@
     if (mqRM.addEventListener) mqRM.addEventListener('change', onRM);
     window.addEventListener('resize', queue);
     if (window.ResizeObserver) new ResizeObserver(queue).observe(root);
-    root.addEventListener('sc:show', () => { mode = mode || ''; layout(); });
-    layout();
+    root.addEventListener('sc:show', () => layout());
+    setSuit(0, { force: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
 
-    window.SC_E = { open: (i) => openCard(i), close: () => closeCard(), flip: (i) => flipRow(i), layout };
+    window.SC_E = {
+      suit: (g) => setSuit(typeof g === 'string' ? KEYS.indexOf(g) : g, { anim: true }),
+      open: (i) => openCard(typeof i === 'string' ? slots.findIndex((s) => s.dataset.k === i) : i),
+      close: () => closeCard(),
+      flip: (i) => flipRow(typeof i === 'string' ? slots.findIndex((s) => s.dataset.k === i) : i),
+      layout,
+    };
   }
 }

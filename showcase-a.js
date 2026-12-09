@@ -1,12 +1,20 @@
 /* Showcase A · Slow motion.
-   One gold-line drawing, pinned beside six text steps, replays the hero film slowly.
-   The drawing is a pure function of a progress value p (-1 … 5): p = k means step k is
-   finished. Scroll sets the target p; a small lerp in rAF glides the drawn p toward it,
-   so scrubbing back plays every transformation in reverse.
-   The object travels: bottle → its label unspools into a product page → the page's
-   picture frame becomes five ad formats → the formats become film cells → the cells
-   fold into AI answers → the answers become the agent's tool tiles.
-   Reduced motion: no pinning, no loops; each step gets its finished drawing, still. */
+   One gold-line drawing, pinned beside nine text steps in four groups, replays the hero
+   film slowly. The drawing is a pure function of a progress value p (-1 … 8): p = k means
+   step k is finished. Scroll sets the target p; a small lerp in rAF glides the drawn p
+   toward it, so scrubbing back plays every transformation in reverse.
+   The object travels (step numbers in brackets):
+     Know your brand: bottle + brand sheet [0] → the look folds into a chip and the sheet
+       becomes the voice card [1];
+     Make the content: the card folds into the chip as the label unspools into pages [2] →
+       the page's picture frame becomes formats and a campaign set fed by an offer sheet [3]
+       → the frames regroup into a product swap and three feature cards [4] → film cells
+       and feeds [5];
+     Get found by AI: the cells fold into AI answers [6] → the answers become research
+       sources, an article and your site [7];
+     Ask for it: everything becomes the agent's tool tiles [8].
+   A slim rail of the four groups sits under the drawing; each group button jumps there.
+   Reduced motion: no scrubbing, no loops; each step gets its finished drawing, still. */
 {
   const NS = 'http://www.w3.org/2000/svg';
   // Sample brand palette for "your brand" (content, not site styling).
@@ -131,12 +139,26 @@
   /* ───────────────────────── layout constants (viewBox 0 0 1000 1000) ───────────────────────── */
   const B0 = { cx: 250, by: 800, h: 540 };
   const SHEET = R(440, 210, 500, 590);
-  const CHIP = R(40, 40, 290, 60);
+  const CHIP = R(40, 40, 360, 60);
   const SWS = (i) => R(468 + i * 76.8, 332, 64, 64);
   const SWC = (i) => R(124 + i * 28, 59, 22, 22);
   const RING0 = { cx: 802, cy: 506, r: 48 }, RINGC = { cx: 308, cy: 70, r: 13 };
   const PHOTO = (i) => R(468 + i * 86, 664, 76, 95);
   const TONES = ['Calm', 'Clear', 'Warm'];
+  const SUBV = ['SERUMS', 'TH', 'VN'];
+  const VLINE = 'Calm skin, all day.';
+  // a small wave: the voice mark (in the chip and on the voice card)
+  function wave(x0, x1, cy, amp, ph = 0, n = 48, fan = null) {
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = lerp(x0, x1, t);
+      const env = Math.sin(Math.PI * Math.min(1, t * 1.15));
+      let y = cy + amp * env * Math.sin(t * Math.PI * 3.2 + ph) * (0.55 + 0.45 * Math.sin(t * 5.1 + ph * 0.7));
+      if (fan) y = lerp(y, fan, ease(seg(t, 0.62, 1)));
+      d += (i ? 'L' : 'M') + f(x) + ' ' + f(y);
+    }
+    return d;
+  }
 
   const PW = 420, PH = 460;
   const PC = R(290, 250, PW, PH);
@@ -145,14 +167,25 @@
   const TITLES = [[168, 110], [150, 132], [172, 90], [160, 140], [166, 120]];
   const pfr = (r) => R(r.x + r.w * 0.057, r.y + r.h * 0.191, r.w * 0.4, r.h * 0.4565);
 
-  const RATIO = [1, 4 / 5, 9 / 16, 16 / 9, 4];
-  const RLAB = [['1:1', 'SQUARE'], ['4:5', 'FEED'], ['9:16', 'STORY'], ['16:9', 'BANNER'], ['4:1', 'WEB']];
+  // Image Studio: three sizes on top; below, a campaign set (frame 3 in front, frame 4 at the back)
+  // fed by an offer sheet.
+  const RATIO = [1, 4 / 5, 9 / 16, 16 / 9, 16 / 9];
+  const RLAB = [['1:1', 'SQUARE'], ['4:5', 'FEED'], ['9:16', 'STORY'], ['16:9', 'CAMPAIGN FRAMES'], ['', '']];
   const TINT = [3, 1, 2, 0, 4];
   const CR = RATIO.map((r) => { const w = 300 * Math.sqrt(r), h = 300 / Math.sqrt(r); return R(500 - w / 2, 480 - h / 2, w, h); });
-  const SLOT = [R(576, 200, 310, 310), R(308, 200, 248, 310), R(114, 200, 174, 310), R(114, 560, 352, 198), R(486, 609, 400, 100)];
-  const WIN = (k) => [k * 0.16, k * 0.16 + 0.36];
+  const SLOT = [R(586, 170, 300, 300), R(326, 170, 240, 300), R(137, 170, 169, 300), R(114, 590, 330, 186), R(162, 554, 330, 186)];
+  const GHOST = R(138, 572, 330, 186);
+  const SHEET2 = R(540, 548, 346, 258);
+  const OFFY = (i) => 664 + i * 50;
+  const OFFTO = [[492, 606], [468, 672], [444, 738]];
+  const WIN = (k) => [k * 0.13, k * 0.13 + 0.32];
 
-  const CELLOF = [2, 1, 0, 3, 4];
+  // Mini Apps: product swap (any banner → your product), then three feature cards
+  const MSLOT = [R(646, 548, 248, 236), R(376, 548, 248, 236), R(106, 548, 248, 236), R(530, 190, 360, 203), R(110, 190, 360, 203)];
+  const MORD = [4, 3, 2, 1, 0];
+  const HK = 3; // the frame that carries your product from Mini Apps on
+
+  const CELLOF = [3, 1, 0, 2, 4];
   const CELL = (j) => R(63 + j * 178, 246, 162, 128);
   const FEED = [R(168, 500, 180, 320), R(400, 470, 200, 356), R(652, 500, 180, 320)];
   const FROT = [-7, 0, 7];
@@ -163,6 +196,10 @@
   const NAMES = ['CHATGPT', 'GEMINI', 'PERPLEXITY', 'CLAUDE', 'COPILOT'];
   const LINES = [[460, 300], [420, 360], [500, 260], [440, 330], [480, 220]];
   const HIT = [{ a: 90, k: 'y' }, { a: 160, k: 'c' }, { a: 0, k: 'y' }, { a: 150, k: 'y' }, null];
+
+  // Content Engine: research sources, the article, your site
+  const CSLOT = (j) => (j < 3 ? R(150 + j * 245, 290, 225, 96) : j === 3 ? R(150, 452, 720, 208) : R(150, 730, 720, 120));
+  const PLAT = ['WORDPRESS', 'GHOST', 'MEDIUM'];
 
   const TILE = (j) => R(110 + j * 160, 530, 140, 140);
   const TCAP = ['BRAND', 'PDP', 'IMAGE', 'VIDEO', 'RANK'];
@@ -226,8 +263,11 @@
       T(B, 'LOGO', 'sa-cap', 'cap', { x: 754, y: 446 }),
       T(B, 'JOST · LIGHT', 'sa-cap', 'cap', { x: 468, y: 596 }),
       (() => { const n = T(B, 'PHOTO', 'sa-cap', 'cap', { x: 468, y: 648 }); const sp = mk('tspan', n.e, null, 'sa-long'); sp.textContent = ' STYLE'; return n; })(),
-      T(B, 'TONE', 'sa-cap', 'cap', { x: 754, y: 648 }),
+      T(B, 'LAYOUT', 'sa-cap', 'cap', { x: 754, y: 648 }),
     ];
+    const bVoiceCap = T(B, 'YOUR VOICE', 'sa-cap sa-cap-g', 'cap', { x: 468, y: 252 });
+    const cBorder = new S(B, '', true, SH);
+    const cWave = new S(B, '', false, SH);
     const bSw = SW.map((c) => {
       const g = mk('g', B.main, null, 'sa-hov sa-swatch');
       const fill = new N(mk('rect', g, { fill: c }));
@@ -238,7 +278,21 @@
     bAa.e.textContent = 'Aa';
     const bRing = new S(B, '', true, SH), bLeaf = new S(B, '', false, SH);
     const bPh = [0, 1, 2].map(() => ({ fill: F(B, 'path', { fill: url('t1') }), light: F(B, 'circle', { fill: url('lt') }), ol: new S(B, 'sa-dim', false), bt: new S(B, 'sa-hair', false) }));
-    const bTone = TONES.map((w) => T(B, w, 'sa-tone', 'tone'));
+    const bTpl = new S(B, 'sa-dim', false);
+
+    /* L0b voice card content (inside the brand sheet's frame) */
+    const VC = CL();
+    const vTone = TONES.map((w) => T(VC, w, 'sa-tone', 'tone'));
+    const vStr = [0, 1, 2].map((i) => new S(VC, i === 1 ? '' : 'sa-thread', i === 1, SH));
+    const vNode = [0, 1, 2].map(() => new S(VC, '', false, SH));
+    const vSub = SUBV.map((w) => T(VC, w, 'sa-cap', 'cap'));
+    const vDiv = new S(VC, 'sa-hair', false);
+    const vLine = T(VC, VLINE, 'sa-q', 'q', { x: 468 });
+    const vUnder = new S(VC, 'sa-hair', false);
+    const vScan = new S(VC, 'sa-glint', true, null);
+    const vPill = F(VC, 'path', { fill: url('lq') });
+    const vPillG = new S(VC, 'sa-hitglow', false);
+    const vVerd = T(VC, 'ON VOICE', 'sa-cap sa-hit-t', 'capS');
 
     /* L0 threads (bottle label → sheet) */
     const TH = CL();
@@ -273,6 +327,7 @@
       const cl = CL(frameRoot);
       FR[k] = {
         cl,
+        bg: F(cl, 'path', null, 'sa-page-fill'),
         tint: F(cl, 'path', { fill: url('t' + TINT[k]) }),
         light: F(cl, 'circle', { fill: url('lt') }),
         border: new S(cl, '', true, SH),
@@ -285,8 +340,41 @@
         cap: (() => { const n = T(cl, '', 'sa-cap', 'cap'); n.e.textContent = ''; const a = mk('tspan', n.e, null, 'sa-cap-g'); a.textContent = RLAB[k][0]; const b = mk('tspan', n.e, null, 'sa-long'); b.textContent = '  ' + RLAB[k][1]; return n; })(),
       };
     }
+    // campaign set: frame 4 at the back, a middle copy, frame 3 in front
+    const GH = CL(frameRoot);
+    frameRoot.insertBefore(FR[4].cl.g, FR[3].cl.g);
+    frameRoot.insertBefore(GH.g, FR[3].cl.g);
+    const gh = {
+      bg: F(GH, 'path', null, 'sa-page-fill'), tint: F(GH, 'path', { fill: url('t' + TINT[1]) }),
+      border: new S(GH, '', true, SH), mb: new S(GH, '', false, SH), h1: new S(GH, 'sa-bart', false), h2: new S(GH, 'sa-bar', false), cta: new S(GH, 'sa-dim', false),
+    };
     const TH2 = CL();
     const th2 = [0, 1, 2, 3, 4].map(() => new S(TH2, 'sa-thread', true, SH));
+
+    /* L2b offer sheet → campaign set */
+    const CF = CL();
+    const cfFill = F(CF, 'path', null, 'sa-page-fill');
+    const cfBorder = new S(CF, '', true, SH);
+    const cfCap = T(CF, 'OFFER SHEET', 'sa-cap sa-cap-g', 'cap', { x: SHEET2.x + 24, y: SHEET2.y + 44 });
+    const cfDiv = new S(CF, 'sa-hair', false);
+    const cfRows = ['A', 'B', 'C'].map((l) => ({
+      l: T(CF, l, 'sa-code', 'code'), bar: new S(CF, 'sa-bar', false), bar2: new S(CF, 'sa-hair', false), sep: new S(CF, 'sa-hair', false),
+      th: new S(CF, 'sa-thread', true, SH), dot: F(CF, 'circle', { r: 5 }, 'sa-dot-hi'),
+    }));
+
+    /* L2c mini apps */
+    const MN = CL();
+    const mnCap1 = T(MN, 'PRODUCT SWAP', 'sa-cap sa-cap-g', 'cap', { x: 110, y: 164 });
+    const mnCap2 = T(MN, 'FEATURE CARDS', 'sa-cap sa-cap-g', 'cap', { x: 110, y: 524 });
+    const mnJar = F(MN, 'path', null, 'sa-dash');
+    const mnBtn = new S(MN, '', true, SH);
+    const mnBtnFill = F(MN, 'circle', { fill: url('lq') });
+    const mnArrow = new S(MN, 'sa-arrow', false);
+    const mnRing = new S(MN, 'sa-hair', false);
+    const mnCards = [0, 1, 2].map(() => ({
+      t: new S(MN, 'sa-bart', false), l: [0, 1, 2].map(() => new S(MN, 'sa-bar', false)),
+      sep: new S(MN, 'sa-hair', false), chk: new S(MN, 'sa-arrow', false), src: T(MN, 'SOURCE', 'sa-cap', 'capS'),
+    }));
 
     /* L3 film strip + feeds */
     const FM = CL();
@@ -359,6 +447,18 @@
     const mTag = new S(RK, 'sa-dim', false);
     const mTagT = T(RK, 'ILLUSTRATION', 'sa-cap', 'capS', { 'text-anchor': 'end' });
 
+    /* L4b content engine */
+    const CE = CL();
+    const ceCaps = ['RESEARCH', 'WRITE', 'PUBLISH'].map((w) => T(CE, w, 'sa-cap sa-cap-g', 'cap', { x: 150 }));
+    const ceSpine = new S(CE, 'sa-dim', false);
+    const ceBack = new S(CE, 'sa-dim', false);
+    const ceGlint = new S(CE, 'sa-glint', true, null);
+    const ceChips = [0, 1, 2].map(() => ({ ic: new S(CE, '', false, SH), b1: new S(CE, 'sa-bar', false), b2: new S(CE, 'sa-hair', false) }));
+    const ceArt = { h: new S(CE, 'sa-bart', false), pic: new S(CE, 'sa-dim', false), mb: new S(CE, '', false, SH), l: [0, 1, 2, 3, 4].map(() => new S(CE, 'sa-bar', false)) };
+    const ceSite = T(CE, 'YOUR SITE', 'sa-cap sa-cap-g', 'cap');
+    const cePlat = PLAT.map((w) => T(CE, w, 'sa-cap', 'capS'));
+    const ceTick = new S(CE, 'sa-arrow', false);
+
     /* L5 agent */
     const AG = CL();
     const agCapL = T(AG, 'YOUR TEAM', 'sa-cap sa-cap-g', 'cap');
@@ -386,7 +486,7 @@
       svg.style.setProperty('--sa-u', u.toFixed(4));
       svg.classList.toggle('sa-narrow', narrow);
       fs = {
-        cap: Math.max(12 * u, 17), capS: Math.max(12 * u, 16), code: Math.max(15 * u, 24), tone: Math.max(13.5 * u, 26),
+        cap: Math.max(13 * u, 17), capS: Math.max(13 * u, 16), code: Math.max(15 * u, 24), tone: Math.max(13.5 * u, 26),
         q: Math.max(13.5 * u, 21), req: Math.max(15.5 * u, 30), aa: 116, aaC: Math.max(15 * u, 24),
       };
       texts.forEach((n) => n.set('font-size', fs[n.size].toFixed(1)));
@@ -405,8 +505,14 @@
       tagW = tw('ILLUSTRATION', fs.capS, FONT.mono, 0.14) + fs.capS * 1.1;
       pillW = { y: tw('YOUR BRAND', fs.capS, FONT.mono, 0.1) + fs.capS * 1.6, c: tw('OTHER BRAND', fs.capS, FONT.mono, 0.14) + fs.capS * 1.6 };
       reqW = reqWrap.map((l) => tw(l, fs.req, FONT.jost));
+      toneX = []; let x = 468;
+      TONES.forEach((w) => { toneX.push(x); x += tw(w, fs.tone, FONT.jost) + fs.tone * 0.9; });
+      vLineW = tw(VLINE, fs.q, FONT.inter);
+      verdW = tw('ON VOICE', fs.capS, FONT.mono, 0.1) + fs.capS * 1.6;
+      platX = []; x = 178;
+      PLAT.forEach((w) => { platX.push(x); x += tw(w, fs.capS, FONT.mono, 0.14) + fs.capS * 1.4; });
     }
-    let reqW = [], pillW = { y: 150, c: 170 };
+    let reqW = [], pillW = { y: 150, c: 170 }, toneX = [468, 560, 660], vLineW = 300, verdW = 150, platX = [178, 420, 560];
 
     const arrive = {};
     let sweepK = null, sweepT = -10;
@@ -415,7 +521,7 @@
     function render(p, t, opts = {}) {
       const still = !!opts.still;
       // settle bookkeeping (arrival times for loops, sweep trigger)
-      for (let k = 0; k <= 5; k++) {
+      for (let k = 0; k <= 8; k++) {
         if (Math.abs(p - k) < 0.06) { if (arrive[k] == null) arrive[k] = t; }
         else if (Math.abs(p - k) > 0.35) arrive[k] = null;
       }
@@ -439,8 +545,19 @@
       }
 
       const E0 = seg(p, -1, -0.04);
-      const T1 = seg(p, 0.1, 0.92), T2 = seg(p, 1.1, 1.92), T3 = seg(p, 2.1, 2.92), T4 = seg(p, 3.1, 3.92), T5 = seg(p, 4.1, 4.92);
-      const a1 = seg(T1, 0, 0.45), b1 = seg(T1, 0.18, 0.62), c1 = seg(T1, 0.55, 1);
+      // one transition per step boundary
+      const TA = seg(p, 0.1, 0.92); // brand book → brand voice
+      const TB = seg(p, 1.1, 1.92); // brand voice → AI PDP
+      const T2 = seg(p, 2.1, 2.92); // PDP → image studio
+      const TM = seg(p, 3.1, 3.92); // image studio → mini apps
+      const T3 = seg(p, 4.1, 4.92); // mini apps → video
+      const T4 = seg(p, 5.1, 5.92); // video → rank monitor
+      const TC = seg(p, 6.1, 6.92); // rank monitor → content engine
+      const T5 = seg(p, 7.1, 7.92); // content engine → agent
+      const a1 = seg(TA, 0, 0.6), vIn = seg(TA, 0.3, 1);
+      const vOut = seg(TB, 0, 0.45), b1 = seg(TB, 0.22, 0.66), c1 = seg(TB, 0.56, 1);
+      const mIn = seg(TM, 0, 0.55), mDraw = seg(TM, 0.45, 1);
+      const ceIn = seg(TC, 0.35, 1);
       const a2 = seg(T2, 0, 0.32), b2 = seg(T2, 0.22, 0.5), c2 = seg(T2, 0.42, 1);
       const a3 = seg(T3, 0, 0.5), b3 = seg(T3, 0.3, 0.72), c3 = seg(T3, 0.55, 1);
       const a4 = seg(T4, 0, 0.42), b4 = seg(T4, 0.3, 0.58), c4 = seg(T4, 0.48, 0.86), d4 = seg(T4, 0.72, 1);
@@ -453,13 +570,26 @@
       const eA = ease(a1);
       const chipToTile = es(a5, 0.2, 0.85);
       {
-        const rect = lr(lr(SHEET, CHIP, eA), TILE(0), chipToTile);
+        // the sheet frame stays for the voice card, then folds into the chip
+        const eV = es(vOut, 0, 1);
+        const rect = lr(SHEET, CHIP, eV);
         const shown = es(E0, 0.36, 0.62);
-        bBorder.d(rrd(rect, lerp(lerp(10, 14, eA), 18, chipToTile)));
-        bBorder.op(1 - seg(a5, 0.6, 1), 0, shown);
+        bBorder.d(rrd(rect, lerp(10, 14, eV)));
+        bBorder.op(1 - seg(vOut, 0.75, 1), 0, shown);
+        // the chip: drawn as the look arrives in it, then it becomes the agent's brand tile
+        const chipR = lr(CHIP, TILE(0), chipToTile);
+        cBorder.d(rrd(chipR, lerp(14, 18, chipToTile)));
+        cBorder.op(seg(a1, 0.35, 0.6) * (1 - seg(a5, 0.6, 1)), 0, es(a1, 0.35, 1));
+        {
+          const tl = TILE(0);
+          const x0 = lerp(336, tl.x + 78, chipToTile), x1 = lerp(386, tl.x + 116, chipToTile), cy = lerp(70, tl.y + 40, chipToTile);
+          cWave.d(wave(x0, x1, cy, lerp(11, 9, chipToTile), 0.4, 20));
+          cWave.op(seg(vOut, 0.4, 0.7), 0, es(vOut, 0.4, 1));
+        }
         bDiv.d(hl(468, 274, 912));
-        bDiv.op(1 - seg(a1, 0, 0.25), 0, es(E0, 0.5, 0.7));
+        bDiv.op(1 - seg(vOut, 0, 0.25), 0, es(E0, 0.5, 0.7));
         bCaps.forEach((c, i) => c.op(es(E0, 0.55 + i * 0.04, 0.8 + i * 0.03) * (1 - seg(a1, 0, 0.3))));
+        bVoiceCap.op(es(vIn, 0, 0.3) * (1 - seg(vOut, 0, 0.3)));
 
         // threads: colour, type, logo, photo, tone
         const lx = g0.label.x + g0.label.w / 2, ly = g0.label.y + g0.label.h * 0.4;
@@ -519,10 +649,44 @@
           const bb = bottle(r.x + r.w * [0.5, 0.4, 0.6][i], r.y + r.h * 0.88, r.h * 0.6);
           ph.bt.d(miniBottle(bb)); ph.bt.op(o, 0, es(item(3), 0.3, 1));
         });
-        bTone.forEach((n, i) => {
-          const o = es(item(4), i * 0.15, 0.6 + i * 0.15) * (1 - seg(a1, 0, 0.35));
-          if (n.op(o)) n.set('x', f(lerp(754, 200, eA))).set('y', f(lerp(658 + fs.tone * (0.9 + i * 1.06), 70, eA)));
+        // layout: two small brand templates
+        {
+          const o = item(4) * (1 - seg(a1, 0, 0.35));
+          const x = 754, y = 672;
+          const d = rrd(R(x, y, 70, 92), 4) + rrd(R(x + 8, y + 8, 54, 40), 2) + hl(x + 8, y + 62, x + 50) + hl(x + 8, y + 76, x + 36)
+            + rrd(R(x + 84, y, 92, 70), 4) + rrd(R(x + 92, y + 8, 32, 54), 2) + hl(x + 134, y + 22, x + 166) + hl(x + 134, y + 36, x + 158) + rrd(R(x + 134, y + 48, 26, 12), 6);
+          bTpl.d(d); bTpl.op(o, 0, es(item(4), 0, 1));
+        }
+      }
+
+      /* ── brand voice: tone words, one voice in three strands, a new line checked ── */
+      {
+        const out = 1 - seg(vOut, 0, 0.7);
+        vTone.forEach((n, i) => { if (n.op(es(vIn, 0.22 + i * 0.08, 0.5 + i * 0.08) * out)) n.set('x', f(toneX[i])).set('y', 350); });
+        const NY = [404, 452, 500];
+        vStr.forEach((s, i) => {
+          s.d(wave(468, 724, 452, 46, i * 1.15, 56, NY[i]));
+          s.op(out * (i === 1 ? 1 : 0.85), 0, es(vIn, 0.3 + i * 0.05, 0.72 + i * 0.05));
         });
+        vNode.forEach((s, i) => { s.d(circ(730, NY[i], 6)); s.op(out * seg(vIn, 0.66, 0.8), 0, es(vIn, 0.66, 0.86)); });
+        vSub.forEach((n, i) => { if (n.op(es(vIn, 0.7 + i * 0.04, 0.9 + i * 0.03) * out)) n.set('x', 750).set('y', f(NY[i] + fs.cap * 0.36)); });
+        const ck = es(vIn, 0.74, 1) * out;
+        vDiv.d(hl(468, 580, 912)); vDiv.op(ck, 0, es(vIn, 0.72, 0.95));
+        const ly = 650;
+        if (vLine.op(ck)) vLine.set('y', f(ly));
+        const uy = ly + fs.q * 0.5;
+        vUnder.d(hl(468, uy, 468 + vLineW)); vUnder.op(ck, 0, ck);
+        // the check: a glint runs under the line, then the verdict lights
+        const L1 = local(1);
+        let scan = -1, hot = 1;
+        if (!still && L1 >= 0) { const tau = L1 % 6; scan = es(tau, 0.3, 1.6); hot = 0.55 + 0.45 * seg(tau, 1.4, 1.9) * (1 - seg(tau, 5.2, 5.9)); }
+        if (scan > 0 && scan < 1) vScan.op(ck, Math.max(0, scan - 0.16), scan); else vScan.op(0);
+        vScan.d(hl(468, uy, 468 + vLineW));
+        const vy = uy + 30, ph = Math.max(26, fs.capS * 1.5);
+        const pr = R(468, vy, verdW, ph);
+        if (vPill.op(ck * hot)) vPill.set('d', rrd(pr, ph / 2));
+        vPillG.d(rrd(pr, ph / 2)); vPillG.op(ck * hot * 0.8);
+        if (vVerd.op(ck)) vVerd.set('x', f(pr.x + fs.capS * 0.8)).set('y', f(pr.y + ph / 2 + fs.capS * 0.36));
       }
 
       /* ── pages ── */
@@ -539,7 +703,7 @@
           o = seg(c1, 0.06 * i, 0.06 * i + 0.12) * (1 - seg(a2, 0.15, 0.7));
           o *= 1 - i * 0.06;
         }
-        pg.cl.g.classList.toggle('sa-live', i > 0 ? p > 0.7 && p < 1.3 : p > 0.7 && p < 1.3);
+        pg.cl.g.classList.toggle('sa-live', p > 1.7 && p < 2.3);
         if (!(o > 0.004)) {
           pg.fill.op(0); pg.border.op(0); pg.div.op(0); pg.code.op(0); pg.chan.op(0);
           if (pg.frame) { pg.frame.op(0); pg.mb.op(0); }
@@ -581,36 +745,44 @@
         });
       });
 
-      /* ── frames: page frame → formats → film cells → answers → tool tiles ── */
+      /* ── frames: page frame → formats and a campaign set → product swap and feature cards
+         → film cells → AI answers → sources, article, your site → tool tiles ── */
       const eLift = ease(b2);
       const frames = [];
       const lit = [0, 0, 0, 0, 0];
-      const L5 = local(5);
+      const L8 = local(8);
       let agTau = -1;
-      if (L5 >= 0) agTau = still ? 99 : L5 % 8.2;
+      if (L8 >= 0) agTau = still ? 99 : L8 % 8.2;
+      const inside = 1 - seg(a4, 0, 0.35);
+      const setIn = es(c2, 0.8, 1) * (1 - seg(TM, 0, 0.4));
       for (let k = 0; k < 5; k++) {
         const fk = FR[k];
         const j = CELLOF[k];
+        const card = k < 3; // these three become feature cards in mini apps
         let r = pfr(page0);
         r = lr(r, CR[0], eLift);
         const [ws, we] = WIN(k);
         const w = seg(c2, ws, we);
         const stretch = es(w, 0, 0.4), move = es(w, 0.35, 1);
         r = lr(lr(r, CR[k], stretch), SLOT[k], move);
+        const toMini = es(TM, 0.04 + MORD[k] * 0.07, 0.62 + MORD[k] * 0.07);
+        r = lr(r, MSLOT[k], toMini);
         const toCell = es(a3, j * 0.07, 0.62 + j * 0.07);
         r = lr(r, CELL(j), toCell);
         const toRow = es(a4, 0.1 + j * 0.05, 0.7 + j * 0.05);
         r = lr(r, ROW(j), toRow);
+        const toCE = es(TC, 0.05 + j * 0.06, 0.62 + j * 0.06);
+        r = lr(r, CSLOT(j), toCE);
         const toTile = es(a5, 0.1 + j * 0.05, 0.7 + j * 0.05);
         r = lr(r, TILE(j), toTile);
-        let rad = lerp(lerp(lerp(lerp(4, 6, eLift), 4, toCell), 14, toRow), 18, toTile);
+        const rad = lerp(lerp(lerp(lerp(lerp(lerp(4, 6, eLift), card ? 10 : 6, toMini), 4, toCell), 14, toRow), 10, toCE), 18, toTile);
         frames[k] = r;
 
         let o;
         if (k === 0) o = seg(b1, 0.3, 0.7);
         else { const [ps] = WIN(k - 1); o = seg(c2, ps + 0.01, ps + 0.06); }
         if (!(o > 0.004)) {
-          fk.tint.op(0); fk.light.op(0); fk.border.op(0); fk.lit.op(0); fk.litFill.op(0); fk.mb.op(0); fk.sw.op(0);
+          fk.bg.op(0); fk.tint.op(0); fk.light.op(0); fk.border.op(0); fk.lit.op(0); fk.litFill.op(0); fk.mb.op(0); fk.sw.op(0);
           fk.h1.op(0); fk.h2.op(0); fk.cta.op(0); fk.cap.op(0); th2[k].op(0); fk.pod.op(0);
           continue;
         }
@@ -618,15 +790,19 @@
         const inFilm = es(b3, 0.4, 1) * (1 - es(a4, 0, 0.3));
         let bo = 1;
         if (inFilm > 0) {
-          const px = phX(t, local(3), still);
+          const px = phX(t, local(5), still);
           const cc = CELL(j).x + 81;
           const under = 1 - clamp(Math.abs(px - cc) / 110);
           bo = lerp(1, 0.5 + 0.5 * under, inFilm);
         }
-        const inRank = es(d4, 0, 0.6) * (1 - es(a5, 0, 0.3));
+        const inRank = es(d4, 0, 0.6) * (1 - es(TC, 0, 0.3));
         if (inRank > 0) bo = lerp(bo, HIT[j] && HIT[j].k === 'y' ? 1 : 0.55, inRank);
+        // the campaign set's back frame sits a little deeper
+        if (k === 4) bo *= 1 - 0.3 * setIn;
         const inAgent = es(a5, 0.5, 1);
         if (inAgent > 0) bo = lerp(bo, 0.7, inAgent);
+        // opaque backing (so the campaign set overlaps cleanly); the brand tile lets the chip show through
+        if (fk.bg.op(o * 0.96 * (j === 0 ? 1 - es(a5, 0.2, 0.7) : 1))) fk.bg.set('d', rrd(r, rad));
         fk.border.d(rrd(r, rad));
         fk.border.op(o * bo, 0, k === 0 ? es(b1, 0.3, 0.75) : 1);
 
@@ -644,22 +820,26 @@
         fk.lit.d(rrd(r, rad)); fk.lit.op(lv);
         if (fk.litFill.op(lv * 0.1)) fk.litFill.set('d', rrd(r, rad));
 
-        // format content: tint, light, bottle, headline bars, ratio caption
-        const tintO = es(w, 0.55, 1) * (1 - es(a3, 0, 0.45)) * o;
+        // format content: tint, light, bottle, headline bars, ratio caption.
+        // In mini apps the two banners keep it; the cards drop it.
+        const keep = card ? 1 - mIn : 1;
+        const tintO = es(w, 0.55, 1) * (1 - es(a3, 0, 0.45)) * o * keep;
         if (fk.tint.op(tintO)) fk.tint.set('d', rrd(r, rad));
-        const inside = 1 - seg(a4, 0, 0.35);
-        const bscale = 1;
-        const bb = fit(r, bscale);
+        const bb = fit(r);
         // cells vary slightly, like frames of one shot
         const cellish = toCell * (1 - toRow);
         bb.cx += (j - 2) * 7 * cellish;
-        const lightO = o * inside * (k === 0 ? 1 : 1) * Math.max(tintO, cellish * 0.8, k === 0 ? (1 - seg(a4, 0, 0.3)) * seg(b2, 0, 1) : 0);
+        const hero = k === 0 ? seg(b2, 0, 1) * (1 - mIn) : k === HK ? mIn * (1 - seg(a4, 0, 0.3)) : 0;
+        const lightO = o * inside * Math.max(tintO, cellish * 0.8, hero);
         if (fk.light.op(lightO)) {
           const lx = lerp(bb.cx, r.x + r.w * (0.22 + 0.14 * j), cellish);
           fk.light.set('cx', f(lx)).set('cy', f(bb.by - bb.h * 0.55)).set('r', f(Math.max(10, bb.h * 0.62)));
         }
-        // the main bottle lives in frame 0 until it leaves for the feed; frame 0's own bottle fades in behind it
-        const mbO = k === 0 ? seg(c3, 0.05, 0.35) * inside : seg(c2, WIN(k - 1)[0] + 0.01, WIN(k - 1)[0] + 0.08) * inside;
+        // each frame's own bottle. Frame 0 holds your product until mini apps, then frame HK
+        // holds it until it leaves for the feed; in mini apps the left banner shows another product.
+        const imgPart = k === 0 ? 0 : seg(c2, WIN(k - 1)[0] + 0.01, WIN(k - 1)[0] + 0.08);
+        const cellPart = k === HK ? seg(c3, 0.05, 0.35) : es(a3, 0.3 + j * 0.05, 0.75 + j * 0.05);
+        const mbO = Math.max(imgPart * (1 - mIn), cellPart) * inside;
         if (fk.mb.op(o * mbO)) fk.mb.d(miniBottle(bottle(bb.cx, bb.by, bb.h)));
         {
           const rx = bb.h * 0.44 * 0.95, ry = Math.max(3, rx * 0.14);
@@ -668,23 +848,14 @@
         }
         if (fk.sw.op(tintO)) fk.sw.set('x', f(r.x + r.w - 26)).set('y', f(r.y + 12)).set('width', 14).set('height', 14);
         // headline bars by format
-        const barO = es(w, 0.3, 0.8) * (1 - es(a3, 0, 0.35)) * o;
+        const barO = es(w, 0.3, 0.8) * (1 - es(a3, 0, 0.35)) * o * keep;
         if (barO > 0.004 && k > 0) {
-          let h1, h2, cta;
-          if (k === 1) { h1 = hl(r.x + 18, r.y + 24, r.x + r.w * 0.55); h2 = hl(r.x + 18, r.y + 42, r.x + r.w * 0.38); cta = null; }
-          else if (k === 2) { h1 = hl(r.x + r.w * 0.2, r.y + r.h * 0.09, r.x + r.w * 0.8); h2 = hl(r.x + r.w * 0.3, r.y + r.h * 0.09 + 18, r.x + r.w * 0.7); cta = rrd(R(r.x + r.w * 0.3, r.y + r.h - 34, r.w * 0.4, 18), 9); }
-          else {
-            const bx = lerp(r.x + r.w * 0.44, r.x + r.w * 0.3, seg(r.w / r.h, 1.8, 4));
-            const ex = r.x + r.w - 22;
-            const cy = r.y + r.h * (k === 3 ? 0.36 : 0.36);
-            h1 = hl(bx, cy, ex); h2 = hl(bx, cy + Math.min(22, r.h * 0.2), lerp(bx, ex, 0.62));
-            cta = k === 3 ? rrd(R(bx, r.y + r.h * 0.62, Math.min(90, r.w * 0.24), 20), 10) : rrd(R(bx, r.y + r.h * 0.64, 72, 16), 8);
-          }
-          fk.h1.d(h1); fk.h1.op(barO, 0, es(w, 0.3, 0.8));
-          fk.h2.d(h2); fk.h2.op(barO, 0, es(w, 0.35, 0.85));
-          if (cta) { fk.cta.d(cta); fk.cta.op(barO); } else fk.cta.op(0);
+          const bars = frameBars(k, r);
+          fk.h1.d(bars[0]); fk.h1.op(barO, 0, es(w, 0.3, 0.8));
+          fk.h2.d(bars[1]); fk.h2.op(barO, 0, es(w, 0.35, 0.85));
+          if (bars[2]) { fk.cta.d(bars[2]); fk.cta.op(barO); } else fk.cta.op(0);
         } else { fk.h1.op(0); fk.h2.op(0); fk.cta.op(0); }
-        const capO = es(w, 0.75, 1) * (1 - seg(a3, 0, 0.25)) * o;
+        const capO = k === 4 ? 0 : es(w, 0.75, 1) * (1 - seg(a3, 0, 0.25)) * (1 - seg(TM, 0, 0.3)) * o;
         if (fk.cap.op(capO)) fk.cap.set('x', f(r.x)).set('y', f(r.y + r.h + fs.cap * 1.5));
 
         // swatch thread from the chip to each format as it settles
@@ -695,6 +866,77 @@
           th2[k].d(`M${f(sx)} ${f(sy)}C${f(sx)} ${f(sy + 140)} ${f(ex)} ${f(ey - 160)} ${f(ex)} ${f(ey)}`);
           th2[k].op(1, es(tt, 0.45, 1), es(tt, 0, 0.6));
         } else th2[k].op(0);
+      }
+
+      /* ── campaign set: the middle frame and the offer sheet ── */
+      {
+        const gr = lr(GHOST, frames[3] || GHOST, es(TM, 0, 0.45));
+        const go = setIn;
+        if (gh.bg.op(go * 0.96)) gh.bg.set('d', rrd(gr, 6));
+        if (gh.tint.op(go)) gh.tint.set('d', rrd(gr, 6));
+        gh.border.d(rrd(gr, 6)); gh.border.op(go * 0.85, 0, es(c2, 0.8, 1));
+        const gb = fit(gr);
+        gh.mb.d(miniBottle(bottle(gb.cx, gb.by, gb.h))); gh.mb.op(go);
+        const bars = frameBars(3, gr);
+        gh.h1.d(bars[0]); gh.h1.op(go); gh.h2.d(bars[1]); gh.h2.op(go); gh.cta.d(bars[2]); gh.cta.op(go);
+
+        const so = setIn;
+        const sr = SHEET2;
+        if (cfFill.op(so * 0.96)) cfFill.set('d', rrd(sr, 8));
+        cfBorder.d(rrd(sr, 8)); cfBorder.op(so, 0, es(c2, 0.78, 0.95));
+        cfCap.op(so * es(c2, 0.84, 0.95));
+        cfDiv.d(hl(sr.x, sr.y + 66, sr.x + sr.w)); cfDiv.op(so, 0, es(c2, 0.84, 0.95));
+        cfRows.forEach((rw, i) => {
+          const y = OFFY(i), ro = so * es(c2, 0.86 + i * 0.03, 0.94 + i * 0.03);
+          if (rw.l.op(ro)) rw.l.set('x', f(sr.x + 24)).set('y', f(y + fs.code * 0.36));
+          rw.bar.d(hl(sr.x + 24 + fs.code * 1.4, y - 6, sr.x + 24 + fs.code * 1.4 + [150, 118, 170][i])); rw.bar.op(ro, 0, ro);
+          rw.bar2.d(hl(sr.x + 24 + fs.code * 1.4, y + 10, sr.x + 24 + fs.code * 1.4 + [90, 120, 70][i])); rw.bar2.op(ro, 0, ro);
+          rw.sep.d(hl(sr.x + 16, y + 25, sr.x + sr.w - 16)); rw.sep.op(i < 2 ? ro : 0);
+          // each row threads into one frame of the set
+          const [tx, ty] = OFFTO[i];
+          rw.th.d(`M${f(sr.x)} ${f(y)}C${f(sr.x - 26)} ${f(y)} ${f(tx + 26)} ${f(ty)} ${f(tx)} ${f(ty)}`);
+          const tw_ = es(c2, 0.9 + i * 0.03, 1);
+          rw.th.op(so, 0, tw_);
+          if (rw.dot.op(so * seg(tw_, 0.9, 1))) rw.dot.set('cx', f(tx)).set('cy', f(ty));
+        });
+      }
+
+      /* ── mini apps: product swap, feature cards ── */
+      {
+        const mo = mDraw * (1 - seg(a3, 0, 0.3));
+        mnCap1.op(es(mDraw, 0, 0.4) * (1 - seg(a3, 0, 0.2)));
+        mnCap2.op(es(mDraw, 0.3, 0.7) * (1 - seg(a3, 0, 0.2)));
+        // any product in the left banner, drawn dashed
+        const lb_ = frames[4];
+        if (lb_) {
+          const jb = fit(lb_);
+          const jw = jb.h * 0.62, jh = jb.h * 0.5, jx = jb.cx - jw / 2, jy = jb.by - jh;
+          const jar = rrd(R(jx, jy + jh * 0.22, jw, jh * 0.78), jh * 0.12) + rrd(R(jx + jw * 0.06, jy, jw * 0.88, jh * 0.2), jh * 0.06) + hl(jx + jw * 0.2, jy + jh * 0.6, jx + jw * 0.8);
+          if (mnJar.op(es(mDraw, 0.05, 0.5) * (1 - seg(a3, 0, 0.2)))) mnJar.set('d', jar);
+        }
+        // the swap: an arrow between the banners
+        const L4 = local(4);
+        let pulse = 0;
+        if (!still && L4 >= 0) { const tau = L4 % 5.5; pulse = seg(tau, 0.4, 0.8) * (1 - seg(tau, 1.4, 2.4)); }
+        const bx = 500, by = 291;
+        mnBtn.d(circ(bx, by, 22)); mnBtn.op(mo, 0, es(mDraw, 0.15, 0.6));
+        if (mnBtnFill.op(mo * pulse * 0.9)) mnBtnFill.set('cx', bx).set('cy', by).set('r', 21);
+        mnArrow.d(`M${bx - 8} ${by}H${bx + 8}M${bx + 2} ${by - 6}L${bx + 8} ${by}L${bx + 2} ${by + 6}`); mnArrow.op(mo * es(mDraw, 0.3, 0.6));
+        mnRing.d(circ(bx, by, 22 + 16 * pulse)); mnRing.op(mo * pulse * (1 - pulse * 0.4));
+        // feature cards: a title, three lines, and a checked source
+        mnCards.forEach((c, n) => {
+          const k = 2 - n, r = frames[k];
+          const co = es(mDraw, 0.35 + n * 0.12, 0.75 + n * 0.08) * (1 - seg(a3, 0, 0.25));
+          if (!r || !(co > 0.004)) { c.t.op(0); c.l.forEach((s) => s.op(0)); c.sep.op(0); c.chk.op(0); c.src.op(0); return; }
+          const x = r.x + 20, y = r.y;
+          c.t.d(hl(x, y + 44, x + [130, 104, 148][n])); c.t.op(co, 0, co);
+          c.l.forEach((s, i) => { s.d(hl(x, y + 82 + i * 26, r.x + r.w - 22 - [0, 36, 70][i])); s.op(co, 0, es(co, 0.2 + i * 0.15, 1)); });
+          const sy = r.y + r.h - 46;
+          c.sep.d(hl(r.x + 14, sy - 22, r.x + r.w - 14)); c.sep.op(co);
+          const cs = Math.max(14, fs.capS * 0.8);
+          c.chk.d(`M${f(x)} ${f(sy)}l${f(cs * 0.35)} ${f(cs * 0.35)}l${f(cs * 0.7)} ${f(-cs * 0.75)}`); c.chk.op(co, 0, es(co, 0.6, 1));
+          if (c.src.op(co)) c.src.set('x', f(x + cs * 1.2)).set('y', f(sy + fs.capS * 0.36));
+        });
       }
 
       /* ── film strip, playhead ── */
@@ -708,13 +950,13 @@
           if (h.n.op(o)) h.n.set('d', rrd(R(h.x, h.y, 14, 12), 3));
         });
         const po = es(b3, 0.65, 1) * (1 - seg(a4, 0, 0.3));
-        const px = phX(t, local(3), still);
+        const px = phX(t, local(5), still);
         phLine.d(`M${f(px)} 192V428`); phLine.op(po);
         if (phHead.op(po)) phHead.set('d', `M${f(px - 9)} 180H${f(px + 9)}L${f(px)} 193Z`);
       }
 
       /* ── feeds ── */
-      const L3 = local(3);
+      const L3 = local(5);
       let mbRect = null, mbRot = 0;
       FD.forEach((fd) => {
         const j = fd.j;
@@ -761,10 +1003,13 @@
       /* ── main bottle ── */
       {
         let bb = B0;
-        const e2 = es(T1, 0.3, 0.62);
+        const e2 = es(TB, 0.3, 0.66);
         bb = lb(bb, fit(pfr(page0)), e2);
-        if (T1 >= 1) bb = fit(pfr(page0));
+        if (TB >= 1) bb = fit(pfr(page0));
         if (b2 > 0 || c2 > 0) bb = fit(frames[0]);
+        // mini apps: your product is the one swapped into the banner
+        if (TM > 0) bb = lb(fit(frames[0]), fit(frames[HK]), es(TM, 0.1, 0.75));
+        if (TM >= 1 || T3 > 0) bb = fit(frames[HK]);
         if (c3 > 0 && mbRot) bb = mbRot;
         const o = 1 - seg(a4, 0.15, 0.6);
         const g = bottle(bb.cx, bb.by, bb.h);
@@ -793,13 +1038,13 @@
         if (rkQ.op(es(b4, 0.45, 1) * (1 - seg(a5, 0, 0.25)))) rkQ.set('x', 520).set('y', f(176 + fs.q * 0.36));
         rkWho.d(circ(196, 168, 7) + `M183 194Q183 180 196 180Q209 180 209 194`);
         rkWho.op((1 - seg(a5, 0, 0.25)) * seg(b4, 0.3, 0.6), 0, es(b4, 0.3, 0.8));
-        const rowsOut = 1 - seg(a5, 0, 0.3);
+        const rowsOut = 1 - seg(TC, 0, 0.3);
         const trunkD = `M190 212V${f(ROW(4).y + 46)}`;
-        rkTrunk.d(trunkD); rkTrunk.op(rowsOut, es(a5, 0, 0.3), es(b4, 0.3, 1));
+        rkTrunk.d(trunkD); rkTrunk.op(rowsOut, es(TC, 0, 0.3), es(b4, 0.3, 1));
         // question goes out, answers come back: a glint down the trunk
-        const L4 = local(4);
-        if (L4 >= 0 && !still) {
-          const tau = L4 % 4.6;
+        const L6 = local(6);
+        if (L6 >= 0 && !still) {
+          const tau = L6 % 4.6;
           const ph = es(tau, 0.2, 1.8);
           rkGlint.d(trunkD); rkGlint.op(rowsOut * (ph > 0 && ph < 1 ? 1 : 0), Math.max(0, ph - 0.12), ph);
         } else rkGlint.op(0);
@@ -833,6 +1078,58 @@
         const tagR = R(870 - tagW, 852, tagW, fs.capS * 1.7);
         mTag.d(rrd(tagR, 4)); mTag.op(mo);
         if (mTagT.op(mo)) mTagT.set('x', f(870 - fs.capS * 0.55)).set('y', f(tagR.y + tagR.h / 2 + fs.capS * 0.36));
+      }
+
+      /* ── content engine: research → write → publish, and AI assistants read it ── */
+      {
+        const out = 1 - seg(a5, 0, 0.3);
+        const co = (a, b) => es(ceIn, a, b) * out;
+        const fj = []; frames.forEach((r, k) => { fj[CELLOF[k]] = r; });
+        const CY = [272, 434, 712];
+        ceCaps.forEach((n, i) => { if (n.op(co(0.1 + i * 0.2, 0.4 + i * 0.2))) n.set('y', CY[i]); });
+        const spine = 'M150 176H134Q118 176 118 192V790H150M118 338H150M118 556H150';
+        ceSpine.d(spine); ceSpine.op(out * seg(ceIn, 0, 0.2), 0, es(ceIn, 0, 0.8));
+        const back = 'M870 790H888Q904 790 904 774V192Q904 176 888 176H850';
+        ceBack.d(back); ceBack.op(out * seg(ceIn, 0.6, 0.75), 0, es(ceIn, 0.6, 1));
+        // one glint: down the spine, then back up to the question
+        const L7 = local(7);
+        if (!still && L7 >= 0) {
+          const tau = L7 % 6.4;
+          const g1 = es(tau, 0.3, 2.2), g2 = es(tau, 2.4, 3.9);
+          if (g1 > 0 && g1 < 1) { ceGlint.d('M150 176H134Q118 176 118 192V790H150'); ceGlint.op(out, Math.max(0, g1 - 0.12), g1); }
+          else if (g2 > 0 && g2 < 1) { ceGlint.d(back); ceGlint.op(out, Math.max(0, g2 - 0.14), g2); }
+          else ceGlint.op(0);
+        } else ceGlint.op(0);
+        ceChips.forEach((c, j) => {
+          const r = fj[j], o = co(0.15 + j * 0.08, 0.5 + j * 0.08);
+          if (!r || !(o > 0.004)) { c.ic.op(0); c.b1.op(0); c.b2.op(0); return; }
+          const ix = r.x + 30, iy = r.y + r.h / 2;
+          c.ic.d(rrd(R(ix - 10, iy - 9, 24, 18), 9) + rrd(R(ix + 4, iy - 9, 24, 18), 9));
+          c.ic.op(o, 0, o);
+          c.b1.d(hl(r.x + 78, iy - 10, r.x + r.w - 24)); c.b1.op(o, 0, o);
+          c.b2.d(hl(r.x + 78, iy + 14, r.x + r.w - 64)); c.b2.op(o, 0, o);
+        });
+        {
+          const r = fj[3], o = co(0.35, 0.75);
+          if (r && o > 0.004) {
+            ceArt.h.d(hl(r.x + 28, r.y + 42, r.x + 28 + 340 * (r.w / 720))); ceArt.h.op(o, 0, o);
+            const pic = R(r.x + 28, r.y + 70, r.w * 0.27, r.h - 98);
+            ceArt.pic.d(rrd(pic, 4)); ceArt.pic.op(o, 0, o);
+            const bb = fit(pic, 0.95);
+            ceArt.mb.d(miniBottle(bottle(bb.cx, bb.by, bb.h))); ceArt.mb.op(o, 0, es(o, 0.3, 1));
+            const tx = pic.x + pic.w + 28;
+            ceArt.l.forEach((s, i) => { s.d(hl(tx, r.y + 82 + i * 26, r.x + r.w - 28 - [0, 30, 0, 60, 140][i] * (r.w / 720))); s.op(o, 0, es(o, 0.1 + i * 0.12, 1)); });
+          } else { ceArt.h.op(0); ceArt.pic.op(0); ceArt.mb.op(0); ceArt.l.forEach((s) => s.op(0)); }
+        }
+        {
+          const r = fj[4], o = co(0.6, 0.95);
+          if (r && o > 0.004) {
+            ceSite.op(o); ceSite.set('x', f(r.x + 28)).set('y', f(r.y + 46));
+            cePlat.forEach((n, i) => { if (n.op(o * es(o, 0.2 + i * 0.2, 0.6 + i * 0.2))) n.set('x', f(platX[i])).set('y', f(r.y + 92)); });
+            const cs = 16, tx = r.x + r.w - 52, ty = r.y + 40;
+            ceTick.d(`M${f(tx)} ${f(ty)}l${f(cs * 0.4)} ${f(cs * 0.4)}l${f(cs * 0.8)} ${f(-cs * 0.85)}`); ceTick.op(o, 0, es(o, 0.6, 1));
+          } else { ceSite.op(0); cePlat.forEach((n) => n.op(0)); ceTick.op(0); }
+        }
       }
 
       /* ── agent ── */
@@ -909,7 +1206,16 @@
       }
     }
 
-    // playhead x position (loops while step 4 is held)
+    // headline bars and button for a format frame (k: 1 feed, 2 story, 3–4 banner)
+    function frameBars(k, r) {
+      if (k === 1) return [hl(r.x + 18, r.y + 24, r.x + r.w * 0.55), hl(r.x + 18, r.y + 42, r.x + r.w * 0.38), null];
+      if (k === 2) return [hl(r.x + r.w * 0.2, r.y + r.h * 0.09, r.x + r.w * 0.8), hl(r.x + r.w * 0.3, r.y + r.h * 0.09 + 18, r.x + r.w * 0.7), rrd(R(r.x + r.w * 0.3, r.y + r.h - 34, r.w * 0.4, 18), 9)];
+      const bx = lerp(r.x + r.w * 0.44, r.x + r.w * 0.3, seg(r.w / r.h, 1.8, 4));
+      const ex = r.x + r.w - 22, cy = r.y + r.h * 0.36;
+      return [hl(bx, cy, ex), hl(bx, cy + Math.min(22, r.h * 0.2), lerp(bx, ex, 0.62)), rrd(R(bx, r.y + r.h * 0.62, Math.min(90, r.w * 0.24), 20), 10)];
+    }
+
+    // playhead x position (loops while the video step is held)
     function phX(t, L, still) {
       if (still) return CELL(2).x + 81;
       const x0 = 63, x1 = 937;
@@ -926,28 +1232,40 @@
     const deskQ = matchMedia('(min-width: 900px)');
     const steps = [...sec.querySelectorAll('.sa-step')];
     const copies = steps.map((s) => s.querySelector('.sa-copy'));
-    const stops = [...sec.querySelectorAll('.sa-stop')];
+    const last = steps.length - 1;
+    // groups: each step names its group (data-g); a group button jumps to its first step
+    const grpOf = steps.map((s) => +s.dataset.g || 0);
+    const gBtns = [...sec.querySelectorAll('.sa-grp')];
+    const groups = gBtns.map((b, g) => {
+      const first = grpOf.indexOf(g);
+      const count = grpOf.filter((v) => v === g).length;
+      const ticks = [...b.querySelectorAll('.sa-tick')];
+      return { b, first, count, ticks, fill: b.querySelector('.sa-grp-fill'), fv: -1 };
+    });
+    const hint = sec.querySelector('.sa-hint');
     const stage = sec.querySelector('.sa-stage');
     const svg = sec.querySelector('.sa-svg');
-    const fillEl = sec.querySelector('.sa-rail-fill');
-    const glintEl = sec.querySelector('.sa-rail-glint');
     let scene = null, stills = [];
-    let centers = [], focus = 0, pT = -1, pS = -1, active = -1, raf = 0, last = 0, visible = false, mode = '';
+    let centers = [], focus = 0, pT = -1, pS = -1, active = -1, raf = 0, lastTs = 0, visible = false, mode = '';
     const t0 = performance.now();
     const now = () => (performance.now() - t0) / 1000;
 
     function navH() { return parseFloat(getComputedStyle(sec).getPropertyValue('--nav-h')) || 56; }
     function measure() {
       if (sec.hidden || !sec.offsetParent) return;
-      if (mode === 'still') {
-        stills.forEach(({ sc, el, k }) => { const r = el.getBoundingClientRect(); if (r.width) { sc.setScale(Math.min(r.width, r.height) / 1000); sc.render(k, 0, { still: true }); } });
-        return;
-      }
       const vh = window.innerHeight, nh = navH();
-      if (deskQ.matches) focus = nh + (vh - nh) / 2;
-      else { const sb = nh + stage.getBoundingClientRect().height; focus = sb + (vh - sb) / 2; }
       const sy = window.scrollY;
       centers = copies.map((c) => { const r = c.getBoundingClientRect(); return r.top + sy + r.height / 2; });
+      if (mode === 'still') {
+        // the sticky group rail is the only pinned thing: focus on the middle of the rest
+        const sb = nh + stage.getBoundingClientRect().height;
+        focus = sb + (vh - sb) / 2;
+        stills.forEach(({ sc, el, k }) => { const r = el.getBoundingClientRect(); if (r.width) { sc.setScale(Math.min(r.width, r.height) / 1000); sc.render(k, 0, { still: true }); } });
+        stillActive();
+        return;
+      }
+      if (deskQ.matches) focus = nh + (vh - nh) / 2;
+      else { const sb = nh + stage.getBoundingClientRect().height; focus = sb + (vh - sb) / 2; }
       const r = svg.getBoundingClientRect();
       if (r.width && scene) scene.setScale(Math.min(r.width, r.height) / 1000);
       target();
@@ -964,42 +1282,57 @@
     }
     function setActive(k) {
       if (k === active) return;
-      const prev = active;
       active = k;
+      const g = grpOf[k];
       steps.forEach((s, i) => s.classList.toggle('is-active', i === k));
-      stops.forEach((b, i) => { if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('is-active', i === k); });
-      if (prev >= 0 && glintEl && glintEl.animate) {
-        const a = stops[prev], b = stops[k];
-        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rp = glintEl.parentElement.getBoundingClientRect();
-        const vert = deskQ.matches;
-        const from = vert ? ra.top + ra.height / 2 - rp.top : ra.left + ra.width / 2 - rp.left;
-        const to = vert ? rb.top + rb.height / 2 - rp.top : rb.left + rb.width / 2 - rp.left;
-        const tf = (v) => (vert ? `translate(-50%, ${v}px) translateY(-50%)` : `translate(${v}px, -50%) translateX(-50%)`);
-        glintEl.animate([{ transform: tf(from), opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.75 }, { transform: tf(to), opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.22,.61,.36,1)' });
-      }
+      groups.forEach((G, i) => {
+        G.b.classList.toggle('is-active', i === g);
+        if (i === g) G.b.setAttribute('aria-current', 'true'); else G.b.removeAttribute('aria-current');
+        G.ticks.forEach((t, n) => t.classList.toggle('is-on', G.first + n === k));
+      });
+      if (g > 0 && hint) hint.classList.add('is-gone');
+    }
+    // the fill in each group's track reaches a product's tick when that product is centred
+    function setFill(p) {
+      groups.forEach((G) => {
+        const v = clamp((p - G.first + 0.5) / G.count);
+        const q = Math.round(v * 1000) / 1000;
+        if (q !== G.fv) { G.fv = q; G.fill.style.setProperty('--sa-fill', q); }
+      });
+    }
+    function stillActive() {
+      if (!centers.length) return;
+      const y = window.scrollY + focus;
+      let k = 0;
+      for (let i = 1; i < centers.length; i++) if (y >= (centers[i - 1] + centers[i]) / 2) k = i;
+      setActive(k);
+      setFill(k);
     }
     function frame(ts) {
       raf = 0;
-      const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
-      last = ts;
+      const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+      lastTs = ts;
       const k = 1 - Math.exp(-dt * 7.5);
       pS += (pT - pS) * k;
       if (Math.abs(pT - pS) < 0.0004) pS = pT;
       const near = Math.round(pS);
       const settled = Math.abs(pS - near) < 0.02 && Math.abs(pT - pS) < 0.01 && near >= 0 ? near : null;
       scene.render(pS, now(), { settled });
-      setActive(clamp(Math.round(pS), 0, 5));
-      if (fillEl) fillEl.style.setProperty('--sa-fill', clamp(pS / 5).toFixed(4));
+      setActive(clamp(Math.round(pS), 0, last));
+      setFill(pS);
       if (visible) raf = requestAnimationFrame(frame);
     }
-    function kick() { if (!raf && visible && mode === 'live') { last = 0; raf = requestAnimationFrame(frame); } }
+    function kick() { if (!raf && visible && mode === 'live') { lastTs = 0; raf = requestAnimationFrame(frame); } }
 
     function build() {
       cancelAnimationFrame(raf); raf = 0;
-      stills.forEach(({ el }) => (el.textContent = ''));
+      stills.forEach(({ el }) => el.remove());
       stills = [];
+      active = -1;
       if (rmQ.matches) {
         mode = 'still';
+        scene = null;
+        svg.textContent = '';
         steps.forEach((s, k) => {
           const host = s.querySelector('.sa-still');
           const el = document.createElementNS(NS, 'svg');
@@ -1009,19 +1342,19 @@
           host.appendChild(el);
           stills.push({ sc: Scene(el), el, k });
         });
-        steps.forEach((s) => s.classList.add('is-active'));
+        steps.forEach((s) => s.classList.add('is-lit'));
       } else {
         mode = 'live';
         scene = Scene(svg);
-        steps.forEach((s) => s.classList.remove('is-active'));
-        active = -1;
+        steps.forEach((s) => s.classList.remove('is-lit'));
       }
       measure();
     }
 
-    stops.forEach((b, i) => b.addEventListener('click', () => {
+    groups.forEach((G) => G.b.addEventListener('click', () => {
       if (!centers.length) measure();
-      const top = centers[i] - focus;
+      if (hint) hint.classList.add('is-gone');
+      const top = centers[G.first] - focus;
       window.scrollTo({ top, behavior: rmQ.matches ? 'auto' : 'smooth' });
     }));
     const io = new IntersectionObserver((es) => {
@@ -1029,7 +1362,9 @@
       if (visible) { measure(); kick(); }
     }, { rootMargin: '200px 0px' });
     io.observe(sec);
-    window.addEventListener('scroll', () => { if (mode === 'live') { target(); kick(); } }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (mode === 'live') { target(); kick(); } else if (mode === 'still') stillActive();
+    }, { passive: true });
     let rt = 0;
     const onResize = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(measure); };
     window.addEventListener('resize', onResize);
@@ -1046,7 +1381,7 @@
       get progress() { return pS; },
       measure,
       // scroll position at which step k is centred (k may be fractional)
-      top(k) { if (!centers.length) measure(); const i = Math.floor(clamp(k, 0, 4.999)), fr = k - i; return lerp(centers[i], centers[Math.min(5, i + 1)], fr) - focus; },
+      top(k) { if (!centers.length) measure(); const i = Math.floor(clamp(k, 0, last - 0.001)), fr = k - i; return lerp(centers[i], centers[Math.min(last, i + 1)], fr) - focus; },
     };
   }
 

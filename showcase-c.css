@@ -1,12 +1,16 @@
 /* Showcase C · The index.
-   A contents page: six products as large type rows on fine gold hairlines. A row opens in
-   place (one at a time) to show a gold-line drawing of the product's idea beside its text.
+   A contents page in four numbered parts (groups), nine products as large type rows on fine
+   gold hairlines. One group is expanded at a time; the others fold to their heading, line and
+   product names. A row opens in place (one at a time) to show a gold-line drawing of the
+   product's idea beside its text. A slim running head with the four group numbers sticks
+   under the nav once the list is reached, so the visitor always sees where they are.
    Phone first: the drawing sits above the text; from 900 px they sit side by side.
    Every class is prefixed si-. */
 
 .sc-c {
   --si-ctl: 48px;
   --si-glyph: 26px;
+  --si-run: 56px;
   position: relative;
   color: var(--cream);
   padding: clamp(4px, 1.5vw, 20px) 0 clamp(24px, 4vw, 64px);
@@ -21,19 +25,23 @@
 .si-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ── list bar: what this is, and how to use it ── */
+.sc-c .t-product { font-size: 13px; }
+
 .si-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 10px;
+  gap: 6px 16px;
+  padding-bottom: 6px;
 }
-.si-bar-l { font: 500 13px/1.2 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.si-bar-l { display: none; font: 500 13px/1.2 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+@media (min-width: 560px) { .si-bar-l { display: block; } }
 .si-hint {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
+  margin: 0 0 0 auto;
   font-size: 14px;
   line-height: 1.3;
   color: var(--cream);
@@ -42,6 +50,167 @@
 .sc-c.si-touched .si-hint { color: var(--dim); }
 .si-hint-ic { flex: 0 0 var(--si-ctl); display: grid; place-items: center; height: 24px; }
 .si-hint-ic svg { width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── running head: the four groups, pinned under the nav once the list is reached ── */
+.si-body { position: relative; }
+.si-run {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 6;
+  height: var(--si-run);
+  margin-bottom: calc(-1 * var(--si-run));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+.sc-c.si-stuck .si-run { opacity: 1; visibility: visible; transition: opacity .45s var(--ease), visibility 0s; }
+.si-run::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  background: rgba(8, 7, 6, .96);
+}
+.si-run-in { position: relative; display: flex; align-items: center; gap: 6px; height: 100%; border-bottom: 1px solid var(--line-gold); }
+.si-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid rgba(224, 198, 118, .26);
+  border-radius: 22px;
+  background: none;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .4s var(--ease), background-color .4s var(--ease), color .4s var(--ease);
+}
+.si-tn { font: 500 13px/1 var(--f-mono); letter-spacing: .1em; color: var(--gold-mid); }
+.si-tl { display: none; }
+.si-tab[aria-current="true"] { border-color: var(--gold); background-color: var(--gold-wash); color: var(--ink); }
+.si-tab[aria-current="true"] .si-tn { color: var(--gold-hi); }
+.si-tab[aria-current="true"] .si-tl { display: inline; }
+@media (hover: hover) {
+  .si-tab:hover { border-color: var(--gold); color: var(--ink); }
+}
+.si-tab:active { background-color: rgba(224, 198, 118, .12); }
+
+/* ── a group: numbered heading, its line, and (folded) the names of its products ── */
+.si-groups { position: relative; }
+.si-grp { position: relative; }
+.si-gh { margin: 0; font: inherit; }
+.si-gbtn {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--si-glyph) minmax(0, 1fr) var(--si-ctl);
+  grid-template-areas: "g n c" ". l l" ". p p";
+  align-items: center;
+  column-gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 34px 0 26px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.si-gbtn:focus-visible { outline: none; }
+.si-grp:first-child .si-gbtn { padding-top: 26px; }
+.si-grule { position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; clip-path: inset(-6px 0); }
+.si-grule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold), rgba(224, 198, 118, .5) 40%, rgba(224, 198, 118, .2));
+  transform-origin: 0 50%;
+}
+.si-grule > i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold-hi), var(--gold) 45%, rgba(224, 198, 118, .4));
+  box-shadow: 0 0 12px rgba(224, 198, 118, .4);
+  opacity: 0;
+  transition: opacity .6s var(--ease);
+}
+.si-grule::after {
+  content: "";
+  position: absolute;
+  left: 0; top: -1px;
+  width: 24%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(243, 220, 147, 0), rgba(243, 220, 147, .95) 55%, rgba(243, 220, 147, 0));
+  opacity: 0;
+  transform: translateX(-110%);
+}
+.sc-c.si-pre .si-grule::before { transform: scaleX(0); }
+.sc-c.si-pre.si-in .si-grule::before {
+  transform: scaleX(1);
+  transition: transform 1.5s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+.si-gnum { grid-area: g; font: 500 13px/1 var(--f-mono); letter-spacing: .08em; color: var(--gold); transition: color .5s var(--ease); }
+.si-gname { grid-area: n; font: 400 26px/1.15 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.si-gline { grid-area: l; margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--dim); text-wrap: pretty; transition: color .5s var(--ease); }
+.si-gkey { color: var(--cream); transition: color .5s var(--ease); }
+.si-gpeek { grid-area: p; display: block; overflow: hidden; }
+.si-gpeek[hidden] { display: none; }
+.si-gpeek-in > span { white-space: nowrap; }
+.si-gpeek-in { display: block; padding-top: 12px; font: 500 13px/1.6 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-mid); }
+
+/* the group control: a thin gold ring with a chevron that turns up when the group is open */
+.si-gctl {
+  grid-area: c;
+  justify-self: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(224, 198, 118, .5);
+  transition: border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease), transform .2s var(--ease);
+}
+.si-gctl::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 9px; height: 9px;
+  margin: -7px 0 0 -4.5px;
+  border-right: 1.5px solid var(--gold);
+  border-bottom: 1.5px solid var(--gold);
+  transform: rotate(45deg);
+  transition: transform .55s var(--ease), margin .55s var(--ease);
+}
+.si-gbtn[aria-expanded="true"] .si-gctl { border-color: var(--gold-hi); background-color: var(--gold-wash); }
+.si-gbtn[aria-expanded="true"] .si-gctl::before { transform: rotate(225deg); margin-top: -2.5px; }
+.si-gbtn[aria-expanded="true"] .si-gnum { color: var(--gold-hi); }
+.si-gbtn[aria-expanded="true"] .si-gline { color: var(--cream); }
+.si-gbtn[aria-expanded="true"] .si-gkey { color: var(--ink); }
+.si-gbtn[aria-expanded="true"] .si-grule > i { opacity: .55; }
+@media (hover: hover) {
+  .si-gbtn:hover .si-gctl { border-color: var(--gold); background-color: var(--gold-wash); box-shadow: 0 0 22px rgba(224, 198, 118, .2); }
+  .si-gbtn:hover .si-gline { color: var(--cream); }
+  .si-gbtn:hover .si-grule > i { opacity: .9; }
+  .si-gbtn:hover .si-grule::after { animation: si-sweep 1.15s var(--ease) both; }
+}
+.si-gbtn:focus-visible .si-gctl { outline: 2px solid var(--gold); outline-offset: 4px; }
+.si-gbtn:focus-visible .si-grule > i { opacity: .9; }
+.si-gbtn:active .si-gctl { transform: scale(.94); }
+
+/* visible when settled, so the open row's ring glow and progress line are not cut;
+   the script clips it only while its height eases */
+.si-gpanel { overflow: visible; }
+.si-gpanel[hidden] { height: 0; overflow: hidden; }
+/* the last row of an open group sits a little apart from the next group's heading */
+.si-gpanel > .si-list { padding-bottom: 8px; }
 
 /* ── the list ── */
 .si-list { position: relative; margin: 0; padding: 0; list-style: none; }
@@ -317,6 +486,16 @@
     padding: 28px 0;
   }
   .si-name { font-size: clamp(36px, 4.5vw, 60px); }
+  .si-gbtn {
+    grid-template-columns: var(--si-glyph) minmax(0, 1.08fr) minmax(0, 1fr) var(--si-ctl);
+    grid-template-areas: "g n l c" ". p p .";
+    column-gap: clamp(18px, 2.6vw, 40px);
+    padding: 52px 0 34px;
+  }
+  .si-grp:first-child .si-gbtn { padding-top: 34px; }
+  .si-gname { font-size: clamp(28px, 2.9vw, 38px); }
+  .si-gline { margin-top: 0; font-size: 16px; }
+  .si-gctl { width: 48px; height: 48px; }
   .si-panel-in { padding-bottom: 48px; }
   .si-art { aspect-ratio: 16 / 10; max-height: min(60svh, 520px); }
   .si-line { font-size: clamp(26px, 3.2vw, 34px); }
@@ -337,7 +516,16 @@
   .si-line { font-size: clamp(26px, 2.5vw, 34px); }
 }
 
+/* ── 900 px and up: the running head names every group ── */
+@media (min-width: 900px) {
+  .sc-c { --si-run: 60px; }
+  .si-tl { display: inline; }
+  .si-run-in { gap: 8px; }
+  .si-tab { padding: 0 18px 0 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .si-rule::after { display: none; }
-  .si-ctl, .si-ctl::before, .si-ctl::after, .si-ctl > span, .si-rule > i, .si-prog, .si-go svg { transition: none; }
+  .si-rule::after, .si-grule::after { display: none; }
+  .si-ctl, .si-ctl::before, .si-ctl::after, .si-ctl > span, .si-rule > i, .si-prog, .si-go svg,
+  .si-gctl, .si-gctl::before, .si-grule > i, .si-run, .si-tab { transition: none; }
 }
