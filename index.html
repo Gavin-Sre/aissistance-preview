@@ -5,9 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ai-ssistance Site Hi-Fi</title>
-<meta name="claude:search" content="High-fidelity design of the Ai-ssistance company website in black and gold: a hero film, funding and pilot partners with a gold-line map of Southeast Asia and press clippings that back each claim, a moving ticker of customer brands, and an interactive product showcase with two designs to compare. One long page that scrolls, built for phones first, like a premium B2B launch site.">
+<meta name="claude:search" content="High-fidelity design of the Ai-ssistance company website in black and gold: a hero film, a compact funded-by card with the USTDA and Microsoft logos and links to the press coverage, a moving ticker of customer brands, and an interactive product showcase with five designs to compare. One long page that scrolls, built for phones first, like a premium B2B launch site.">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500&display=swap">
 <link rel="stylesheet" href="showcase-a.css">
 <link rel="stylesheet" href="showcase-b.css">
 <link rel="stylesheet" href="showcase-c.css">
@@ -16,7 +15,7 @@
 <style>
 /* VOICE  occasion: a quiet, premium launch site for senior people; few words, lots of air
    IDEA   the page is the film's stage: the same near-black room and gold line run from the hero to the footer
-   PICTURE the hero film; below it a gold-line map of the pilot markets, a brand ticker, the showcase stage
+   PICTURE the hero film; below it the funded-by card, a brand ticker, the showcase stage
    COLOUR film black #080706, gold line #e0c676 that glows, cream text; no other hues
    TYPE   Jost light for titles, Inter for text, Geist Mono only for product names (as in the film)
    LAYOUT laptop: film centred and feathered into the page, headline band under it; phone: film full width, headline, funders, all in one screen */
@@ -69,99 +68,26 @@
 .band { width: min(100%, 1100px); margin: 22px auto 0; padding: 0 var(--gutter); display: grid; gap: 22px; }
 .band h1 { font: 300 clamp(38px, 5.4vw, 68px)/1.02 var(--f-display); letter-spacing: -.025em; color: var(--ink); margin: 0; text-wrap: balance; }
 .band p { margin: 12px 0 0; font-size: clamp(16px, 1.3vw, 18px); color: var(--cream); max-width: 46ch; }
-.funders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-self: end; }
-.funder { position: relative; padding: 14px 16px; border: 1px solid var(--line-gold); border-radius: 12px; background: linear-gradient(160deg, rgba(224, 198, 118, .07), rgba(224, 198, 118, 0) 60%); overflow: hidden; }
-.funder small { display: block; font-size: 13px; color: var(--dim); }
-.funder strong { display: block; margin-top: 2px; font: 400 clamp(20px, 2vw, 26px)/1.15 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
-.funder::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(243, 220, 147, .16), transparent); animation: sweep 7s var(--ease) infinite; }
-.funder + .funder::before { animation-delay: .5s; }
+.funders { position: relative; align-self: end; display: grid; gap: 12px; padding: 16px 18px 4px; border: 1px solid var(--line-gold); border-radius: 14px; background: linear-gradient(160deg, rgba(224, 198, 118, .07), rgba(224, 198, 118, 0) 60%); overflow: hidden; }
+.funders::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(243, 220, 147, .12), transparent); animation: sweep 7s var(--ease) infinite; pointer-events: none; }
 @keyframes sweep { 0%, 70% { left: -60%; } 100% { left: 130%; } }
-@media (min-width: 900px) { .band { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 48px; } .funders { gap: 14px; } .funder { padding: 18px 20px; } }
+@media (prefers-reduced-motion: reduce) { .funders::before { animation: none; display: none; } }
+.funders .fund-k { margin: 0; font-size: 13px; color: var(--dim); }
+.fund-logos { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 28px); }
+.fund-logos img { display: block; width: auto; height: auto; }
+.fund-logos .l-ustda { height: clamp(34px, 3.2vw, 40px); }
+.fund-logos .l-ms { height: clamp(22px, 2.1vw, 26px); }
+.fund-logos i { flex: none; width: 1px; height: 32px; background: var(--line-gold); }
+.funders .fund-src { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; margin: 2px 0 0; padding-top: 2px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.fund-src span { flex-basis: 100%; padding-top: 10px; }
+.fund-src a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--gold); text-decoration: none; }
+.fund-src a:hover { color: var(--gold-hi); }
+@media (min-width: 900px) { .band { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 48px; } .funders { padding: 18px 22px 4px; } }
 
 /* Sections */
 .sec { position: relative; padding: clamp(72px, 10vw, 140px) 0; scroll-margin-top: var(--nav-h); }
 .sec + .sec { border-top: 1px solid var(--line); }
 .head { display: grid; gap: 16px; max-width: 760px; }
-
-/* Funding */
-.fund { display: grid; gap: 40px; }
-.plates { display: grid; gap: 10px; margin-top: 32px; }
-.plate { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
-.plate:last-child { border-bottom: 1px solid var(--line); }
-.plate strong { font: 300 clamp(28px, 3.4vw, 44px)/1.05 var(--f-display); color: var(--ink); letter-spacing: -.02em; }
-.plate strong small { display: block; margin-top: 6px; font: 400 14px/1.4 var(--f-text); color: var(--dim); letter-spacing: 0; }
-.plate span { font-size: 14px; color: var(--gold); text-align: right; white-space: nowrap; }
-.ann { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 20px; font-size: 15px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-gold); transition: border-color .3s; }
-.ann:hover { border-color: var(--gold); }
-.ann em { font-style: normal; color: var(--dim); font-size: 13px; }
-.map { position: relative; margin: 0; }
-.map svg { display: block; width: 100%; height: auto; overflow: visible; }
-.map figcaption { margin-top: 28px; font-size: 15px; color: var(--cream); }
-.map figcaption b { color: var(--ink); font-weight: 500; }
-.coast { fill: none; stroke: var(--gold); stroke-opacity: .28; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.pin circle.c { fill: var(--gold-hi); }
-.pin circle.h { fill: none; stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: halo 4.5s var(--ease) infinite; animation-delay: var(--d); }
-.pin circle.g { fill: url(#pinglow); }
-.pin text { font: 500 calc(var(--u, 2px) * 15) var(--f-text); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: calc(var(--u, 2px) * 5); }
-.pin text.sub { font: 400 calc(var(--u, 2px) * 12) var(--f-mono); fill: var(--gold); letter-spacing: .12em; }
-@keyframes halo { 0% { transform: scale(.4); opacity: 0; } 20% { opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
-@media (min-width: 900px) { .fund { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; } }
-
-.funder { text-decoration: none; transition: border-color .3s; }
-.funder:hover { border-color: var(--gold); }
-.src-line { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; color: var(--dim); text-decoration: none; }
-.src-line:hover { color: var(--ink); }
-.tick { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--gold); position: relative; flex: none; }
-.tick::after { content: ""; position: absolute; left: 4px; top: 2px; width: 3px; height: 6px; border: solid var(--gold); border-width: 0 1px 1px 0; transform: rotate(45deg); }
-
-/* Ledger: each claim with the sources that confirm it */
-.ledger { list-style: none; margin: 32px 0 0; padding: 0; }
-.ledger li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--line); transition: background .4s; }
-.ledger li:last-child { border-bottom: 1px solid var(--line); }
-.claim { font: 400 clamp(19px, 1.9vw, 23px)/1.25 var(--f-display); color: var(--ink); padding-left: 26px; position: relative; }
-.claim::before { content: ""; position: absolute; left: 0; top: .32em; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--gold); box-shadow: 0 0 10px rgba(224, 198, 118, .3); }
-.claim::after { content: ""; position: absolute; left: 5px; top: calc(.32em + 2.5px); width: 3px; height: 6px; border: solid var(--gold); border-width: 0 1px 1px 0; transform: rotate(45deg); }
-.chips { display: flex; gap: 6px; margin-left: 26px; }
-.chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-gold); border-radius: 18px; background: none; color: var(--gold); font: 500 12px/1 var(--f-mono); letter-spacing: .06em; cursor: pointer; transition: background .3s, border-color .3s, color .3s; position: relative; }
-.chips button::before { content: ""; position: absolute; inset: -4px 0; }
-.chips button:hover, .chips button.on { background: var(--gold); border-color: var(--gold); color: #17140c; }
-.ledger-note { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
-
-/* On the record: press clippings */
-.record { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: calc(var(--nav-h) + 16px); }
-.rec-t { margin: 0 0 20px; font: 400 clamp(24px, 2.6vw, 32px)/1.1 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
-.clips { display: grid; gap: 16px; }
-.clip { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line-gold); border-radius: 16px; background: linear-gradient(170deg, #15120c, #0c0a07 70%); overflow: hidden; scroll-margin-top: calc(var(--nav-h) + 16px); transition: border-color .5s, box-shadow .5s; }
-.clip::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .6; }
-.clip.lit { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(224, 198, 118, .25), 0 0 40px rgba(224, 198, 118, .08); }
-.clip-top { display: flex; gap: 14px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.clip-top b { display: block; color: var(--ink); font-weight: 600; font-size: 15px; }
-.clip-top small { display: block; color: var(--dim); font-size: 13px; }
-.seal-mark { flex: none; width: 40px; height: 40px; }
-.seal-mark svg { width: 40px; height: 40px; fill: none; stroke: var(--gold); stroke-width: 1.2; }
-.clip h4 { margin: 0; font: 400 clamp(21px, 2.1vw, 26px)/1.25 var(--f-display); color: var(--ink); text-wrap: balance; }
-.clip h4[lang=th] { font-family: "IBM Plex Sans Thai", var(--f-text); font-weight: 500; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.5; }
-.clip-en { margin: -6px 0 0; font-size: 14px; color: var(--dim); }
-.clip-body { font-size: 15.5px; line-height: 1.7; color: var(--cream); }
-.clip-body p { margin: 0 0 12px; }
-.clip-body ul { margin: 0; padding-left: 18px; }
-.clip-body li { margin-bottom: 8px; }
-.clip-sum { font-size: 13px; color: var(--dim); }
-.clip mark { color: inherit; background: linear-gradient(transparent 62%, rgba(224, 198, 118, .0) 62%) no-repeat; background-size: 100% 100%; border-radius: 2px; transition: background .2s, color .4s; }
-.clip mark.hl { color: var(--ink); background: linear-gradient(90deg, rgba(224, 198, 118, .30), rgba(224, 198, 118, .18)) no-repeat; background-size: 0% 100%; animation: marker .9s var(--ease-out) forwards; box-shadow: 0 1px 0 var(--gold); }
-@keyframes marker { to { background-size: 100% 100%; } }
-.clip-link { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; font-size: 15px; color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
-.clip-link:hover { border-color: var(--gold); }
-@media (min-width: 900px) { .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
-
-.spoke { margin-top: 32px; }
-.spoke-t { margin: 0 0 14px; font-size: 14px; color: var(--dim); }
-.people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); border-top: 1px solid var(--line); }
-.people li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-content: start; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--line); }
-.mono-i { grid-row: span 3; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); display: grid; place-items: center; font: 500 13px/1 var(--f-mono); letter-spacing: .04em; color: var(--gold); }
-.people b { color: var(--ink); font-weight: 500; font-size: 15px; }
-.people small { color: var(--dim); font-size: 13px; line-height: 1.4; }
-.people em { margin-top: 4px; font-style: normal; font: 500 11px/1.3 var(--f-mono); letter-spacing: .08em; color: var(--gold); text-transform: uppercase; }
 
 /* Customers */
 .cust-head { display: grid; gap: 10px; }
@@ -234,7 +160,6 @@
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Ai-ssistance, back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
     <nav class="links" aria-label="Sections">
-      <a href="#funding">Funding</a>
       <a href="#customers">Customers</a>
       <a href="#products">Products</a>
       <a href="#team">Our team</a>
@@ -243,7 +168,6 @@
   </div>
 </header>
 <nav class="sheet" id="sheet" hidden aria-label="Sections">
-  <a href="#funding">Funding</a>
   <a href="#customers">Customers</a>
   <a href="#products">Products</a>
   <a href="#team">Our team</a>
@@ -275,79 +199,13 @@
       <p>For brands and retailers, wherever they sell: marketplaces, their own sites, social feeds and AI search.</p>
     </div>
     <div class="funders">
-      <a class="funder" href="#record"><small>Funded by</small><strong>USTDA</strong></a>
-      <a class="funder" href="#record"><small>Built on</small><strong>Microsoft cloud</strong></a>
-      <a class="src-line" href="#record"><span class="tick" aria-hidden="true"></span>On the record: USTDA press release and beartai, March 2026</a>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="funding" aria-labelledby="fund-t">
-  <div class="wrap fund">
-    <div>
-      <div class="head">
-        <h2 class="t-title" id="fund-t">Funded by USTDA. Built on Microsoft cloud.</h2>
-        <p class="t-lead">In March 2026 the U.S. Trade and Development Agency signed with aCommerce Group to pilot U.S. generative AI and cloud on its e-commerce platform. aCommerce chose Ai-ssistance to lead the pilot, on Microsoft cloud.</p>
+      <p class="fund-k">Funded by</p>
+      <div class="fund-logos">
+        <img class="l-ustda" src="media/funders/ustda-white.png" alt="USTDA, U.S. Trade and Development Agency" width="800" height="234">
+        <i aria-hidden="true"></i>
+        <img class="l-ms" src="media/funders/microsoft-white.svg" alt="Microsoft" width="338" height="72">
       </div>
-      <ul class="ledger" id="ledger" aria-label="What we say, and who confirms it">
-        <li data-q="fund"><span class="claim">USTDA funds the pilot</span><span class="chips"><button type="button" data-src="ustda" data-q="fund">USTDA</button><button type="button" data-src="bt" data-q="fund">beartai</button></span></li>
-        <li data-q="lead"><span class="claim">Ai-ssistance leads it</span><span class="chips"><button type="button" data-src="ustda" data-q="lead">USTDA</button><button type="button" data-src="bt" data-q="lead">beartai</button></span></li>
-        <li data-q="partner"><span class="claim">aCommerce Group is the pilot partner</span><span class="chips"><button type="button" data-src="ustda" data-q="partner">USTDA</button><button type="button" data-src="bt" data-q="partner">beartai</button></span></li>
-        <li data-q="cloud"><span class="claim">It runs on Microsoft cloud</span><span class="chips"><button type="button" data-src="ustda" data-q="cloud">USTDA</button><button type="button" data-src="bt" data-q="cloud">beartai</button></span></li>
-        <li data-q="markets"><span class="claim">If it succeeds, it scales to five markets</span><span class="chips"><button type="button" data-src="ustda" data-q="markets">USTDA</button></span></li>
-      </ul>
-      <p class="ledger-note">Tap a source to see the line that confirms it.</p>
-    </div>
-    <figure class="map" id="map">
-      <svg id="map-svg" role="img" aria-label="Map of Southeast Asia with Thailand, Malaysia, Singapore, Indonesia and the Philippines marked"></svg>
-      <figcaption>If the pilot succeeds, it scales across aCommerce's operations in <b>five markets</b>: Thailand, Indonesia, Malaysia, the Philippines and Singapore.</figcaption>
-    </figure>
-  </div>
-
-  <div class="wrap record" id="record" aria-labelledby="rec-t">
-    <h3 class="rec-t" id="rec-t">On the record</h3>
-    <div class="clips">
-      <article class="clip" id="src-ustda" aria-label="USTDA press release">
-        <header class="clip-top">
-          <span class="seal-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14" stroke-dasharray="1 2.2"/><path d="M13 21.5l4.5 4.5 9.5-11"/></svg></span>
-          <span><b>U.S. Trade and Development Agency</b><small>ustda.gov · Press release · Bangkok, 30 March 2026</small></span>
-        </header>
-        <h4>USTDA Advances U.S. AI Leadership Through Southeast Asia Pilot Project</h4>
-        <div class="clip-body">
-          <p>“Today, USTDA <mark data-q="fund">signed an agreement with Thailand-based e-commerce platform provider aCommerce Group</mark> Public Company Limited (aCommerce) <mark data-q="partner">to pilot the integration of advanced U.S. generative AI and cloud solutions into its platform.</mark> aCommerce has <mark data-q="lead">selected Washington-based AI solutions provider Ai-ssistance LLC (Ai-ssistance) to lead the pilot</mark>, <mark data-q="cloud">underpinned by cloud services from Washington-based Microsoft Corporation.</mark>”</p>
-          <p>“<mark data-q="fund">Through the USTDA-funded feasibility study</mark>, Ai-ssistance will bring cutting-edge tools to aCommerce’s platform, including dynamic content generation, sales automation, and AI-powered shopping assistants.”</p>
-          <p>“<mark data-q="markets">If successful, the project will scale across aCommerce’s operations in Thailand, Indonesia, Malaysia, the Philippines, and Singapore</mark>.”</p>
-        </div>
-        <a class="clip-link" href="https://ustda.gov/ustda-advances-u-s-ai-leadership-through-southeast-asia-pilot-project/" target="_blank" rel="noopener">Read it on ustda.gov <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
-      </article>
-      <article class="clip" id="src-bt" aria-label="beartai article">
-        <header class="clip-top">
-          <span class="seal-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="26" rx="3"/><path d="M10 14h20M10 19h20M10 24h13"/></svg></span>
-          <span><b>beartai</b><small>Thai technology news · 31 March 2026</small></span>
-        </header>
-        <h4 lang="th">aCommerce ลงนามร่วมกับ USTDA ผนึกกำลัง Ai-ssistance และ Microsoft ร่วมปูทางไทยสู่ผู้นำอีคอมเมิร์ซ</h4>
-        <p class="clip-en">In English: aCommerce signs with USTDA, joining forces with Ai-ssistance and Microsoft to pave Thailand’s way to e-commerce leadership.</p>
-        <div class="clip-body">
-          <p class="clip-sum">What the article reports, in our summary:</p>
-          <ul>
-            <li><mark data-q="partner">aCommerce signed with USTDA</mark> and serves as the platform where the AI is deployed.</li>
-            <li><mark data-q="lead">Ai-ssistance develops and supplies the generative AI solutions</mark>, such as product descriptions, product images and competitor trend research.</li>
-            <li><mark data-q="cloud">Microsoft Azure supports the back end.</mark></li>
-            <li><mark data-q="fund">USTDA funds the work</mark> that turns the plan into a working project.</li>
-          </ul>
-        </div>
-        <a class="clip-link" href="https://www.beartai.com/read/1498961/" target="_blank" rel="noopener">Read it on beartai.com, in Thai <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
-      </article>
-    </div>
-    <div class="spoke">
-      <p class="spoke-t">Who went on the record</p>
-      <ul class="people">
-        <li><span class="mono-i" aria-hidden="true">TH</span><b>Thomas R. Hardy</b><small>Deputy Director, USTDA</small><em>USTDA</em></li>
-        <li><span class="mono-i" aria-hidden="true">KT</span><b>Kevin Toohers</b><small>Regional Manager, Southeast Asia and the Pacific, USTDA</small><em>beartai</em></li>
-        <li><span class="mono-i" aria-hidden="true">BS</span><b>Brad Smith</b><small>Vice Chair and President, Microsoft</small><em>beartai</em></li>
-        <li><span class="mono-i" aria-hidden="true">PS</span><b>Paul Srivorakul</b><small>Group CEO, aCommerce</small><em>USTDA · beartai</em></li>
-        <li><span class="mono-i" aria-hidden="true">JC</span><b>Jeffrey Logan Carroll</b><small>CEO, Ai-ssistance</small><em>USTDA · beartai</em></li>
-      </ul>
+      <p class="fund-src"><span>On the record, March 2026</span><a href="https://ustda.gov/ustda-advances-u-s-ai-leadership-through-southeast-asia-pilot-project/" target="_blank" rel="noopener">USTDA press release <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a><a href="https://www.beartai.com/read/1498961/" target="_blank" rel="noopener">beartai, in Thai <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a></p>
     </div>
   </div>
 </section>
@@ -1513,13 +1371,12 @@
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
     <nav aria-label="Footer">
-      <a href="#funding">Funding</a><a href="#customers">Customers</a><a href="#products">Products</a><a href="#team">Our team</a>
+      <a href="#customers">Customers</a><a href="#products">Products</a><a href="#team">Our team</a>
     </nav>
     <p>AI tools for commerce. © 2026 Ai-ssistance LLC</p>
   </div>
 </footer>
 
-<script src="map-data.js"></script>
 <script>
 {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1539,7 +1396,7 @@
   const secObs = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'funding', 'customers', 'products', 'team'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+  ['top', 'customers', 'products', 'team'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
 
   /* Hero film: chapters, play/pause, full screen, pause off screen */
   const v = $('#film'), playBtn = $('#play'), ico = $('#play-ico'), chaps = $$('.chap');
@@ -1580,69 +1437,6 @@
   heroObs.observe(v);
   if (!RM) { v.preload = 'auto'; tryPlay(); }
   syncBtn();
-
-  /* Map of the five pilot markets, from the film's coastlines */
-  {
-    const svg = $('#map-svg'), NS = 'http://www.w3.org/2000/svg';
-    const open = new Set(['india', 'main']);
-    const keep = Object.entries(LAND).filter(([k]) => k !== 'india');
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, d = '';
-    for (const [k, P] of keep) {
-      const pts = chaikin(P.map(pr), !open.has(k));
-      pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-      d += 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (open.has(k) ? '' : 'Z');
-    }
-    const pad = 40;
-    svg.setAttribute('viewBox', `${(x0 - pad).toFixed(0)} ${(y0 - pad).toFixed(0)} ${(x1 - x0 + pad * 2).toFixed(0)} ${(y1 - y0 + pad * 2).toFixed(0)}`);
-    const pins = [
-      ['Thailand', 'TH', [100.5, 13.75], 'l'], ['Philippines', 'PH', [120.98, 14.6], 'l'],
-      ['Malaysia', 'MY', [101.7, 3.15], 'l'], ['Singapore', 'SG', [103.85, 1.3], 'r'], ['Indonesia', 'ID', [106.85, -6.2], 'r']
-    ];
-    let html = `<defs><radialGradient id="pinglow"><stop offset="0" stop-color="#f3dc93" stop-opacity=".55"/><stop offset="1" stop-color="#e0c676" stop-opacity="0"/></radialGradient></defs><path class="coast" d="${d}"/>`;
-    pins.forEach(([name, code, ll, side], i) => {
-      const [x, y] = pr(ll), dx = side === 'r' ? 26 : -26, anchor = side === 'r' ? 'start' : 'end';
-      html += `<g class="pin" style="--d:${(i * .9).toFixed(1)}s"><circle class="g" cx="${x}" cy="${y}" r="46"/><circle class="h" cx="${x}" cy="${y}" r="12"/><circle class="c" cx="${x}" cy="${y}" r="7"/>` +
-        `<text x="${x + dx}" y="${y - 4}" text-anchor="${anchor}">${name}</text><text class="sub" x="${x + dx}" y="${y + 26}" text-anchor="${anchor}">${code}</text></g>`;
-    });
-    svg.innerHTML = html;
-    /* keep labels about 15px on screen at any width: one user unit = vbW / clientWidth */
-    const vbW = x1 - x0 + pad * 2;
-    const fit = () => {
-      const u = vbW / Math.max(1, svg.clientWidth);
-      svg.style.setProperty('--u', u.toFixed(3) + 'px');
-      svg.querySelectorAll('.pin').forEach(g => {
-        const c = g.querySelector('.c'), [t1, t2] = g.querySelectorAll('text');
-        const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'), r = t1.getAttribute('text-anchor') === 'start' ? 1 : -1;
-        [t1, t2].forEach(t => t.setAttribute('x', x + r * 14 * u));
-        t1.setAttribute('y', y - 2 * u); t2.setAttribute('y', y + 13 * u);
-        c.setAttribute('r', 3.5 * u); g.querySelector('.h').setAttribute('r', 6 * u); g.querySelector('.g').setAttribute('r', 24 * u);
-      });
-    };
-    const mapRO = new ResizeObserver(fit); mapRO.observe(svg);
-  }
-
-  /* Ledger chips highlight the confirming line in the source */
-  {
-    const chips = $$('#ledger button'), clips = { ustda: $('#src-ustda'), bt: $('#src-bt') };
-    const light = (src, q, scroll) => {
-      chips.forEach(c => c.classList.toggle('on', c.dataset.src === src && c.dataset.q === q));
-      Object.entries(clips).forEach(([k, el]) => {
-        el.classList.toggle('lit', k === src);
-        $$('mark', el).forEach(m => { m.classList.remove('hl'); });
-      });
-      const marks = $$(`mark[data-q="${q}"]`, clips[src]);
-      void clips[src].offsetWidth;
-      marks.forEach(m => m.classList.add('hl'));
-      if (scroll) {
-        const r = marks[0] ? marks[0].getBoundingClientRect() : clips[src].getBoundingClientRect();
-        if (r.top < 80 || r.bottom > innerHeight - 40) (marks[0] || clips[src]).scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
-      }
-    };
-    chips.forEach(c => c.addEventListener('click', () => light(c.dataset.src, c.dataset.q, true)));
-    /* first time the record comes into view, show one confirmed claim */
-    const recObs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!chips.some(c => c.classList.contains('on'))) light('ustda', 'lead', false); recObs.disconnect(); } }, { threshold: .35 });
-    recObs.observe($('#src-ustda'));
-  }
 
   /* Customer ticker */
   const LOGOS = [["Samsung","samsung.png"],["Nestlé","nestle.png"],["P&G","p-g.png"],["Panasonic","panasonic.png"],["Mars","mars.png"],["Ralph Lauren","ralph-lauren.png"],["Häfele","hafele.png"],["Oakley","oakley.png"],["Amore Pacific","amore-pacific.png"],["Decathlon","decathlon.png"],["Galderma","galderma.png"],["Bioré","biore.png"],["Cetaphil","cetaphil.png"],["Jergens","jergens.png"],["Boots","boots.png"],["Suntory","suntory.png"],["Kohler","kohler.png"],["Kellogg’s","kelloggs.png"],["Electrolux","electrolux.png"],["Curél","curel.png"],["Wrigley","wrigley.png"],["Blackmores","blackmores.png"],["Lotus’s","lotuss.png"],["Makro","makro.png"],["Michelin","michelin.png"],["Nivea","nivea.png"],["Alastin","alastin.png"],["Restylane","restylane.png"],["Eucerin","eucerin.png"],["Supersports","supersports.png"],["Unicharm","unicharm.png"],["Pigeon","pigeon.png"],["Ray-Ban","ray-ban.png"],["Royal Canin","royal-canin.png"],["Benzac","benzac.png"],["Pure Form","pure-form.png"],["Rojukiss","rojukiss.png"],["Konvy","konvy.png"]];
