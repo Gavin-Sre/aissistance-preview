@@ -1,0 +1,378 @@
+/* Showcase E · "The deck": six heavy gold-foil cards, one per product.
+   Desktop (wide and tall enough): the cards fan out on a dark table. Hover lifts and tilts a card
+   and a light sweep crosses the foil; a tap lifts it to the centre, enlarges it and turns it over.
+   Narrower screens: one swipe row (native scroll-snap); the centred card turns over in place.
+   Each card is laid out at its open size; in the fan JS scales it down, so it stays sharp when open.
+   Everything is prefixed se-; nothing outside #the-deck is styled. */
+
+.sc-e {
+  --se-ar: .625;                      /* card width / height in the fan */
+  --se-ow: 420px;                     /* card layout width (open size), set by JS */
+  --se-oh: 672px;                     /* card layout height, set by JS */
+  --se-th: 640px;                     /* table height in the fan, set by JS */
+  --se-flip: 950ms;
+  --se-flip-ease: cubic-bezier(.55, .06, .22, 1);
+  --se-move-ease: cubic-bezier(.2, .7, .2, 1);
+  --se-gold-a: color-mix(in srgb, var(--gold) 55%, transparent);
+  --se-gold-b: color-mix(in srgb, var(--gold) 30%, transparent);
+  --se-gold-c: color-mix(in srgb, var(--gold) 14%, transparent);
+  --se-hair: color-mix(in srgb, var(--gold) 42%, transparent);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(64px, 9vw, 104px) 0 clamp(64px, 9vw, 112px);
+  background:
+    radial-gradient(70% 46% at 50% 62%, color-mix(in srgb, var(--gold) 5%, transparent), transparent 72%),
+    var(--bg);
+  color: var(--cream);
+}
+.sc-e[hidden] { display: none; }
+.se-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.se-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- Heading ---------- */
+.se-head { display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 44px); position: relative; z-index: 1; }
+.se-head .t-lead { color: var(--dim); }
+
+/* ---------- Gradient stops and shared icon paint ---------- */
+.se-st-hi { stop-color: var(--gold-hi); }
+.se-st-mid { stop-color: var(--gold-mid); }
+.se-st-deep { stop-color: var(--gold-deep); }
+.sc-e svg { overflow: visible; }
+
+/* ---------- Deck (shared) ---------- */
+.se-stage { position: relative; }
+.se-table { position: relative; }
+.se-deck { list-style: none; margin: 0; padding: 0; }
+.se-slot { position: relative; width: var(--se-ow); height: var(--se-oh); -webkit-tap-highlight-color: transparent; }
+.se-card {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .32s var(--ease-out);
+}
+.se-flip {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--se-flip) var(--se-flip-ease);
+}
+.se-flipped .se-flip { transform: rotateY(180deg); }
+
+/* ---------- Card faces: near-black metal, fine gold border, engraved frame ---------- */
+.se-face {
+  position: absolute; inset: 0;
+  border-radius: 4.6%/2.9%;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(120% 70% at 18% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--gold-deep) 14%, transparent), transparent 70%),
+    linear-gradient(162deg, var(--panel-2) 0%, var(--bg) 46%, var(--panel) 100%);
+  border: 1px solid var(--se-hair);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold-hi) 34%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--gold-deep) 60%, transparent),
+    0 2px 0 -1px var(--gold-deep),
+    0 26px 48px -18px rgb(0 0 0 / .85),
+    0 6px 14px -6px rgb(0 0 0 / .7);
+  container-type: inline-size;
+}
+.se-face::before {            /* engraved inner frame */
+  content: ""; position: absolute; inset: 3.4cqw;
+  border: 1px solid color-mix(in srgb, var(--gold) 16%, transparent);
+  border-radius: 2.4cqw;
+  pointer-events: none;
+}
+.se-back { transform: rotateY(180deg); }
+.se-guil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.se-guil-p { fill: none; stroke: var(--gold); stroke-width: .55; opacity: .11; }
+.se-back .se-guil { opacity: .45; }
+
+/* the whole front is the button */
+.se-hit {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: 8.4cqw 8.4cqw 7.6cqw;
+  border: 0; border-radius: inherit; background: none;
+  text-align: left; cursor: pointer; color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.se-hit:focus-visible { outline: 3px solid var(--gold); outline-offset: -2.4cqw; border-radius: 3cqw; }
+.se-top { display: flex; align-items: center; gap: 4.6cqw; }
+.se-chip { width: 13.5cqw; height: auto; display: block; filter: none; }
+.se-chip-b { fill: url(#se-chipfoil); stroke: color-mix(in srgb, var(--gold-hi) 60%, transparent); stroke-width: .6; }
+.se-chip-l { fill: none; stroke: color-mix(in srgb, var(--gold-deep) 92%, var(--bg)); stroke-width: .9; }
+.se-idx { font: 500 6.4cqw/1 var(--f-mono); letter-spacing: .12em; color: var(--dim); }
+.se-name {
+  margin-top: 7.4cqw;
+  font: 500 6.4cqw/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 1px 0 rgb(0 0 0 / .9), 0 -1px 0 color-mix(in srgb, var(--gold-hi) 22%, transparent), 0 0 3.6cqw color-mix(in srgb, var(--gold) 30%, transparent);
+  text-wrap: balance;
+  max-width: 82%;
+}
+.se-glyph { width: 66cqw; height: auto; align-self: center; justify-self: center; display: block; margin: 2cqw 0; }
+.se-gw { stroke: var(--gold); stroke-width: 5; opacity: .07; color: transparent; stroke-linecap: round; stroke-linejoin: round; }
+.se-gd { stroke: rgb(0 0 0 / .9); stroke-width: 1.9; color: rgb(0 0 0 / .9); stroke-linecap: round; stroke-linejoin: round; }
+.se-gh { stroke: color-mix(in srgb, var(--gold-hi) 40%, transparent); stroke-width: 1.1; color: color-mix(in srgb, var(--gold-hi) 40%, transparent); stroke-linecap: round; stroke-linejoin: round; }
+.se-gf { stroke: url(#se-foil); stroke-width: 1.6; color: var(--gold); stroke-linecap: round; stroke-linejoin: round; }
+.se-foot { display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 4.4cqw; padding-top: 5cqw; border-top: 1px solid color-mix(in srgb, var(--gold) 18%, transparent); }
+.se-idea { font: 400 6.4cqw/1.22 var(--f-display); letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
+.se-turn {           /* the visible control shape: a ring with a turn arrow */
+  flex: none; width: 12cqw; height: 12cqw; display: grid; place-items: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  transition: background .35s var(--ease), box-shadow .35s var(--ease);
+}
+.se-turn svg { width: 100%; height: 100%; }
+.se-turn use, .se-hint-ic use { stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* light: a soft highlight that follows the pointer, and one sweep across the foil */
+.se-sheen, .se-sweep, .se-shade { position: absolute; pointer-events: none; z-index: 2; }
+.se-sheen {
+  left: 0; top: 0; width: 120cqw; height: 120cqw; margin: -60cqw 0 0 -60cqw;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-hi) 11%, transparent), transparent);
+  opacity: 0; transform: translate(50cqw, 30cqw);
+  transition: opacity .4s var(--ease);
+}
+.se-sweep {
+  top: -25%; bottom: -25%; left: 0; width: 70%;
+  background: linear-gradient(100deg, transparent 18%, color-mix(in srgb, var(--gold-hi) 7%, transparent) 36%, color-mix(in srgb, var(--gold-hi) 26%, transparent) 50%, color-mix(in srgb, var(--gold-hi) 7%, transparent) 64%, transparent 82%);
+  transform: translateX(-110%) skewX(-14deg);
+  opacity: 0;
+}
+.se-shade { inset: 0; background: var(--bg); opacity: 0; }
+
+/* ---------- Hints and controls (shared look) ---------- */
+.se-hint {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 0; font: 500 13px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold);
+}
+.se-hint-ic { width: 26px; height: 26px; display: block; }
+.se-hint-ic svg { width: 100%; height: 100%; display: block; }
+.se-rbtn, .se-nav-ring {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--se-gold-b); background: var(--bg);
+  transition: border-color .3s var(--ease), background .3s var(--ease), opacity .3s var(--ease);
+}
+.se-rbtn { padding: 0; cursor: pointer; }
+.se-rbtn svg, .se-nav-ring svg { width: 26px; height: 26px; }
+.se-rbtn use, .se-nav-ring use, .se-close use, .se-turnback use { stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.se-rprev svg, .se-prev svg { transform: scaleX(-1); }
+.se-rbtn:hover:not(:disabled), .se-nav:hover .se-nav-ring { border-color: var(--gold); background: var(--gold-wash); }
+.se-rbtn:active:not(:disabled), .se-nav:active .se-nav-ring { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.se-rbtn:disabled { opacity: .3; cursor: default; }
+.se-nav:disabled { visibility: hidden; }
+
+/* ======================================================================
+   ROW MODE (phones, tablets, narrow laptops; also the no-JS layout)
+   ====================================================================== */
+.sc-e:not(.se-fan) .se-hint-fan, .sc-e:not(.se-fan) .se-openbar, .sc-e:not(.se-fan) .se-scrim { display: none; }
+.sc-e:not(.se-js) .se-rowctl, .sc-e:not(.se-js) .se-hint-row, .se-fan .se-rowctl, .se-fan .se-hint-row { display: none; }
+
+.sc-e:not(.se-fan) .se-deck {
+  display: flex; gap: var(--se-gap, 8px);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: 18px var(--se-pad, var(--gutter)) 30px;
+  margin: -18px calc(-1 * var(--gutter)) -30px;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.sc-e:not(.se-fan) .se-deck::-webkit-scrollbar { display: none; }
+.sc-e:not(.se-fan) .se-deck:focus-visible { outline-offset: -4px; }
+.sc-e:not(.se-fan) .se-slot {
+  flex: none; scroll-snap-align: center; scroll-snap-stop: always;
+  width: var(--se-ow); height: var(--se-oh);
+  perspective: 1800px;
+}
+.sc-e.se-row .se-slot { transition: opacity .45s var(--ease); }
+.sc-e.se-row .se-slot:not(.se-active) { opacity: .5; }
+.sc-e.se-row .se-slot:not(.se-active) .se-hit { cursor: pointer; }
+
+.se-rowctl { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; }
+.se-dots { display: flex; }
+.se-dot { width: 32px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.se-dot span { width: 6px; height: 6px; border-radius: 3px; background: var(--se-gold-b); transition: width .4s var(--ease), background .4s var(--ease); }
+.se-dot:hover span { background: var(--se-gold-a); }
+.se-dot[aria-current="true"] span { width: 22px; background: var(--gold); }
+.se-hint-row { margin-top: 10px; }
+
+/* the back's own "Turn back" control (row mode only) */
+.se-turnback {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  min-height: 44px; margin: -6px -4px -6px auto; padding: 0 14px 0 8px;
+  border: 1px solid var(--se-gold-b); border-radius: 22px; background: var(--bg);
+  font: 500 13px/1 var(--f-text); color: var(--ink); cursor: pointer;
+  transition: border-color .3s var(--ease), background .3s var(--ease);
+}
+.se-turnback svg { width: 24px; height: 24px; }
+.se-turnback:hover { border-color: var(--gold); background: var(--gold-wash); }
+.se-fan .se-turnback { display: none; }
+
+/* ---------- Back face content (px based: only ever seen at open size) ---------- */
+.se-bin {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column;
+  padding: clamp(18px, 6.4cqw, 30px) clamp(18px, 6.4cqw, 32px) clamp(16px, 5.6cqw, 28px);
+}
+.se-bhead { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+.se-bname { margin: 0; }
+.se-bidx { margin-left: auto; font: 500 13px/1 var(--f-mono); letter-spacing: .1em; color: var(--dim); }
+.se-row .se-bidx { display: none; }
+.se-art { flex: 1 1 auto; min-height: 92px; position: relative; margin: 12px -4px 10px; }
+.se-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.se-line { margin: 0; font: 400 clamp(21px, 6.4cqw, 27px)/1.16 var(--f-display); letter-spacing: -.01em; color: var(--dim); text-wrap: balance; }
+.se-line .t-key { color: var(--ink); font-weight: 400; }
+.se-text { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: var(--cream); }
+.se-io {
+  margin: 14px 0 0; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+}
+.se-io-c { display: grid; align-content: start; gap: 4px; }
+.se-io dt { display: grid; gap: 6px; font: 500 13px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.se-io dd { margin: 0; font-size: 14px; line-height: 1.35; color: var(--cream); }
+.se-ic { display: block; width: 30px; height: 30px; }
+.se-ic svg { width: 100%; height: 100%; display: block; }
+.se-ic .se-l { fill: none; stroke: var(--gold); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.se-ic .se-l2 { fill: none; stroke: var(--se-gold-a); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+
+/* no JS: plain stacked cards, front then back, both readable */
+.sc-e:not(.se-js) .se-flip, .sc-e:not(.se-js) .se-card { position: static; }
+.sc-e:not(.se-js) .se-slot { height: auto; width: min(400px, 82vw); }
+.sc-e:not(.se-js) .se-sweep, .sc-e:not(.se-js) .se-shade, .sc-e:not(.se-js) .se-sheen { display: none; }
+.sc-e:not(.se-js) .se-face { position: relative; transform: none; aspect-ratio: .62; margin-bottom: 12px; }
+.sc-e:not(.se-js) .se-back { aspect-ratio: auto; }
+.sc-e:not(.se-js) .se-bin { position: relative; }
+.sc-e:not(.se-js) .se-turnback, .sc-e:not(.se-js) .se-art { display: none; }
+
+/* ======================================================================
+   FAN MODE (desktop)
+   ====================================================================== */
+.se-fan .se-table { height: var(--se-th); }
+.se-fan .se-table::before {        /* the table: a low pool of light under the fan */
+  content: ""; position: absolute; left: 50%; top: var(--se-fy, 50%); width: min(1100px, 96%); height: 62%;
+  transform: translate(-50%, -38%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 7%, transparent), transparent);
+  pointer-events: none;
+}
+.se-fan .se-deck { position: absolute; inset: 0; }
+.se-fan .se-slot {
+  position: absolute; left: 50%; top: 0; margin-left: calc(var(--se-ow) / -2);
+  transform-origin: 50% 50%;
+  perspective: 1300px;
+  transition: transform 800ms var(--se-move-ease), translate .5s var(--ease-out), opacity .6s var(--ease);
+}
+.se-fan .se-card { transition: transform .32s var(--ease-out), translate .55s var(--ease-out), scale .2s var(--ease); }
+.se-fan .se-slot:not(.se-open) .se-card { pointer-events: none; }
+.se-fan .se-slot.se-hover .se-card, .se-fan .se-slot.se-invite:not(.se-dim) .se-card { translate: 0 calc(-1 * var(--se-lift, 40px)); }
+.se-fan .se-slot.se-hover { z-index: 8; }
+.se-fan .se-slot.se-open { z-index: 20; translate: none; }
+.se-fan .se-slot.se-going { z-index: 12; }
+.se-fan .se-slot.se-dim { opacity: .1; }
+.se-fan .se-slot.se-open .se-hit { cursor: default; }
+
+/* hover / focus light on the foil (fan only) */
+.se-fan .se-hover .se-sheen { opacity: 1; }
+.se-fan .se-hover .se-front .se-sweep { opacity: 1; transform: translateX(260%) skewX(-14deg); transition: transform 1.25s var(--ease), opacity .25s var(--ease); }
+.se-fan .se-hover .se-turn, .se-fan .se-invite .se-turn { background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent), 0 0 5cqw color-mix(in srgb, var(--gold) 30%, transparent); }
+.se-fan .se-invite .se-face, .se-fan .se-hover .se-face { border-color: color-mix(in srgb, var(--gold) 70%, transparent); }
+.se-slot:not(.se-open):active .se-card { scale: .985; }
+.se-flipped .se-front, .se-slot:not(.se-flipped) .se-back { pointer-events: none; }
+.se-back:focus { outline: none; }
+.se-back:focus-visible { outline: 1px solid var(--se-gold-a); outline-offset: 5px; }
+
+/* the back gets one sweep right after it lands */
+.se-back .se-sweep { transform: translateX(-110%) skewX(-14deg); }
+.se-landed .se-back .se-sweep { opacity: 1; transform: translateX(260%) skewX(-14deg); transition: transform 1.5s var(--ease) .05s, opacity .3s var(--ease); }
+
+/* shading while a face turns edge-on (only after the first touch, so nothing runs at load) */
+.se-touched.se-flipped .se-front .se-shade { animation: se-shade-out var(--se-flip) var(--se-flip-ease) both; }
+.se-touched.se-flipped .se-back .se-shade { animation: se-shade-in var(--se-flip) var(--se-flip-ease) both; }
+.se-touched:not(.se-flipped) .se-front .se-shade { animation: se-shade-in2 var(--se-flip) var(--se-flip-ease) both; }
+.se-touched:not(.se-flipped) .se-back .se-shade { animation: se-shade-out2 var(--se-flip) var(--se-flip-ease) both; }
+@keyframes se-shade-out { 0% { opacity: 0; } 50% { opacity: .75; } 100% { opacity: .75; } }
+@keyframes se-shade-in { 0% { opacity: .75; } 50% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes se-shade-out2 { 0% { opacity: 0; } 50% { opacity: .75; } 100% { opacity: .75; } }
+@keyframes se-shade-in2 { 0% { opacity: .75; } 50% { opacity: .75; } 100% { opacity: 0; } }
+
+.se-scrim { position: fixed; inset: 0; z-index: 15; opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; background: color-mix(in srgb, var(--bg) 84%, transparent); }
+.se-is-open .se-scrim { opacity: 1; visibility: visible; transition: opacity .6s var(--ease); }
+
+.se-hint-fan {
+  position: absolute; left: 0; right: 0; top: var(--se-hy, 90%);
+  transition: opacity .5s var(--ease);
+}
+.se-is-open .se-hint-fan { opacity: 0; }
+
+/* open-card controls */
+.se-openbar { position: absolute; inset: 0; z-index: 25; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .4s var(--ease), visibility 0s .4s; }
+.se-is-open .se-openbar { visibility: visible; opacity: 1; transition: opacity .5s var(--ease) .45s; }
+.se-openbar > * { pointer-events: auto; }
+.se-nav {
+  position: absolute; top: var(--se-oc, 50%);
+  display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translateY(-50%); min-height: 48px;
+}
+.se-prev { right: calc(50% + var(--se-ow) / 2 + 28px); flex-direction: row; text-align: right; }
+.se-prev .se-nav-l { order: 0; }
+.se-next { left: calc(50% + var(--se-ow) / 2 + 28px); text-align: left; }
+.se-nav-l { display: grid; gap: 4px; }
+.se-nav-k { font: 500 13px/1 var(--f-text); color: var(--dim); }
+.se-nav-n { font: 500 13px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.se-prev .se-nav-ring { order: -1; }
+.se-prev { flex-direction: row-reverse; }
+.se-close {
+  position: absolute; left: 50%; top: var(--se-cb, 92%); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 46px; padding: 0 20px 0 12px; border: 1px solid var(--se-gold-a); border-radius: 23px;
+  background: var(--bg); color: var(--ink); font: 500 14px/1 var(--f-text); cursor: pointer;
+  transition: border-color .3s var(--ease), background .3s var(--ease);
+}
+.se-close svg { width: 26px; height: 26px; }
+.se-close:hover { border-color: var(--gold); background: var(--gold-wash); }
+.se-close:active { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+
+/* ======================================================================
+   Back-face art: draw-on, fade, move. Default = the finished drawing.
+   .se-arm sets the start state at once; .se-play runs to the finish.
+   ====================================================================== */
+.se-art .se-ln { fill: none; stroke: var(--gold); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.se-art .se-hi { stroke: var(--gold-hi); }
+.se-art .se-dm { stroke: var(--se-gold-b); }
+.se-art .se-gl { fill: none; stroke: var(--gold); stroke-width: 5; opacity: .13; stroke-linecap: round; stroke-linejoin: round; }
+.se-art .se-fill { fill: url(#se-chipfoil); stroke: none; }
+.se-art .se-dk { fill: var(--bg); }
+.se-art .se-tx { font-family: var(--f-mono); fill: var(--dim); letter-spacing: .04em; }
+.se-art .se-tx-g { fill: var(--gold-hi); }
+.se-art .se-tx-i { font-family: var(--f-text); fill: var(--ink); letter-spacing: 0; }
+.se-art .se-tx-d { font-family: var(--f-display); fill: var(--gold-hi); letter-spacing: -.01em; }
+.se-art .se-g { fill: none; stroke: var(--gold-hi); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: .12 1.3; stroke-dashoffset: -1.2; }
+.se-art .se-m, .se-art .se-out { transform-box: fill-box; transform-origin: center; }
+.se-art .se-out { opacity: 0; }
+.se-art .se-u { stroke: var(--se-gold-a); stroke-width: 1.6; color: var(--se-gold-a); stroke-linecap: round; stroke-linejoin: round; }
+.se-art .se-u-hi { stroke: var(--gold-hi); color: var(--gold-hi); }
+
+.se-d { stroke-dasharray: 1 1; }
+.se-arm:not(.se-play) .se-d { stroke-dashoffset: 1; }
+.se-play .se-d { transition: stroke-dashoffset var(--du, .8s) var(--ease) var(--dl, 0s); }
+.se-arm:not(.se-play) .se-f { opacity: 0; }
+.se-play .se-f { transition: opacity var(--du, .6s) var(--ease) var(--dl, 0s); }
+.se-arm:not(.se-play) .se-m { opacity: var(--o0, 0); transform: translate(var(--x0, 0px), var(--y0, 0px)) scale(var(--s0, 1)); }
+.se-play .se-m { transition: transform var(--du, .9s) var(--ez, var(--ease-out)) var(--dl, 0s), opacity calc(var(--du, .9s) * .55) var(--ease) var(--dl, 0s); }
+.se-arm:not(.se-play) .se-out { opacity: 1; }
+.se-play .se-out { transition: opacity var(--du, .5s) var(--ease) var(--dl, 0s); }
+.se-arm:not(.se-play) .se-g { stroke-dashoffset: .2; }
+.se-play .se-g { transition: stroke-dashoffset var(--du, 1.2s) cubic-bezier(.45, 0, .3, 1) var(--dl, 0s); }
+.se-arm .se-ch:not(.se-on) { opacity: 0; }
+
+/* layout changes jump, they never animate */
+.se-nt .se-slot, .se-nt .se-card, .se-nt .se-flip, .se-nt .se-scrim, .se-nt .se-openbar { transition: none !important; }
+.se-nt .se-shade { animation: none !important; }
+
+/* ---------- Reduced motion: no tilt, no flip animation, no sweeps; finished drawings ---------- */
+.se-rm .se-slot, .se-rm .se-card, .se-rm .se-flip, .se-rm .se-scrim, .se-rm .se-openbar, .se-rm .se-hint-fan { transition: none !important; }
+.se-rm .se-sweep, .se-rm .se-sheen, .se-rm .se-shade { display: none; }
+.se-rm .se-card { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-e .se-slot, .sc-e .se-flip, .sc-e .se-card { transition: none !important; }
+  .sc-e .se-sweep, .sc-e .se-sheen, .sc-e .se-shade { display: none; }
+}

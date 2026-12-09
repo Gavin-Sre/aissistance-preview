@@ -24,7 +24,8 @@
 .sb-head .t-lead { color: var(--dim); }
 
 /* ---------- Stage layout ---------- */
-.sb-stage { display: grid; gap: 18px; }
+.sb-stage { display: grid; gap: 14px; --sb-mapw: 100%; }
+.sb-hint, .sb-key { width: 100%; max-width: 620px; justify-self: center; }
 .sb-map {
   container: sb-map / inline-size;
   position: relative;
@@ -44,11 +45,19 @@
 .sb-map.sb-compact { margin-top: 62px; margin-bottom: 56px; }  /* small map: agent prompt above it, team pill below */
 @media (min-width: 900px) {
   .sb-stage {
+    --sb-mapw: clamp(480px, calc(100svh - var(--nav-h) - 266px), 760px);
     grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    grid-template-areas: "hint side" "map side" "key side";
     align-items: center;
-    gap: clamp(28px, 4vw, 64px);
+    column-gap: clamp(28px, 4vw, 64px);
+    row-gap: 12px;
   }
-  .sb-map { width: min(100%, calc(100svh - var(--nav-h) - 196px)); min-width: 480px; max-width: 760px; margin: 0 auto; }
+  .sb-hint { grid-area: hint; }
+  .sb-map { grid-area: map; width: min(100%, var(--sb-mapw)); margin: 0 auto; }
+  .sb-key { grid-area: key; }
+  .sb-hint, .sb-key { width: min(100%, var(--sb-mapw)); max-width: none; }
+  .sb-side { grid-area: side; }
+  .sb-head { margin-bottom: 26px; }
 }
 
 /* ---------- SVG: shared paint ---------- */
@@ -65,13 +74,13 @@
 .sb-hair { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1px); opacity: .34; }
 .sb-hair-faint { opacity: .14; }
 .sb-dotted { stroke-dasharray: calc(var(--sb-k) * 1px) calc(var(--sb-k) * 5px); stroke-linecap: round; opacity: .3; }
-.sb-ticks { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1px); opacity: .26; }
-.sb-ticks-major { opacity: .55; }
+.sb-ticks { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1px); opacity: .18; }
+.sb-ticks-major { opacity: .4; }
 .sb-orbit { opacity: .42; }
 .sb-orbit-ticks { opacity: .3; }
 
 /* Team ring: three arcs with serifs, text outside */
-.sb-arc { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1.4px); opacity: .62; transition: opacity .6s var(--ease); }
+.sb-arc { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1.6px); opacity: .8; transition: opacity .6s var(--ease); }
 .sb-arc-glow { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 7px); opacity: .07; transition: opacity .6s var(--ease); }
 .sb-arc-serifs { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1.2px); opacity: .6; }
 .sb-arc-sweep { fill: none; stroke: var(--gold-hi); stroke-width: calc(var(--sb-k) * 2.4px); stroke-linecap: round; stroke-dasharray: .05 .95; stroke-dashoffset: 0; opacity: 0; transition: opacity .5s var(--ease); }
@@ -94,11 +103,9 @@
 /* Spokes: core to each node, with a slow glint travelling outward */
 .sb-spoke { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1px); opacity: .45; transition: opacity .6s var(--ease); }
 .sb-spoke-glow { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 6px); opacity: .05; transition: opacity .6s var(--ease); }
-.sb-spoke-glint { fill: none; stroke: var(--gold-hi); stroke-width: calc(var(--sb-k) * 2px); stroke-linecap: round; stroke-dasharray: 9 300; stroke-dashoffset: 10; animation: sb-glint 4.8s var(--ease) infinite; animation-delay: var(--sb-gd, 0s); }
-@keyframes sb-glint { 0% { stroke-dashoffset: 10; } 55%, 100% { stroke-dashoffset: -100; } }
 
 /* Routes: product to destinations. Base thread always faint; lit copy draws on. */
-.sb-route-base { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1px); opacity: .16; transition: opacity .6s var(--ease); }
+.sb-route-base { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1px); opacity: .1; transition: opacity .6s var(--ease); }
 .sb-route-glow { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 7px); stroke-linecap: round; opacity: 0; transition: opacity .6s var(--ease); }
 .sb-route-lit { fill: none; stroke: var(--gold-hi); stroke-width: calc(var(--sb-k) * 1.4px); stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .95; transition: stroke-dashoffset 1.1s var(--ease) var(--sb-rd, 0s); }
 .sb-route.is-on .sb-route-lit { stroke-dashoffset: 0; }
@@ -111,7 +118,7 @@
 .sc-b[data-sb-sel="rank"] .sb-route:not(.is-on) .sb-route-base { opacity: .07; }
 
 /* Agent threads: dotted, from the prompt to each node */
-.sb-agent-base { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1.2px); stroke-linecap: round; stroke-dasharray: 0 calc(var(--sb-k) * 6px); opacity: .32; transition: opacity .6s var(--ease); }
+.sb-agent-base { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1.2px); stroke-linecap: round; stroke-dasharray: 0 calc(var(--sb-k) * 6px); opacity: 0; transition: opacity .6s var(--ease); }
 .sb-agent-lit { fill: none; stroke: var(--gold-hi); stroke-width: calc(var(--sb-k) * 1.3px); stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .9; transition: stroke-dashoffset .7s var(--ease); }
 .sb-agent-thread.is-on .sb-agent-lit { stroke-dashoffset: 0; }
 .sc-b[data-sb-sel="agent"] .sb-agent-base { opacity: .55; }
@@ -127,13 +134,17 @@
 .sb-mark { transition: opacity .6s var(--ease); }
 
 /* The core */
-.sb-core-halo { opacity: .7; transform-box: fill-box; transform-origin: center; animation: sb-breathe 7s ease-in-out infinite; transition: opacity .8s var(--ease); }
-@keyframes sb-breathe { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: .85; transform: scale(1.03); } }
-.sb-core-orbit { opacity: .3; }
+.sb-core-halo { opacity: .6; transition: opacity .8s var(--ease); }
+/* The core is a button: a solid bezel ring around the liquid gold */
+.sb-core-bezel { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 1.5px); opacity: .85; transition: opacity .4s var(--ease), stroke .4s var(--ease); }
+.sb-core-bezel-glow { fill: none; stroke: var(--gold); stroke-width: calc(var(--sb-k) * 8px); opacity: .06; transition: opacity .4s var(--ease); }
+.sc-b:has(.sb-core-btn:hover) .sb-core-bezel, .sc-b[data-sb-sel="brand"] .sb-core-bezel { stroke: var(--gold-hi); opacity: 1; }
+.sc-b:has(.sb-core-btn:hover) .sb-core-bezel-glow, .sc-b[data-sb-sel="brand"] .sb-core-bezel-glow { opacity: .16; }
 .sb-shim { transform-box: fill-box; transform-origin: center; }
-.sb-shim-a { animation: sb-spin 19s linear infinite; opacity: .75; }
-.sb-shim-b { animation: sb-sway 11s ease-in-out infinite; opacity: .9; }
-.sb-shim-c { animation: sb-spin 31s linear infinite reverse; opacity: .8; }
+.sb-shim-a { animation: sb-spin 19s linear infinite paused; opacity: .75; }
+.sb-shim-b { animation: sb-sway 11s ease-in-out infinite paused; opacity: .9; }
+.sb-shim-c { animation: sb-spin 31s linear infinite reverse paused; opacity: .8; }
+.sc-b[data-sb-sel="brand"] .sb-shim { animation-play-state: running; }   /* the core only moves when it is the one selected */
 @keyframes sb-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(12deg); } }
 @keyframes sb-spin { to { transform: rotate(360deg); } }
 .sb-core-engrave { fill: none; stroke: var(--gold-deep); stroke-width: calc(var(--sb-k) * 1px); opacity: .55; }
@@ -155,12 +166,12 @@
 .sb-dest-tr { top: 12px; right: 12px; grid-template-areas: "s ." "n m"; text-align: right; }
 .sb-dest-bl { bottom: 12px; left: 12px; grid-template-areas: "m n" ". s"; }
 .sb-dest-br { bottom: 12px; right: 12px; grid-template-areas: "n m" "s ."; text-align: right; }
-.sb-dmark { grid-area: m; display: block; width: 22px; height: 22px; }
-.sb-dmark svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s var(--ease); }
-.sb-dname { grid-area: n; font: 500 13px/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cream); white-space: nowrap; transition: color .5s var(--ease); }
+.sb-dmark { grid-area: m; display: block; width: 18px; height: 18px; }
+.sb-dmark svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--dim); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s var(--ease); }
+.sb-dname { grid-area: n; font: 400 14px/1.2 var(--f-text); letter-spacing: 0; color: var(--cream); white-space: nowrap; transition: color .5s var(--ease); }
 .sb-dsub { grid-area: s; font: 400 13px/1.3 var(--f-text); color: var(--dim); white-space: nowrap; display: none; }
-.sb-dest.is-on .sb-dname { color: var(--gold-hi); }
-.sb-dest.is-on .sb-dmark svg { stroke: var(--gold-hi); }
+.sb-dest.is-on .sb-dname { color: var(--ink); }
+.sb-dest.is-on .sb-dmark svg { stroke: var(--gold); }
 .sb-dest.is-dim { opacity: .42; }
 
 /* Long labels on a big map, short ones on a small one */
@@ -176,7 +187,7 @@
   .sb-dest-bl { bottom: 4px; left: 4px; }
   .sb-dest-br { bottom: 4px; right: 4px; }
   .sb-dsub { display: block; }
-  .sb-dmark { width: 24px; height: 24px; }
+  .sb-dmark { width: 20px; height: 20px; }
   .sb-ctrls { --sb-node: 54px; }
 }
 
@@ -239,9 +250,8 @@
 .sb-node.is-on .sb-glyph, .sb-node.is-lit .sb-glyph { stroke: var(--bg); }
 .sb-node.is-on .sb-ring circle { stroke-dashoffset: 0; }
 .sb-node.is-on .sb-node-label, .sb-node.is-lit .sb-node-label { color: var(--gold-hi); }
-.sb-node.is-dim .sb-dot { opacity: .45; }
-.sb-node.is-dim .sb-node-label { opacity: .5; }
-.sb-node:hover:not(.is-on) .sb-dot { box-shadow: inset 0 0 0 1px var(--gold-hi), 0 0 0 5px var(--bg); }
+.sb-node.is-dim .sb-dot { opacity: .62; }
+.sb-node.is-dim .sb-node-label { opacity: .62; }
 .sb-node:hover .sb-node-label { color: var(--ink); }
 
 /* Core button: transparent hit area over the SVG core */
@@ -284,7 +294,6 @@
 }
 .sb-prompt-mark { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linejoin: round; flex: none; }
 .sb-prompt-k { font: 500 13px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); display: none; }
-.sb-caret { width: 1.5px; height: 17px; background: var(--gold-hi); margin-left: -5px; animation: sb-blink 1.1s steps(1) infinite; }
 @keyframes sb-blink { 50% { opacity: 0; } }
 .sb-agent-btn:hover .sb-prompt, .sb-agent-btn.is-on .sb-prompt { color: var(--ink); }
 .sb-agent-btn.is-on .sb-prompt { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(100deg, var(--gold-mid), var(--gold-hi) 50%, var(--gold-mid)) border-box; box-shadow: 0 0 0 6px var(--bg), 0 0 28px color-mix(in srgb, var(--gold) 30%, transparent); }
@@ -300,12 +309,12 @@
 .sc-b[data-sb-sel="brand"] .sb-core-halo { opacity: 1; }
 .sc-b[data-sb-sel="team"] .sb-arc { opacity: 1; }
 .sc-b[data-sb-sel="team"] .sb-arc-glow { opacity: .16; }
-.sc-b[data-sb-sel="team"] .sb-arc-sweep { opacity: .9; animation: sb-sweep 5s linear infinite; }
+.sc-b[data-sb-sel="team"] .sb-arc-sweep { animation: sb-sweep 2.6s var(--ease) .2s 1 both; }
 .sc-b[data-sb-sel="team"] .sb-ring-t { fill: var(--gold-hi); opacity: 1; }
 .sc-b[data-sb-sel="team"] .sb-gate { opacity: 1; }
 .sc-b[data-sb-sel="team"] .sb-gate-tick { stroke-dashoffset: 0; }
 .sc-b[data-sb-sel="team"] .sb-gate-glow { opacity: .16; }
-@keyframes sb-sweep { to { stroke-dashoffset: -1; } }
+@keyframes sb-sweep { 0% { stroke-dashoffset: 0; opacity: 0; } 10%, 80% { opacity: .9; } 100% { stroke-dashoffset: -.95; opacity: 0; } }
 .sb-spokes .is-dim .sb-spoke { opacity: .14; }
 .sb-spokes .is-on .sb-spoke { opacity: .9; }
 .sb-spokes .is-on .sb-spoke-glow { opacity: .12; }
@@ -330,7 +339,7 @@
   transition: color .4s var(--ease), border-color .4s var(--ease), background .4s var(--ease);
 }
 .sb-chip:hover { color: var(--cream); border-color: var(--sb-gold-b); }
-.sb-chip[aria-pressed="true"] { color: var(--gold-hi); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--bg-2)); }
+.sb-chip[aria-pressed="true"] { color: var(--bg); border-color: var(--gold-hi); background: linear-gradient(100deg, var(--gold-mid), var(--gold-hi) 55%, var(--gold)); }
 @media (min-width: 900px) { .sb-chips { display: none; } }
 
 .sb-panel { position: relative; }
@@ -405,15 +414,15 @@
 .sb-js .sb-entry.is-active .sb-liq-soft { opacity: .22; }
 .sb-js .sb-entry.is-active .sb-pop { opacity: 1; transition: opacity .6s var(--ease) calc(var(--d, 0s) + var(--sb-row, 0s)); }
 .sb-glint { fill: none; stroke: var(--gold-hi); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .07 1.2; stroke-dashoffset: .08; opacity: 0; }
-.sb-entry.is-active .sb-glint { opacity: 1; animation: sb-glint-a 2.8s var(--ease) 1.2s infinite; }
+.sb-entry.is-active .sb-glint { opacity: 1; animation: sb-glint-a 2.8s var(--ease) 1.4s 1 both; }
 @keyframes sb-glint-a { from { stroke-dashoffset: .08; } 70%, to { stroke-dashoffset: -1.05; } }
 .sb-sweep { fill: var(--gold-hi); opacity: 0; }
-.sb-entry.is-active .sb-sweep { animation: sb-sweep-a 3.6s var(--ease) 1.4s infinite; }
+.sb-entry.is-active .sb-sweep { animation: sb-sweep-a 3.6s var(--ease) 1.4s 1 both; }
 @keyframes sb-sweep-a { 0% { opacity: 0; transform: translateX(-24px); } 15% { opacity: .16; } 45% { opacity: .1; } 60%, 100% { opacity: 0; transform: translateX(62px); } }
 .sb-hairline { fill: none; stroke: var(--gold); stroke-width: 1; opacity: .45; }
 .sb-holes { fill: none; stroke: var(--gold); stroke-width: 2.2; opacity: .5; }
 .sb-frame-b { fill: none; stroke: var(--gold); stroke-width: 1.1; stroke-linejoin: round; }
-.sb-film { animation: sb-film 2.4s linear infinite; }
+.sb-film { animation: sb-film 2.4s var(--ease) 1.2s 1 both; }
 @keyframes sb-film { to { transform: translateX(-24px); } }
 .sb-entry:not(.is-active) .sb-film { animation: none; }
 .sb-bar { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; opacity: .3; transform-box: fill-box; transform-origin: 0 50%; }
@@ -421,9 +430,8 @@
 .sb-js .sb-entry .sb-bar { transform: scaleX(0); }
 .sb-js .sb-entry.is-active .sb-bar { transform: none; transition: transform 1.1s var(--ease-out) calc(var(--d, 0s) + var(--sb-row, 0s)); }
 .sb-seq { fill: url(#sb-liquid); opacity: 0; }
-.sb-entry.is-active .sb-seq { animation: sb-seq 4.8s var(--ease) infinite; animation-delay: calc(.6s + var(--i) * .45s); }
-@keyframes sb-seq { 0% { opacity: 0; } 8%, 62% { opacity: 1; } 78%, 100% { opacity: 0; } }
-.sb-caret-a { fill: none; stroke: var(--gold-hi); stroke-width: 1.4; animation: sb-blink 1.1s steps(1) infinite; }
+.sb-entry.is-active .sb-seq { animation: sb-seq .6s var(--ease) both; animation-delay: calc(.8s + var(--i) * .45s); }
+@keyframes sb-seq { from { opacity: 0; } to { opacity: 1; } }
 .sb-fan { transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* Agent request, typed in */
@@ -446,6 +454,78 @@
   .sb-step::before { left: 40px; }
 }
 
+/* ---------- Round 2: anything pressable looks pressable ---------- */
+.sb-hint { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 15px/1.35 var(--f-text); color: var(--cream); }
+.sb-hint-ring, .sb-key-ring { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--gold); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--sb-gold-c); }
+.sb-key { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.35 var(--f-text); color: var(--dim); }
+.sb-key > span { display: inline-flex; align-items: center; gap: 9px; }
+.sb-key-ring { width: 13px; height: 13px; }
+.sb-key-text { font: 400 14px/1 var(--f-text); font-style: normal; color: var(--cream); }
+
+/* Product nodes: a solid ring with a bezel, and the name on a pill attached to it */
+.sb-dot { box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 0 4px var(--bg), 0 0 0 5px var(--sb-gold-b); transition: opacity .6s var(--ease), transform .35s var(--ease), box-shadow .35s var(--ease); }
+.sb-node:hover .sb-dot { transform: scale(1.06); box-shadow: inset 0 0 0 1.5px var(--gold-hi), 0 0 0 4px var(--bg), 0 0 0 5px var(--gold); }
+.sb-node:active .sb-dot { transform: scale(.95); transition-duration: .12s; }
+.sb-node.is-dim:hover .sb-dot, .sb-node.is-dim:hover .sb-node-label { opacity: 1; }
+.sb-node .sb-node-label, .sb-core-btn .sb-node-label {
+  z-index: 1;
+  padding: 6px 11px;
+  border: 1px solid var(--sb-gold-a);
+  border-radius: 99px;
+  background: var(--bg-2);
+  box-shadow: 0 0 0 3px var(--bg);
+  text-shadow: none;
+  transition: color .4s var(--ease), border-color .4s var(--ease), opacity .5s var(--ease);
+}
+.sb-core-btn .sb-node-label { border-radius: 12px; border-color: var(--gold); }
+.sb-node:hover .sb-node-label, .sb-core-btn:hover .sb-node-label { border-color: var(--gold-hi); color: var(--ink); }
+.sb-node.is-on .sb-node-label, .sb-core-btn.is-on .sb-node-label { border-color: var(--gold-hi); color: var(--gold-hi); }
+.sb-core-hit { border-radius: 50%; }
+.sb-core-btn:active .sb-core-hit { transform: scale(.96); }
+
+/* Soft pulse on the controls until the visitor has tapped one */
+.sb-pulse { position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid var(--gold); opacity: 0; pointer-events: none; }
+.sc-b:not(.sb-touched) .sb-hit:not(.is-on) .sb-pulse { animation: sb-pulse 3s var(--ease-out) infinite; }
+@keyframes sb-pulse { 0% { opacity: .65; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.45); } }
+.sb-pill .sb-pulse, .sb-prompt .sb-pulse { border-radius: 99px; }
+.sb-pill .sb-pulse { inset: 8px 0; }
+.sc-b:not(.sb-touched) .sb-pill .sb-pulse, .sc-b:not(.sb-touched) .sb-prompt .sb-pulse { animation-name: sb-pulse-wide; }
+@keyframes sb-pulse-wide { 0% { opacity: .6; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.06, 1.4); } }
+
+/* Team pill and ring */
+.sb-pill::before { border-color: var(--gold); background: var(--bg-2); }
+.sb-team-btn:hover .sb-pill::before { border-color: var(--gold-hi); background: color-mix(in srgb, var(--gold) 10%, var(--bg-2)); }
+.sb-team-btn:hover .sb-pill { color: var(--gold-hi); }
+.sb-team-btn:active .sb-pill { transform-origin: center; }
+.sb-arc-hit { fill: none; stroke: transparent; stroke-width: calc(var(--sb-k) * 30px); pointer-events: stroke; cursor: pointer; }
+.sc-b:has(.sb-team-btn:hover) .sb-arc, .sc-b:has(.sb-arc-hit:hover) .sb-arc { opacity: 1; stroke: var(--gold-hi); }
+.sc-b:has(.sb-team-btn:hover) .sb-arc-glow, .sc-b:has(.sb-arc-hit:hover) .sb-arc-glow { opacity: .14; }
+.sc-b:has(.sb-team-btn:hover) .sb-ring-t, .sc-b:has(.sb-arc-hit:hover) .sb-ring-t { fill: var(--gold-hi); opacity: 1; }
+.sc-b:has(.sb-arc-hit:hover) .sb-pill::before { border-color: var(--gold-hi); }
+
+/* Agent prompt: a solid pill with an enter key */
+.sb-prompt { background: var(--bg-2); border: 1px solid var(--gold); padding-right: 8px; cursor: pointer; transition: color .4s var(--ease), border-color .4s var(--ease), transform .2s var(--ease); }
+.sb-agent-btn:hover .sb-prompt { border-color: var(--gold-hi); }
+.sb-agent-btn:active .sb-prompt { transform: scale(.98); }
+.sb-agent-btn.is-on .sb-prompt { background: var(--panel); border-color: var(--gold-hi); }
+.sb-enter { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin-left: 4px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--gold-hi), var(--gold) 45%, var(--gold-mid)); }
+.sb-enter svg { width: 14px; height: 14px; fill: none; stroke: var(--bg); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tour: a real button, never automatic */
+.sb-tour { padding: 0 16px 0 13px; border: 1px solid var(--sb-gold-a); border-radius: 99px; color: var(--gold); transition: color .3s var(--ease), border-color .3s var(--ease); }
+.sb-tour:hover { border-color: var(--gold-hi); color: var(--gold-hi); }
+.sb-tour[aria-pressed="true"] { border-color: var(--gold); }
+
+/* Small map: sparse labels. Only the chosen product is named; the chips name the rest. */
+.sb-map.sb-compact .sb-node:not(.is-on) .sb-node-label { opacity: 0; visibility: hidden; }
+.sb-map.sb-compact .sb-ring-t { display: none; }
+
+/* Phones: the chips are the main control, pinned under the nav while the section is on screen */
+@media (max-width: 899.98px) {
+  .sb-chips { position: sticky; top: var(--nav-h); z-index: 6; padding-top: 10px; padding-bottom: 10px; background: linear-gradient(var(--bg) 78%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+  .sb-hint { margin-top: 2px; }
+}
+
 /* ---------- Off screen: hold every loop ---------- */
 .sc-b.sb-paused *, .sc-b.sb-paused *::before, .sc-b.sb-paused *::after { animation-play-state: paused !important; }
 
@@ -453,7 +533,6 @@
 @media (prefers-reduced-motion: reduce) {
   .sc-b *, .sc-b *::before, .sc-b *::after { animation: none !important; transition: none !important; }
   .sb-js .sb-entry.is-active .sb-step { opacity: 1; transform: none; }
-  .sb-spoke-glint { display: none; }
   .sb-glint, .sb-sweep { display: none; }
   .sb-entry.is-active .sb-seq { opacity: 1; }
 }

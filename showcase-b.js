@@ -123,30 +123,26 @@
     /* ---------- Static drawing: the plate ---------- */
     (function drawPlate() {
       var minor = '', major = '';
-      for (var d = 0; d < 360; d += 5) {
+      for (var d = 0; d < 360; d += 10) {
         var a = rad(d), r0, r1;
-        if (d % 30 === 0) { r0 = 358; r1 = 384; major += 'M' + polar(r0, a).map(function (v) { return v.toFixed(1); }).join(' ') + 'L' + polar(r1, a).map(function (v) { return v.toFixed(1); }).join(' '); continue; }
-        r0 = d % 15 === 0 ? 368 : 372; r1 = 378;
+        if (d % 30 === 0) { r0 = 364; r1 = 382; major += 'M' + polar(r0, a).map(function (v) { return v.toFixed(1); }).join(' ') + 'L' + polar(r1, a).map(function (v) { return v.toFixed(1); }).join(' '); continue; }
+        r0 = 372; r1 = 378;
         minor += 'M' + polar(r0, a).map(function (v) { return v.toFixed(1); }).join(' ') + 'L' + polar(r1, a).map(function (v) { return v.toFixed(1); }).join(' ');
       }
       q('[data-sb-ticks]').setAttribute('d', minor);
       q('[data-sb-ticks-major]').setAttribute('d', major);
 
-      var ot = '';
-      for (var e = 0; e < 360; e += 10) {
-        var b = rad(e), ri = e % 30 === 0 ? 203 : 207;
-        ot += 'M' + polar(ri, b).map(function (v) { return v.toFixed(1); }).join(' ') + 'L' + polar(212, b).map(function (v) { return v.toFixed(1); }).join(' ');
-      }
-      q('[data-sb-orbit-ticks]').setAttribute('d', ot);
 
       /* Team ring: three arcs with gaps at the top (the agent's way in) and at 30° / 150° */
       var arcs = [[-81, 21], [39, 141], [159, 261]];
       var arcEls = qa('[data-sb-arc]');
+      var hitEls = qa('[data-sb-arc-hit]');
       var serifs = '';
       arcs.forEach(function (ar, i) {
         var d = arcD(G.arc, ar[0], ar[1], 1);
         arcEls[i].setAttribute('d', d);
         arcEls[i + 3].setAttribute('d', d);
+        hitEls[i].setAttribute('d', arcD(G.arc + 12, ar[0], ar[1], 1));
         [ar[0], ar[1]].forEach(function (ang) {
           var a = rad(ang);
           serifs += 'M' + polar(G.arc - 7, a).map(function (v) { return v.toFixed(1); }).join(' ') + 'L' + polar(G.arc + 7, a).map(function (v) { return v.toFixed(1); }).join(' ');
@@ -165,9 +161,7 @@
       var g = el('g', { 'class': 'sb-spoke-g', transform: 'rotate(' + BASE[p] + ')' }, spokesG);
       var glow = el('line', { 'class': 'sb-spoke-glow', y1: 0, y2: 0 }, g);
       var line = el('line', { 'class': 'sb-spoke', y1: 0, y2: 0 }, g);
-      var glint = el('line', { 'class': 'sb-spoke-glint', y1: 0, y2: 0, pathLength: 100 }, g);
-      glint.style.setProperty('--sb-gd', (i * 1.2) + 's');
-      spoke[p] = { g: g, lines: [glow, line, glint] };
+      spoke[p] = { g: g, lines: [glow, line] };
     });
 
     /* Routes: one per product and destination */
@@ -217,7 +211,7 @@
     var sel = null;
     var geoDirty = true, streamsDirty = true, streams = [];
     var flow = 0;                          // particle fade-in after a selection settles
-    var agentT = 0, agentLitCount = -1;
+    var agentT = 0, agentLitCount = -1, selT = 0, quiet = true;
     var tour = { on: false, t: 0, userStopped: false, started: false };
     var inView = false, docVisible = !document.hidden;
     var raf = 0, last = 0, clock = 0;
@@ -257,7 +251,7 @@
       mapBtn.brand.style.setProperty('--sb-core', coreD + 'px');
       mapBtn.brand.style.transform = 'translate3d(' + half + 'px,' + half + 'px,0)';
       var bl = labelSize.brand;
-      label.brand.style.transform = 'translate3d(' + (-bl.w / 2) + 'px,' + (66 / k + 4) + 'px,0)';
+      label.brand.style.transform = 'translate3d(' + (-bl.w / 2) + 'px,' + (74 / k - 6) + 'px,0)';
 
       /* Team pill: bottom centre. Agent prompt: on the ring's top gap, or above the map when small. */
       var pw = pill.offsetWidth, ph = pill.offsetHeight;
@@ -297,7 +291,7 @@
         nodePos[p] = { a: a, x: G.orbit * c, y: G.orbit * s };
         mapBtn[p].style.transform = 'translate3d(' + (half + G.orbit * c / k).toFixed(2) + 'px,' + (half + G.orbit * s / k).toFixed(2) + 'px,0)';
         /* Labels sit below a node, above it near the top, and slide round the side in between */
-        var L = labelSize[p] || { w: 60, h: 20 }, r = nodePx / 2 + 6;
+        var L = labelSize[p] || { w: 60, h: 20 }, r = nodePx / 2 - 5;   /* the name pill overlaps the ring a little: one control */
         var vy = clamp((s + .3) / .15, -1, 1);
         var vx = Math.sqrt(Math.max(0, 1 - vy * vy)) * (c >= 0 ? 1 : -1);
         var lx = vx * (r + L.w / 2) - L.w / 2, ly = vy * (r + L.h / 2) - L.h / 2;
@@ -326,20 +320,15 @@
     var spokePts = function (p) { var a = nodePos[p].a; return [polar(G.coreEdge, a), polar(G.orbit, a)]; };
     var buildStreams = function () {
       streams = [];
-      if (reduced || !sel) return;
+      if (reduced || !sel || quiet) return;
       var o = 0;
       if (BASE[sel] !== undefined) {
-        streams.push(mkStream(spokePts(sel), 2, 1, .8, .1));
-        routes.forEach(function (R) { if (R.p === sel) streams.push(mkStream(R.pts, 3, INWARD[R.p] ? -1 : 1, 1, (o++) * .37)); });
+        streams.push(mkStream(spokePts(sel), 1, 1, .7, .1));
+        routes.forEach(function (R) { if (R.p === sel) streams.push(mkStream(R.pts, 2, INWARD[R.p] ? -1 : 1, .8, (o++) * .37)); });
       } else if (sel === 'brand') {
         PRODUCTS.forEach(function (p, i) { streams.push(mkStream(spokePts(p), 2, 1, .7, i * .23)); });
-      } else if (sel === 'agent') {
-        PRODUCTS.forEach(function (p, i) {
-          if (i >= agentLitCount) return;
-          streams.push(mkStream(spokePts(p), 1, 1, .7, i * .3));
-          routes.forEach(function (R) { if (R.p === p) streams.push(mkStream(R.pts, 1, INWARD[p] ? -1 : 1, .75, (o++) * .41)); });
-        });
       }
+      /* agent: only its own pulse moves (see drawParticles); team: the ring sweep, once */
     };
     var drawParticles = function () {
       var used = 0;
@@ -461,7 +450,9 @@
       });
       agents.forEach(function (A) { A.g.classList.remove('is-on'); A.stream = null; });
 
-      agentT = 0; agentLitCount = -1;
+      agentT = 0; agentLitCount = -1; selT = 0;
+      quiet = !!opts.initial;
+      if (opts.user || opts.tour) root.classList.add('sb-touched');
       if (id === 'agent') { updateAgent(); }
       else if (typedEl) { typedEl.textContent = ''; untypedEl.textContent = REQUEST; }
 
@@ -501,7 +492,8 @@
       if (reduced) return;
       tour.on = true; tour.started = true; tour.userStopped = false; tour.t = 0;
       setTourUi();
-      if (advance) select(ORDER[(ORDER.indexOf(sel) + 1) % ORDER.length], { keepLive: false });
+      root.classList.add('sb-touched');
+      if (advance) select(ORDER[(ORDER.indexOf(sel) + 1) % ORDER.length], { tour: true });
       kick();
     };
     tourBtn.addEventListener('click', function () {
@@ -523,12 +515,15 @@
       if (geoDirty) { layout(); geoDirty = false; }
       if (sel === 'agent') { agentT += dt; updateAgent(); }
       if (streamsDirty && !rot) { buildStreams(); streamsDirty = false; }
-      if (rot) flow = 0; else flow = Math.min(1, flow + dt / .9);
+      selT += dt;
+      if (rot) flow = 0;
+      else if (sel === 'brand' && selT > 5) flow = Math.max(0, flow - dt / .9);   /* the brand pulse settles */
+      else flow = Math.min(1, flow + dt / .9);
       if (tour.on && !once) {
         tour.t += dt;
         var dur = DUR[sel] || 6;
         progress.style.transform = 'scaleX(' + clamp(tour.t / dur, 0, 1).toFixed(4) + ')';
-        if (tour.t >= dur) select(ORDER[(ORDER.indexOf(sel) + 1) % ORDER.length]);
+        if (tour.t >= dur) select(ORDER[(ORDER.indexOf(sel) + 1) % ORDER.length], { tour: true });
       }
       drawParticles();
     };
@@ -574,6 +569,9 @@
       var next = group && group.querySelector('[data-sb-id="' + ORDER[n] + '"]');
       if (next) next.focus({ preventScroll: group === chipsBar ? false : true });
     };
+    q('[data-sb-team]').addEventListener('click', function (e) {
+      if (e.target.closest('[data-sb-arc-hit]')) select('team', { user: true });
+    });
     [toolbar, chipsBar].forEach(function (g) {
       g.addEventListener('click', onClick);
       g.addEventListener('keydown', onKey);
@@ -583,7 +581,6 @@
     var io = new IntersectionObserver(function (list) {
       list.forEach(function (en) {
         inView = en.isIntersecting;
-        if (inView && en.intersectionRatio >= .3 && !tour.started && !tour.userStopped && !reduced) startTour(false);
       });
       updateRun();
     }, { threshold: [0, .3, .6] });
@@ -620,7 +617,7 @@
     root.classList.toggle('sb-still', reduced);
     setTourUi();
     measure();
-    select('brand', { force: true });
+    select('brand', { force: true, initial: true });
     updateRun();
 
     window.SC_B = {

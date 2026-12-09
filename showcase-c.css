@@ -1,0 +1,343 @@
+/* Showcase C · The index.
+   A contents page: six products as large type rows on fine gold hairlines. A row opens in
+   place (one at a time) to show a gold-line drawing of the product's idea beside its text.
+   Phone first: the drawing sits above the text; from 900 px they sit side by side.
+   Every class is prefixed si-. */
+
+.sc-c {
+  --si-ctl: 48px;
+  --si-glyph: 26px;
+  position: relative;
+  color: var(--cream);
+  padding: clamp(4px, 1.5vw, 20px) 0 clamp(24px, 4vw, 64px);
+  overflow-anchor: none;
+}
+.sc-c[hidden] { display: none; }
+
+/* ── heading ── */
+.si-head { display: grid; gap: 16px; padding-bottom: clamp(36px, 5vw, 64px); }
+
+/* visually hidden, still read aloud */
+.si-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── list bar: what this is, and how to use it ── */
+.si-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+}
+.si-bar-l { font: 500 13px/1.2 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.si-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--cream);
+  transition: color .6s var(--ease);
+}
+.sc-c.si-touched .si-hint { color: var(--dim); }
+.si-hint-ic { flex: 0 0 var(--si-ctl); display: grid; place-items: center; height: 24px; }
+.si-hint-ic svg { width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── the list ── */
+.si-list { position: relative; margin: 0; padding: 0; list-style: none; }
+.si-item { position: relative; }
+.si-h { margin: 0; font: inherit; }
+
+/* hairlines: a base line that draws on, a bright copy for hover/open, and a light sweep */
+.si-rule {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  pointer-events: none;
+  clip-path: inset(-6px 0);
+}
+.si-rule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(224, 198, 118, .42), rgba(224, 198, 118, .2) 60%, rgba(224, 198, 118, .12));
+  transform-origin: 0 50%;
+}
+.si-rule > i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold-hi), var(--gold) 35%, rgba(224, 198, 118, .35) 80%, rgba(224, 198, 118, .12));
+  box-shadow: 0 0 10px rgba(224, 198, 118, .35);
+  opacity: 0;
+  transition: opacity .6s var(--ease);
+}
+.si-rule::after {
+  content: "";
+  position: absolute;
+  left: 0; top: -1px;
+  width: 24%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(243, 220, 147, 0), rgba(243, 220, 147, .95) 55%, rgba(243, 220, 147, 0));
+  opacity: 0;
+  transform: translateX(-110%);
+}
+.si-rule-end { position: relative; display: block; }
+
+/* draw-on when the list first comes into view (skipped with reduced motion) */
+.sc-c.si-pre .si-rule::before { transform: scaleX(0); }
+.sc-c.si-pre.si-in .si-rule::before {
+  transform: scaleX(1);
+  transition: transform 1.5s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* ── a row: a real button ── */
+.si-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--si-glyph) minmax(0, 1fr) var(--si-ctl);
+  grid-template-areas: "g n c" ". m m";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 20px 0 22px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.si-row:focus-visible { outline: none; }
+.si-glyph { grid-area: g; display: block; width: var(--si-glyph); height: var(--si-glyph); }
+.si-glyph svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--gold); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; opacity: .62; transition: opacity .5s var(--ease); }
+.si-name {
+  grid-area: n;
+  font: 300 30px/1.08 var(--f-display);
+  letter-spacing: -.015em;
+  color: var(--cream);
+  transition: color .5s var(--ease);
+}
+.si-meta { grid-area: m; display: grid; gap: 4px; }
+.si-tag { font: 500 13px/1.35 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-mid); }
+.si-idea { font-size: 15px; line-height: 1.5; color: var(--dim); transition: color .5s var(--ease); }
+
+/* the open control: a gold ring with a plus that turns into a minus */
+.si-ctl {
+  grid-area: c;
+  justify-self: end;
+  position: relative;
+  width: var(--si-ctl);
+  height: var(--si-ctl);
+  border-radius: 50%;
+  border: 1px solid rgba(224, 198, 118, .55);
+  background: rgba(8, 7, 6, 0);
+  transition: border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease), transform .2s var(--ease);
+}
+.si-ctl::before, .si-ctl::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 16px; height: 1.5px;
+  margin: -.75px 0 0 -8px;
+  border-radius: 1px;
+  background: var(--gold);
+  transition: transform .55s var(--ease), background-color .45s var(--ease);
+}
+.si-ctl::after { transform: rotate(90deg); }
+/* the liquid gold fill of an open control fades in underneath the bars */
+.si-ctl > span {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--gold-hi), var(--gold) 42%, var(--gold-mid) 70%, var(--gold-deep));
+  opacity: 0;
+  transition: opacity .45s var(--ease);
+}
+.si-ctl::before, .si-ctl::after { z-index: 1; }
+
+@media (hover: hover) {
+  .si-row:hover .si-ctl { border-color: var(--gold); background-color: var(--gold-wash); box-shadow: 0 0 22px rgba(224, 198, 118, .22); }
+  .si-row:hover .si-name { color: var(--ink); }
+  .si-row:hover .si-idea { color: var(--cream); }
+  .si-row:hover .si-glyph svg { opacity: 1; }
+  .si-row:hover .si-rule > i { opacity: .85; }
+  .si-row:hover .si-rule::after { animation: si-sweep 1.15s var(--ease) both; }
+}
+.si-row:focus-visible .si-ctl { outline: 2px solid var(--gold); outline-offset: 4px; }
+.si-row:focus-visible .si-rule > i { opacity: .85; }
+.si-row:focus-visible .si-rule::after { animation: si-sweep 1.15s var(--ease) both; }
+.si-row:focus-visible .si-name { color: var(--ink); }
+.si-row:active .si-ctl { transform: scale(.94); }
+
+@keyframes si-sweep {
+  0% { transform: translateX(-110%); opacity: 0; }
+  18% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(430%); opacity: 0; }
+}
+
+/* open row */
+.si-row[aria-expanded="true"] .si-name { color: var(--ink); }
+.si-row[aria-expanded="true"] .si-idea { color: var(--cream); }
+.si-row[aria-expanded="true"] .si-glyph svg { opacity: 1; }
+.si-row[aria-expanded="true"] .si-rule > i { opacity: .7; }
+.si-row[aria-expanded="true"] .si-ctl { border-color: var(--gold-hi); box-shadow: 0 0 0 6px rgba(224, 198, 118, .06), 0 0 26px rgba(224, 198, 118, .26); }
+.si-row[aria-expanded="true"] .si-ctl > span { opacity: 1; }
+.si-row[aria-expanded="true"] .si-ctl::before,
+.si-row[aria-expanded="true"] .si-ctl::after { background: var(--bg); }
+.si-row[aria-expanded="true"] .si-ctl::after { transform: rotate(180deg); }
+
+/* thin progress line on the open row's left edge: fills while the drawing plays */
+.si-prog {
+  position: absolute;
+  left: calc(-1 * clamp(10px, calc(var(--gutter) - 9px), 30px));
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(224, 198, 118, .12);
+  opacity: 0;
+  transition: opacity .6s var(--ease);
+  pointer-events: none;
+}
+.si-prog > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-mid));
+  box-shadow: 0 0 8px rgba(224, 198, 118, .4);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.si-item.is-open .si-prog { opacity: 1; }
+
+/* ── the panel ── */
+.si-panel { overflow: hidden; }
+.si-panel[hidden] { height: 0; }
+.si-panel-in { display: grid; gap: 26px; padding: 2px 0 40px; }
+
+.si-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 6 / 7;
+  max-height: 60vh;
+  max-height: 60svh;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 60% at 50% 46%, rgba(224, 198, 118, .055), rgba(224, 198, 118, 0) 72%),
+    var(--bg-2);
+  overflow: hidden;
+}
+.si-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; }
+
+.si-copy { display: grid; gap: 16px; align-content: start; }
+.si-copy > .t-product { margin: 0; }
+.si-line { margin: 0; font: 300 clamp(24px, 6.6vw, 30px)/1.22 var(--f-display); letter-spacing: -.01em; color: var(--dim); text-wrap: balance; }
+.si-line .si-lead { display: inline-block; }
+.si-line .t-key { display: inline-block; font-weight: 400; text-wrap: balance; }
+
+/* takes in / makes / goes to */
+.si-io { margin: 6px 0 0; padding: 0; border-top: 1px solid var(--line-gold); }
+.si-io > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.si-io dt { font: 500 13px/1.55 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-mid); }
+.si-io dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--cream); }
+
+/* next / previous */
+/* phone: the next row is a full-width pill, the previous one a quiet link below it;
+   from 560 px they share a line, previous on the left */
+.si-pager { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 10px; }
+.si-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(224, 198, 118, .45);
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color .4s var(--ease), background-color .4s var(--ease), color .4s var(--ease);
+}
+.si-go svg { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--ease); }
+.si-go b { font-weight: 500; }
+.si-go.is-next { justify-content: space-between; }
+.si-go.is-prev { align-self: flex-start; border-color: transparent; padding-left: 4px; color: var(--dim); }
+@media (min-width: 560px) {
+  .si-pager { flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .si-go.is-next { justify-content: center; }
+  .si-go.is-prev { align-self: auto; }
+}
+@media (hover: hover) {
+  .si-go:hover { border-color: var(--gold); background-color: var(--gold-wash); }
+  .si-go.is-next:hover svg { transform: translateX(3px); }
+  .si-go.is-prev:hover { color: var(--ink); border-color: var(--line-gold); background: none; }
+  .si-go.is-prev:hover svg { transform: translateX(-3px); }
+  .si-go.is-up:hover svg { transform: translateY(-3px); }
+}
+.si-go:active { background-color: rgba(224, 198, 118, .12); }
+
+/* ── drawing styles (SVG, in pixel units) ── */
+.si-svg .si-s { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.si-svg .si-s.is-dim { stroke-opacity: .6; }
+.si-svg .si-s.is-faint { stroke-opacity: .3; }
+.si-svg .si-s.is-hi { stroke: var(--gold-hi); }
+.si-svg .si-s.is-bold { stroke-width: 2.4; }
+.si-svg .si-s.is-thin { stroke-width: 1; }
+.si-svg .si-g { fill: none; stroke: var(--gold); stroke-width: 6; stroke-opacity: .1; stroke-linecap: round; stroke-linejoin: round; }
+.si-svg .si-g.is-hi { stroke: var(--gold-hi); stroke-width: 9; stroke-opacity: .16; }
+.si-svg .si-glint { fill: none; stroke: var(--gold-hi); stroke-width: 2.2; stroke-linecap: round; }
+.si-svg .si-g.si-glint { stroke-width: 10; stroke-opacity: .22; }
+.si-svg .si-f { fill: var(--panel); }
+.si-svg .si-f.is-wash { fill: var(--gold); fill-opacity: .09; }
+.si-svg .si-dot { fill: var(--gold-hi); }
+.si-svg .si-dot.is-mid { fill: var(--gold); }
+.si-svg .si-sw { stroke: var(--gold); stroke-opacity: .55; stroke-width: 1; }
+.si-svg .si-tm { font-family: var(--f-mono); font-weight: 500; font-size: 13px; letter-spacing: .14em; fill: var(--gold); }
+.si-svg .si-tm.is-dim { fill: var(--gold-mid); }
+.si-svg .si-tm.is-hi { fill: var(--gold-hi); }
+.si-svg .si-tt { font-family: var(--f-text); font-size: 14px; fill: var(--cream); }
+.si-svg .si-tt.is-dim { fill: var(--dim); }
+.si-svg .si-tt.is-ink { fill: var(--ink); }
+.si-svg .si-tt.is-dark { fill: var(--bg); font-weight: 500; }
+.si-svg .si-tj { font-family: var(--f-display); font-weight: 300; fill: var(--ink); }
+.si-svg .si-tj.is-cream { fill: var(--cream); }
+
+/* ── 720 px and up: the row spreads into four columns ── */
+@media (min-width: 720px) {
+  .sc-c { --si-ctl: 56px; --si-glyph: 30px; }
+  .si-row {
+    grid-template-columns: var(--si-glyph) minmax(0, 1.08fr) minmax(0, 1fr) var(--si-ctl);
+    grid-template-areas: "g n m c";
+    column-gap: clamp(18px, 2.6vw, 40px);
+    padding: 28px 0;
+  }
+  .si-name { font-size: clamp(36px, 4.5vw, 60px); }
+  .si-panel-in { padding-bottom: 48px; }
+  .si-art { aspect-ratio: 16 / 10; max-height: min(60svh, 520px); }
+  .si-line { font-size: clamp(26px, 3.2vw, 34px); }
+  .si-io { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .si-io > div { grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 14px 16px 6px 0; border-bottom: 0; }
+  .si-io > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+}
+
+/* ── 900 px and up: drawing and text side by side ── */
+@media (min-width: 900px) {
+  .si-panel-in {
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    gap: clamp(36px, 4.5vw, 72px);
+    align-items: center;
+    padding: 4px 0 56px;
+  }
+  .si-art { aspect-ratio: 5 / 4; min-height: 360px; max-height: max(360px, calc(100svh - var(--nav-h) - 190px)); }
+  .si-line { font-size: clamp(26px, 2.5vw, 34px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .si-rule::after { display: none; }
+  .si-ctl, .si-ctl::before, .si-ctl::after, .si-ctl > span, .si-rule > i, .si-prog, .si-go svg { transition: none; }
+}

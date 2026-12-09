@@ -166,7 +166,7 @@
 
   const TILE = (j) => R(110 + j * 160, 530, 140, 140);
   const TCAP = ['BRAND', 'PDP', 'IMAGE', 'VIDEO', 'RANK'];
-  const REQ = 'Get our serum ready for the Christmas campaign in six markets.';
+  const REQ = 'Get our new serum ready for the Christmas campaign, in every market.';
 
   function symbol(i, cx, cy, r) {
     if (i === 0) return circ(cx, cy, r) + circ(cx, cy, r * 0.38);

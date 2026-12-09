@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500&display=swap">
 <link rel="stylesheet" href="showcase-a.css">
 <link rel="stylesheet" href="showcase-b.css">
+<link rel="stylesheet" href="showcase-c.css">
+<link rel="stylesheet" href="showcase-d.css">
+<link rel="stylesheet" href="showcase-e.css">
 <style>
 /* VOICE  occasion: a quiet, premium launch site for senior people; few words, lots of air
    IDEA   the page is the film's stage: the same near-black room and gold line run from the hero to the footer
@@ -375,6 +378,9 @@
       <div class="seg">
         <button type="button" data-sc="slow-motion" aria-pressed="true">A · Slow motion</button>
         <button type="button" data-sc="the-system" aria-pressed="false">B · The system</button>
+        <button type="button" data-sc="the-index" aria-pressed="false">C · The index</button>
+        <button type="button" data-sc="the-dial" aria-pressed="false">D · The dial</button>
+        <button type="button" data-sc="the-deck" aria-pressed="false">E · The deck</button>
       </div>
     </div>
   </div>
@@ -458,10 +464,21 @@
   <div class="wrap sb-wrap">
     <header class="sb-head">
       <h2 id="sb-title" class="t-title">One brand at the centre of everything.</h2>
-      <p class="t-lead">Every tool draws on the same memory of your brand, and the work goes out to every place you sell. Tap any part of the map to follow it.</p>
+      <p class="t-lead">Every tool draws on the same memory of your brand, and the work goes out to every place you sell.</p>
     </header>
 
     <div class="sb-stage">
+      <div class="sb-chips" role="toolbar" aria-label="Parts of the system" data-sb-chips>
+          <button type="button" class="sb-chip" data-sb-id="brand" aria-pressed="false" aria-controls="sb-panel">Brand Book</button>
+          <button type="button" class="sb-chip" data-sb-id="pdp" aria-pressed="false" aria-controls="sb-panel">AI PDP</button>
+          <button type="button" class="sb-chip" data-sb-id="image" aria-pressed="false" aria-controls="sb-panel">AI Image Studio</button>
+          <button type="button" class="sb-chip" data-sb-id="video" aria-pressed="false" aria-controls="sb-panel">AI Video Studio</button>
+          <button type="button" class="sb-chip" data-sb-id="rank" aria-pressed="false" aria-controls="sb-panel">AI Rank Monitor</button>
+          <button type="button" class="sb-chip" data-sb-id="agent" aria-pressed="false" aria-controls="sb-panel">AI Commerce Agent</button>
+          <button type="button" class="sb-chip" data-sb-id="team" aria-pressed="false" aria-controls="sb-panel">Our team</button>
+      </div>
+
+      <p class="sb-hint"><span class="sb-hint-ring" aria-hidden="true"></span>Tap a product to follow its work</p>
       <!-- The map: an astrolabe in gold line. Plate (fixed) = team ring and destinations; rete (turns) = the products. -->
       <div class="sb-map" data-sb-map>
         <svg class="sb-svg" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false">
@@ -505,12 +522,10 @@
 
           <!-- Plate: astrolabe scale, team arcs, gates -->
           <g class="sb-plate">
-            <circle class="sb-hair sb-hair-faint" r="470"/>
             <circle class="sb-hair" r="378"/>
             <circle class="sb-hair sb-hair-faint" r="366"/>
             <path class="sb-ticks" data-sb-ticks d=""/>
             <path class="sb-ticks sb-ticks-major" data-sb-ticks-major d=""/>
-            <circle class="sb-hair sb-hair-faint sb-dotted" r="288"/>
           </g>
           <g class="sb-team" data-sb-team>
             <path class="sb-arc-glow" data-sb-arc d=""/>
@@ -519,6 +534,9 @@
             <path class="sb-arc" data-sb-arc d=""/>
             <path class="sb-arc" data-sb-arc d=""/>
             <path class="sb-arc" data-sb-arc d=""/>
+            <path class="sb-arc-hit" data-sb-arc-hit d=""/>
+            <path class="sb-arc-hit" data-sb-arc-hit d=""/>
+            <path class="sb-arc-hit" data-sb-arc-hit d=""/>
             <circle class="sb-arc-sweep" r="386" pathLength="1"/>
             <path class="sb-arc-serifs" data-sb-serifs d=""/>
             <g class="sb-arc-text">
@@ -539,13 +557,11 @@
           <!-- Rete: the turning orbit of products and the spokes from the core -->
           <g class="sb-rete" data-sb-rete>
             <circle class="sb-hair sb-orbit" r="212"/>
-            <path class="sb-ticks sb-orbit-ticks" data-sb-orbit-ticks d=""/>
             <g data-sb-spokes></g>
           </g>
 
           <!-- Brand memory: marks of the brand around the core -->
           <g class="sb-marks" data-sb-marks>
-            <circle class="sb-hair sb-hair-faint sb-dotted" r="104"/>
             <g class="sb-mark" data-a="-150">
               <circle cx="-12" r="5.5" class="sb-fill-hi"/><circle r="5.5" class="sb-fill-gold"/><circle cx="12" r="5.5" class="sb-fill-deep"/>
             </g>
@@ -564,7 +580,7 @@
           <!-- The core: liquid gold, slow inner shimmer -->
           <g class="sb-core" data-sb-core>
             <circle class="sb-core-halo" r="170" fill="url(#sb-halo)"/>
-            <circle class="sb-hair sb-core-orbit" r="74"/>
+            <circle class="sb-core-bezel-glow" r="74"/><circle class="sb-core-bezel" r="74"/>
             <circle r="60" fill="url(#sb-liquid)"/>
             <g clip-path="url(#sb-clip-core)">
               <g class="sb-shim sb-shim-c"><circle r="100" fill="none"/><ellipse cx="10" cy="22" rx="58" ry="16" fill="url(#sb-dark)"/></g>
@@ -606,49 +622,45 @@
         <!-- Real buttons on the map. Arrow keys move between them. -->
         <div class="sb-ctrls" role="toolbar" aria-label="Map of the system" data-sb-toolbar>
           <button type="button" class="sb-hit sb-core-btn" data-sb-id="brand" aria-pressed="false" aria-controls="sb-panel">
-            <span class="sb-core-hit"></span>
+            <span class="sb-core-hit"><span class="sb-pulse" aria-hidden="true"></span></span>
             <span class="sb-node-label"><span class="sb-long">Brand Book</span><span class="sb-brief">Brand<br>Book</span></span>
           </button>
-          <button type="button" class="sb-hit sb-node" data-sb-id="pdp" aria-pressed="false" aria-controls="sb-panel">
-            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 12v21h16"/><path d="M13 8h11l5 5v17H13z"/><path d="M24 8v5h5"/><path d="M16.5 17.5h8.5M16.5 21.5h8.5M16.5 25.5h5"/></svg></span>
+          <button type="button" class="sb-hit sb-node" data-sb-id="pdp" aria-pressed="false" aria-label="AI PDP" aria-controls="sb-panel">
+            <span class="sb-dot"><span class="sb-pulse" aria-hidden="true"></span><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 12v21h16"/><path d="M13 8h11l5 5v17H13z"/><path d="M24 8v5h5"/><path d="M16.5 17.5h8.5M16.5 21.5h8.5M16.5 25.5h5"/></svg></span>
             <span class="sb-node-label"><span class="sb-long">AI PDP</span><span class="sb-brief">PDP</span></span>
           </button>
-          <button type="button" class="sb-hit sb-node" data-sb-id="image" aria-pressed="false" aria-controls="sb-panel">
-            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 13V8h5M27 8h5v5M32 27v5h-5M13 32H8v-5"/><path d="M18 11.5h4v3.5h-4z"/><path d="M16.5 15h7a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-11a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M17.5 20h5"/></svg></span>
-            <span class="sb-node-label"><span class="sb-long">AI Image Studio</span><span class="sb-brief">Images</span></span>
+          <button type="button" class="sb-hit sb-node" data-sb-id="image" aria-pressed="false" aria-label="AI Image Studio" aria-controls="sb-panel">
+            <span class="sb-dot"><span class="sb-pulse" aria-hidden="true"></span><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 13V8h5M27 8h5v5M32 27v5h-5M13 32H8v-5"/><path d="M18 11.5h4v3.5h-4z"/><path d="M16.5 15h7a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-11a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M17.5 20h5"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">Image Studio</span><span class="sb-brief">Images</span></span>
           </button>
-          <button type="button" class="sb-hit sb-node" data-sb-id="video" aria-pressed="false" aria-controls="sb-panel">
-            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="10" width="26" height="20" rx="2"/><path d="M7 14.5h26M7 25.5h26M12 10v4.5M18 10v4.5M24 10v4.5M30 10v4.5M12 25.5V30M18 25.5V30M24 25.5V30M30 25.5V30"/><path d="M18 17.5v5.5l4.6-2.75z"/></svg></span>
-            <span class="sb-node-label"><span class="sb-long">AI Video Studio</span><span class="sb-brief">Video</span></span>
+          <button type="button" class="sb-hit sb-node" data-sb-id="video" aria-pressed="false" aria-label="AI Video Studio" aria-controls="sb-panel">
+            <span class="sb-dot"><span class="sb-pulse" aria-hidden="true"></span><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="10" width="26" height="20" rx="2"/><path d="M7 14.5h26M7 25.5h26M12 10v4.5M18 10v4.5M24 10v4.5M30 10v4.5M12 25.5V30M18 25.5V30M24 25.5V30M30 25.5V30"/><path d="M18 17.5v5.5l4.6-2.75z"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">Video Studio</span><span class="sb-brief">Video</span></span>
           </button>
-          <button type="button" class="sb-hit sb-node" data-sb-id="rank" aria-pressed="false" aria-controls="sb-panel">
-            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9h24v16H19l-5.5 5v-5H8z"/><path d="M12.5 14h11M12.5 17.5h7.5M12.5 21h4"/><circle cx="27" cy="14" r="1.4"/></svg></span>
-            <span class="sb-node-label"><span class="sb-long">AI Rank Monitor</span><span class="sb-brief">Rank</span></span>
+          <button type="button" class="sb-hit sb-node" data-sb-id="rank" aria-pressed="false" aria-label="AI Rank Monitor" aria-controls="sb-panel">
+            <span class="sb-dot"><span class="sb-pulse" aria-hidden="true"></span><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9h24v16H19l-5.5 5v-5H8z"/><path d="M12.5 14h11M12.5 17.5h7.5M12.5 21h4"/><circle cx="27" cy="14" r="1.4"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">Rank Monitor</span><span class="sb-brief">Rank</span></span>
           </button>
           <button type="button" class="sb-hit sb-team-btn" data-sb-id="team" aria-pressed="false" aria-controls="sb-panel">
-            <span class="sb-pill">Our team</span>
+            <span class="sb-pill"><span class="sb-pulse" aria-hidden="true"></span>Our team</span>
           </button>
           <button type="button" class="sb-hit sb-agent-btn" data-sb-id="agent" aria-pressed="false" aria-controls="sb-panel" aria-label="AI Commerce Agent: ask in plain words">
             <span class="sb-prompt">
               <svg class="sb-prompt-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6Z"/></svg>
               <span class="sb-prompt-k">AI Agent</span>
-              <span class="sb-prompt-t">Ask in plain words</span><span class="sb-caret" aria-hidden="true"></span>
+              <span class="sb-prompt-t">Ask in plain words</span>
+              <span class="sb-enter" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M12.5 3.5v5.5h-8M7 6 4.2 9 7 12"/></svg></span>
+              <span class="sb-pulse" aria-hidden="true"></span>
             </span>
           </button>
         </div>
       </div>
+      <div class="sb-key">
+        <span><i class="sb-key-ring"></i>Gold rings open a product</span>
+        <span><i class="sb-key-text">Aa</i>Plain names show where the work goes</span>
+      </div>
 
       <div class="sb-side">
-        <div class="sb-chips" role="toolbar" aria-label="Parts of the system" data-sb-chips>
-          <button type="button" class="sb-chip" data-sb-id="brand" aria-pressed="false" aria-controls="sb-panel">Brand Book</button>
-          <button type="button" class="sb-chip" data-sb-id="pdp" aria-pressed="false" aria-controls="sb-panel">AI PDP</button>
-          <button type="button" class="sb-chip" data-sb-id="image" aria-pressed="false" aria-controls="sb-panel">AI Image Studio</button>
-          <button type="button" class="sb-chip" data-sb-id="video" aria-pressed="false" aria-controls="sb-panel">AI Video Studio</button>
-          <button type="button" class="sb-chip" data-sb-id="rank" aria-pressed="false" aria-controls="sb-panel">AI Rank Monitor</button>
-          <button type="button" class="sb-chip" data-sb-id="agent" aria-pressed="false" aria-controls="sb-panel">AI Commerce Agent</button>
-          <button type="button" class="sb-chip" data-sb-id="team" aria-pressed="false" aria-controls="sb-panel">Our team</button>
-        </div>
-
         <div class="sb-panel" id="sb-panel" data-sb-panel>
           <div class="sb-panel-bar">
             <span class="sb-progress" aria-hidden="true"><span data-sb-progress></span></span>
@@ -677,7 +689,7 @@
                   <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
                     <circle class="sb-liq" cx="28" cy="32" r="14"/><circle class="sb-d" pathLength="1" cx="28" cy="32" r="20" style="--d:.1s"/>
                     <circle class="sb-pop sb-fill-hi" cx="58" cy="17" r="4" style="--d:.3s"/><circle class="sb-pop sb-fill-gold" cx="68" cy="17" r="4" style="--d:.38s"/><circle class="sb-pop sb-fill-deep" cx="78" cy="17" r="4" style="--d:.46s"/>
-                    <path class="sb-d" pathLength="1" d="M56 40l5-12 5 12M58 36h6M74 33a3.5 3.5 0 1 0 0 6.5M77.5 31v9" style="--d:.55s"/>
+                    <path class="sb-d" pathLength="1" d="M56 40l5-12 5 12M58 36h6M77 36.5a3.5 3.5 0 1 0 -7 0a3.5 3.5 0 1 0 7 0M77 33v7" style="--d:.55s"/>
                     <path class="sb-d" pathLength="1" d="M56 51c4-4 7 4 11 0s7 4 11 0 6 3 9 0" style="--d:.75s"/>
                   </svg></span>
                   <span class="sb-k">Makes</span>
@@ -857,10 +869,10 @@
                   <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
                     <rect class="sb-d sb-hot" pathLength="1" x="4" y="20" width="88" height="24" rx="12" style="--d:.05s"/>
                     <path class="sb-d" pathLength="1" d="M17 25.5c.4 3 1.6 4.2 4.6 4.6-3 .4-4.2 1.6-4.6 4.6-.4-3-1.6-4.2-4.6-4.6 3-.4 4.2-1.6 4.6-4.6Z" style="--d:.3s"/>
-                    <path class="sb-d" pathLength="1" d="M29 32h30" style="--d:.45s"/><path class="sb-caret-a" d="M63 26v12"/>
+                    <path class="sb-d" pathLength="1" d="M29 32h30" style="--d:.45s"/><path class="sb-d sb-hot" pathLength="1" d="M63 26v12" style="--d:.6s"/>
                   </svg></span>
                   <span class="sb-k">Takes in</span>
-                  <span class="sb-v sb-req"><span class="sb-vh">“Get our new serum ready for the year-end campaign, in every market.”</span><span aria-hidden="true" data-sb-typed></span><span aria-hidden="true" class="sb-untyped" data-sb-untyped>“Get our new serum ready for the year-end campaign, in every market.”</span></span>
+                  <span class="sb-v sb-req"><span class="sb-vh">“Get our new serum ready for the Christmas campaign, in every market.”</span><span aria-hidden="true" data-sb-typed></span><span aria-hidden="true" class="sb-untyped" data-sb-untyped>“Get our new serum ready for the Christmas campaign, in every market.”</span></span>
                 </li>
                 <li class="sb-step">
                   <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
@@ -922,6 +934,548 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+<section id="the-index" class="sc sc-c" aria-labelledby="si-title">
+  <div class="wrap si-head">
+    <h2 id="si-title" class="t-title">Everything it does, in six tools.</h2>
+    <p class="t-lead">Each tool takes something you already have and hands back finished work. Open one to see the idea behind it.</p>
+  </div>
+  <div class="wrap">
+    <div class="si-bar">
+      <span class="si-bar-l">Six tools</span>
+      <p class="si-hint">Tap a product to open it<span class="si-hint-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6"/></svg></span></p>
+    </div>
+    <ol class="si-list">
+      <li class="si-item is-open" data-key="brand" style="--i:0">
+        <span class="si-prog" aria-hidden="true"><span></span></span>
+        <h3 class="si-h">
+          <button class="si-row" type="button" id="si-b-brand" aria-expanded="true" aria-controls="si-p-brand" aria-labelledby="si-n-brand" aria-describedby="si-d-brand">
+            <span class="si-rule" aria-hidden="true"><i></i></span>
+            <span class="si-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM7.1 8.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M10.6 8.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M14.1 8.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M7.5 13.5h9M7.5 16.5h5.5"/></svg></span>
+            <span class="si-name" id="si-n-brand">Brand Book</span>
+            <span class="si-meta"><span class="si-tag" aria-hidden="true">Brand → every tool</span><span class="si-idea" id="si-d-brand">Learns your colours, type, logo, photo style and tone of voice.</span></span>
+            <span class="si-ctl" aria-hidden="true"><span></span></span>
+          </button>
+        </h3>
+        <div class="si-panel" id="si-p-brand" role="region" aria-labelledby="si-n-brand">
+          <div class="si-panel-in">
+            <div class="si-art"><svg class="si-svg" aria-hidden="true" focusable="false"></svg></div>
+            <div class="si-copy">
+              <p class="t-product">Brand Book</p>
+              <p class="si-line"><span class="si-lead">Your brand, learned once.</span> <span class="t-key">Every tool draws from it.</span></p>
+              <p class="t-body">Give it your website and brand files. It learns how your brand looks and sounds, and keeps it in one place. Every page, image and film the other tools make starts from it, so work made months apart still looks like one brand.</p>
+              <dl class="si-io"><div><dt>Takes in</dt><dd>Your website and brand files</dd></div><div><dt>Makes</dt><dd>One brand book: colours, type, logo, photo style, tone</dd></div><div><dt>Goes to</dt><dd>Every other tool</dd></div></dl>
+              <div class="si-pager"><button class="si-go is-next" type="button" data-si-go="1"><span>Next: <b>AI PDP</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="si-item" data-key="pdp" style="--i:1">
+        <span class="si-prog" aria-hidden="true"><span></span></span>
+        <h3 class="si-h">
+          <button class="si-row" type="button" id="si-b-pdp" aria-expanded="false" aria-controls="si-p-pdp" aria-labelledby="si-n-pdp" aria-describedby="si-d-pdp">
+            <span class="si-rule" aria-hidden="true"><i></i></span>
+            <span class="si-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 7v12a2 2 0 0 0 2 2h9M8.5 3h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9.5 7.5h7M9.5 10.5h7M9.5 13.5h4"/></svg></span>
+            <span class="si-name" id="si-n-pdp">AI PDP</span>
+            <span class="si-meta"><span class="si-tag" aria-hidden="true">One page → every market</span><span class="si-idea" id="si-d-pdp">Product pages for each marketplace, country and language.</span></span>
+            <span class="si-ctl" aria-hidden="true"><span></span></span>
+          </button>
+        </h3>
+        <div class="si-panel" id="si-p-pdp" role="region" aria-labelledby="si-n-pdp" hidden="until-found">
+          <div class="si-panel-in">
+            <div class="si-art"><svg class="si-svg" aria-hidden="true" focusable="false"></svg></div>
+            <div class="si-copy">
+              <p class="t-product">AI PDP</p>
+              <p class="si-line"><span class="si-lead">Write it once.</span> <span class="t-key">Every market gets its own page, in its own language.</span></p>
+              <p class="t-body">Title, bullets and description, written for each marketplace’s rules and each country’s language, and for AI search. It works on Shopee, Lazada and Tokopedia, and on your own site.</p>
+              <dl class="si-io"><div><dt>Takes in</dt><dd>Your product details</dd></div><div><dt>Makes</dt><dd>A product page for each market and language</dd></div><div><dt>Goes to</dt><dd>Shopee, Lazada, Tokopedia and your own site</dd></div></dl>
+              <div class="si-pager"><button class="si-go is-next" type="button" data-si-go="2"><span>Next: <b>AI Image Studio</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button class="si-go is-prev" type="button" data-si-go="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg><span><span class="si-vh">Previous: </span>Brand Book</span></button></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="si-item" data-key="image" style="--i:2">
+        <span class="si-prog" aria-hidden="true"><span></span></span>
+        <h3 class="si-h">
+          <button class="si-row" type="button" id="si-b-image" aria-expanded="false" aria-controls="si-p-image" aria-labelledby="si-n-image" aria-describedby="si-d-image">
+            <span class="si-rule" aria-hidden="true"><i></i></span>
+            <span class="si-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16M8.5 7.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z"/></svg></span>
+            <span class="si-name" id="si-n-image">AI Image Studio</span>
+            <span class="si-meta"><span class="si-tag" aria-hidden="true">Photo → every size</span><span class="si-idea" id="si-d-image">Campaign images, banners and A+ content, on brand.</span></span>
+            <span class="si-ctl" aria-hidden="true"><span></span></span>
+          </button>
+        </h3>
+        <div class="si-panel" id="si-p-image" role="region" aria-labelledby="si-n-image" hidden="until-found">
+          <div class="si-panel-in">
+            <div class="si-art"><svg class="si-svg" aria-hidden="true" focusable="false"></svg></div>
+            <div class="si-copy">
+              <p class="t-product">AI Image Studio</p>
+              <p class="si-line"><span class="si-lead">Campaign images</span> <span class="t-key">from your real product photo.</span></p>
+              <p class="t-body">Start from the product photo you already have. It makes campaign images, banners and A+ content in every size a campaign needs, in your colours and photo style, with your real product in every one.</p>
+              <dl class="si-io"><div><dt>Takes in</dt><dd>Your real product photo</dd></div><div><dt>Makes</dt><dd>Campaign images, banners and A+ content in every size</dd></div><div><dt>Goes to</dt><dd>Marketplaces, your own site and social feeds</dd></div></dl>
+              <div class="si-pager"><button class="si-go is-next" type="button" data-si-go="3"><span>Next: <b>AI Video Studio</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button class="si-go is-prev" type="button" data-si-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg><span><span class="si-vh">Previous: </span>AI PDP</span></button></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="si-item" data-key="video" style="--i:3">
+        <span class="si-prog" aria-hidden="true"><span></span></span>
+        <h3 class="si-h">
+          <button class="si-row" type="button" id="si-b-video" aria-expanded="false" aria-controls="si-p-video" aria-labelledby="si-n-video" aria-describedby="si-d-video">
+            <span class="si-rule" aria-hidden="true"><i></i></span>
+            <span class="si-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 8.5h18M3 15.5h18M6.5 6.5h1M11.5 6.5h1M16.5 6.5h1M6.5 17.5h1M11.5 17.5h1M16.5 17.5h1M10.6 10.3v3.4l2.9-1.7Z"/></svg></span>
+            <span class="si-name" id="si-n-video">AI Video Studio</span>
+            <span class="si-meta"><span class="si-tag" aria-hidden="true">Photo → film</span><span class="si-idea" id="si-d-video">Short product films for marketplaces and social.</span></span>
+            <span class="si-ctl" aria-hidden="true"><span></span></span>
+          </button>
+        </h3>
+        <div class="si-panel" id="si-p-video" role="region" aria-labelledby="si-n-video" hidden="until-found">
+          <div class="si-panel-in">
+            <div class="si-art"><svg class="si-svg" aria-hidden="true" focusable="false"></svg></div>
+            <div class="si-copy">
+              <p class="t-product">AI Video Studio</p>
+              <p class="si-line"><span class="si-lead">One product photo.</span> <span class="t-key">Video for every feed.</span></p>
+              <p class="t-body">It turns your product photos into short product films, cut to the shape each feed wants. The films draw on the same brand book as everything else, so they look like the rest of the campaign.</p>
+              <dl class="si-io"><div><dt>Takes in</dt><dd>Product photos</dd></div><div><dt>Makes</dt><dd>Short product films</dd></div><div><dt>Goes to</dt><dd>Marketplaces and social feeds</dd></div></dl>
+              <div class="si-pager"><button class="si-go is-next" type="button" data-si-go="4"><span>Next: <b>AI Rank Monitor</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button class="si-go is-prev" type="button" data-si-go="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg><span><span class="si-vh">Previous: </span>AI Image Studio</span></button></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="si-item" data-key="rank" style="--i:4">
+        <span class="si-prog" aria-hidden="true"><span></span></span>
+        <h3 class="si-h">
+          <button class="si-row" type="button" id="si-b-rank" aria-expanded="false" aria-controls="si-p-rank" aria-labelledby="si-n-rank" aria-describedby="si-d-rank">
+            <span class="si-rule" aria-hidden="true"><i></i></span>
+            <span class="si-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 4h13a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h-1a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8.5 13v-2.5M12 13V8M15.5 13V9.5"/></svg></span>
+            <span class="si-name" id="si-n-rank">AI Rank Monitor</span>
+            <span class="si-meta"><span class="si-tag" aria-hidden="true">Question → AI answers</span><span class="si-idea" id="si-d-rank">Checks whether AI assistants name your brand.</span></span>
+            <span class="si-ctl" aria-hidden="true"><span></span></span>
+          </button>
+        </h3>
+        <div class="si-panel" id="si-p-rank" role="region" aria-labelledby="si-n-rank" hidden="until-found">
+          <div class="si-panel-in">
+            <div class="si-art"><svg class="si-svg" aria-hidden="true" focusable="false"></svg></div>
+            <div class="si-copy">
+              <p class="t-product">AI Rank Monitor</p>
+              <p class="si-line"><span class="si-lead">It checks if</span> <span class="t-key">AI assistants recommend you.</span></p>
+              <p class="t-body">It asks the AI assistants shoppers use, such as ChatGPT, Gemini and Perplexity, the questions your shoppers ask. It tracks how often your brand is named and which competitors are named instead, then shows what to fix.</p>
+              <dl class="si-io"><div><dt>Takes in</dt><dd>The questions your shoppers ask</dd></div><div><dt>Makes</dt><dd>How often you are named, and who is named instead</dd></div><div><dt>Goes to</dt><dd>A list of what to fix</dd></div></dl>
+              <div class="si-pager"><button class="si-go is-next" type="button" data-si-go="5"><span>Next: <b>AI Commerce Agent</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button class="si-go is-prev" type="button" data-si-go="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg><span><span class="si-vh">Previous: </span>AI Video Studio</span></button></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="si-item" data-key="agent" style="--i:5">
+        <span class="si-prog" aria-hidden="true"><span></span></span>
+        <h3 class="si-h">
+          <button class="si-row" type="button" id="si-b-agent" aria-expanded="false" aria-controls="si-p-agent" aria-labelledby="si-n-agent" aria-describedby="si-d-agent">
+            <span class="si-rule" aria-hidden="true"><i></i></span>
+            <span class="si-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6ZM8 10l2 2-2 2M12.5 14h4"/></svg></span>
+            <span class="si-name" id="si-n-agent">AI Commerce Agent</span>
+            <span class="si-meta"><span class="si-tag" aria-hidden="true">Request → finished work</span><span class="si-idea" id="si-d-agent">Your team asks in plain words; it runs the tools.</span></span>
+            <span class="si-ctl" aria-hidden="true"><span></span></span>
+          </button>
+        </h3>
+        <div class="si-panel" id="si-p-agent" role="region" aria-labelledby="si-n-agent" hidden="until-found">
+          <div class="si-panel-in">
+            <div class="si-art"><svg class="si-svg" aria-hidden="true" focusable="false"></svg></div>
+            <div class="si-copy">
+              <p class="t-product">AI Commerce Agent</p>
+              <p class="si-line"><span class="si-lead">Ask in plain words.</span> <span class="t-key">It runs the tools for you.</span></p>
+              <p class="t-body">Your team asks for what it needs, the way they would ask a colleague. The agent runs the tools above, from the brand book to the rank check, and hands back finished work. It works through Claude.</p>
+              <dl class="si-io"><div><dt>Takes in</dt><dd>A request in plain words</dd></div><div><dt>Makes</dt><dd>Finished work from every tool</dd></div><div><dt>Goes to</dt><dd>Your team</dd></div></dl>
+              <div class="si-pager"><button class="si-go is-next is-up" type="button" data-si-go="0"><span>Back to <b>Brand Book</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/></svg></button><button class="si-go is-prev" type="button" data-si-go="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg><span><span class="si-vh">Previous: </span>AI Rank Monitor</span></button></div>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+    <span class="si-rule si-rule-end" aria-hidden="true" style="--i:6"></span>
+  </div>
+</section>
+<section id="the-dial" class="sc sc-d" aria-labelledby="sd-title">
+  <div class="wrap sd-head">
+    <h2 id="sd-title" class="t-title">Six tools, one dial.</h2>
+    <p class="t-lead">Turn the dial to any tool. Each one shows what it takes in, what it makes and where the work goes.</p>
+  </div>
+  <div class="wrap sd-body">
+    <div class="sd-stage">
+      <div class="sd-box">
+        <div class="sd-dial" id="sd-dial" role="slider" tabindex="0" aria-label="Product dial" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Brand Book, 1 of 6" aria-controls="sd-panels">
+          <div class="sd-housing"></div>
+          <div class="sd-rotor"><div class="sd-face"></div><svg class="sd-marks" viewBox="-288 -288 576 576" aria-hidden="true" focusable="false"></svg></div>
+          <div class="sd-sheen"></div>
+          <div class="sd-sweep"></div>
+          <svg class="sd-fix" viewBox="-300 -300 600 600" aria-hidden="true" focusable="false">
+            <path class="sd-notch-glow" d="M-13 -301L13 -301L0 -280Z"/>
+            <path class="sd-notch" d="M-8 -300L8 -300L0 -285Z"/>
+            <path class="sd-index" d="M0 -215V-206"/>
+          </svg>
+          <div class="sd-window"><div class="sd-glass"></div></div>
+        </div>
+        <button class="sd-arrow sd-prev" type="button" aria-label="Previous tool" aria-controls="sd-dial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="sd-arrow sd-next" type="button" aria-label="Next tool" aria-controls="sd-dial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="sd-cue">
+        <p class="sd-hint"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 4.5C10 13.5 24 13.5 32 4.5"/><path d="M26.5 4.2L32 4.5L31 10"/></svg>Turn the dial</p>
+        <span class="sd-count" aria-hidden="true"><b>01</b> / 06</span>
+      </div>
+    </div>
+
+    <div class="sd-panels" id="sd-panels">
+      <article class="sd-panel is-active" aria-labelledby="sd-p0">
+        <p class="sd-kick"><span class="sd-num" aria-hidden="true">01</span><span class="t-product" id="sd-p0">Brand Book</span></p>
+        <h3 class="sd-line">Your brand, learned once. <span class="t-key">Every tool draws from it.</span></h3>
+        <p class="t-body sd-copy">It reads your website, logo, product photos and past campaigns, and keeps one memory of your brand. Every page, image and film the other tools make starts there.</p>
+        <dl class="sd-io">
+          <div><dt>Takes in</dt><dd>Your website, logo, photos and past campaigns.</dd></div>
+          <div><dt>Makes</dt><dd>One memory of your colours, type, logo, photo style and tone.</dd></div>
+          <div><dt>Goes to</dt><dd>Every other tool, every time it works.</dd></div>
+        </dl>
+      </article>
+
+      <article class="sd-panel" aria-labelledby="sd-p1">
+        <p class="sd-kick"><span class="sd-num" aria-hidden="true">02</span><span class="t-product" id="sd-p1">AI PDP</span></p>
+        <h3 class="sd-line">Write it once. <span class="t-key">Every market gets its own page, in its own language.</span></h3>
+        <p class="t-body sd-copy">Titles, bullets and descriptions are written for each marketplace, country and language. Every page is written for AI search too.</p>
+        <dl class="sd-io">
+          <div><dt>Takes in</dt><dd>One product page.</dd></div>
+          <div><dt>Makes</dt><dd>A page for each market, in its own language.</dd></div>
+          <div><dt>Goes to</dt><dd>Shopee, Lazada, Tokopedia and your own site.</dd></div>
+        </dl>
+      </article>
+
+      <article class="sd-panel" aria-labelledby="sd-p2">
+        <p class="sd-kick"><span class="sd-num" aria-hidden="true">03</span><span class="t-product" id="sd-p2">AI Image Studio</span></p>
+        <h3 class="sd-line">Campaign images <span class="t-key">from your real product photo.</span></h3>
+        <p class="t-body sd-copy">It starts from the product photo you already have. Campaign images, banners and A+ content come out in every size, on brand.</p>
+        <dl class="sd-io">
+          <div><dt>Takes in</dt><dd>Your real product photo.</dd></div>
+          <div><dt>Makes</dt><dd>Images, banners and A+ content in every size.</dd></div>
+          <div><dt>Goes to</dt><dd>Marketplaces, your own site and social feeds.</dd></div>
+        </dl>
+      </article>
+
+      <article class="sd-panel" aria-labelledby="sd-p3">
+        <p class="sd-kick"><span class="sd-num" aria-hidden="true">04</span><span class="t-product" id="sd-p3">AI Video Studio</span></p>
+        <h3 class="sd-line">One product photo. <span class="t-key">Video for every feed.</span></h3>
+        <p class="t-body sd-copy">Short product films are made from the photos you already have. Each one is cut for the feed it plays in.</p>
+        <dl class="sd-io">
+          <div><dt>Takes in</dt><dd>One product photo.</dd></div>
+          <div><dt>Makes</dt><dd>Short product films, cut for each feed.</dd></div>
+          <div><dt>Goes to</dt><dd>TikTok, Instagram and marketplace listings.</dd></div>
+        </dl>
+      </article>
+
+      <article class="sd-panel" aria-labelledby="sd-p4">
+        <p class="sd-kick"><span class="sd-num" aria-hidden="true">05</span><span class="t-product" id="sd-p4">AI Rank Monitor</span></p>
+        <h3 class="sd-line">It checks if <span class="t-key">AI assistants recommend you.</span></h3>
+        <p class="t-body sd-copy">It asks ChatGPT, Gemini, Perplexity and others the questions shoppers ask, and tracks how often your brand is named. You see which competitors are named instead, and what to fix.</p>
+        <dl class="sd-io">
+          <div><dt>Takes in</dt><dd>The questions your shoppers ask.</dd></div>
+          <div><dt>Makes</dt><dd>How often AI names you, and who it names instead.</dd></div>
+          <div><dt>Goes to</dt><dd>Your team, with a short list of what to fix.</dd></div>
+        </dl>
+      </article>
+
+      <article class="sd-panel" aria-labelledby="sd-p5">
+        <p class="sd-kick"><span class="sd-num" aria-hidden="true">06</span><span class="t-product" id="sd-p5">AI Commerce Agent</span></p>
+        <h3 class="sd-line">Ask in plain words. <span class="t-key">It runs the tools for you.</span></h3>
+        <p class="t-body sd-copy">The agent runs the tools above, one after another, and hands back finished work. It works through Claude.</p>
+        <dl class="sd-io">
+          <div><dt>Takes in</dt><dd>“Get our new serum ready for the Christmas campaign, in every market.”</dd></div>
+          <div><dt>Makes</dt><dd>Work from each tool, in turn.</dd></div>
+          <div><dt>Goes to</dt><dd>Your team, finished.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+<section id="the-deck" class="sc sc-e" aria-labelledby="se-title">
+  <svg class="se-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="se-foil" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="110" y2="110">
+        <stop offset="0" class="se-st-deep"/><stop offset=".28" class="se-st-hi"/><stop offset=".5" class="se-st-mid"/><stop offset=".72" class="se-st-hi"/><stop offset="1" class="se-st-deep"/>
+      </linearGradient>
+      <linearGradient id="se-chipfoil" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" class="se-st-hi"/><stop offset=".45" class="se-st-mid"/><stop offset=".7" class="se-st-deep"/><stop offset="1" class="se-st-mid"/>
+      </linearGradient>
+      <symbol id="se-guil" viewBox="0 0 400 640"><path class="se-guil-p" d=""/></symbol>
+      <symbol id="se-chip" viewBox="0 0 44 34">
+        <rect class="se-chip-b" x=".5" y=".5" width="43" height="33" rx="6.5"/>
+        <path class="se-chip-l" d="M.5 11.5H13M.5 22.5H13M31 11.5H43.5M31 22.5H43.5M13 .5V33.5M31 .5V33.5M13 17H31M22 .5V8M22 26V33.5"/>
+      </symbol>
+      <symbol id="se-i-turn" viewBox="0 0 32 32"><g fill="none">
+        <circle cx="16" cy="16" r="15"/>
+        <path d="M10.2 14.6A6.2 6.2 0 0 1 21.4 12.6M21.9 9V12.9H18M21.8 17.4A6.2 6.2 0 0 1 10.6 19.4M10.1 23V19.1H14"/>
+      </g></symbol>
+      <symbol id="se-i-back" viewBox="0 0 32 32"><g fill="none"><path d="M11 12.5H19.5A5.5 5.5 0 0 1 19.5 23.5H13M14.5 8.5L10.5 12.5L14.5 16.5"/></g></symbol>
+      <symbol id="se-i-chev" viewBox="0 0 32 32"><g fill="none"><path d="M13 9L20 16L13 23"/></g></symbol>
+      <symbol id="se-g-brand" viewBox="0 0 120 120"><g fill="none">
+        <path d="M60 31V98"/>
+        <path d="M60 31C49 25 32 24 17 28V92C32 88 49 89 60 98C71 89 88 88 103 92V28C88 24 71 25 60 31"/>
+        <circle cx="30.5" cy="45" r="4.4"/><circle cx="45" cy="45" r="4.4"/><circle cx="30.5" cy="59" r="4.4"/><circle cx="45" cy="59" r="4.4"/>
+        <path d="M26 74H50M26 81.5H43"/>
+        <text x="68.5" y="60" font-size="21" font-family="Jost, Futura, sans-serif" fill="currentColor" stroke="none">Aa</text>
+        <path d="M69 71H94M69 78.5H88"/>
+        <path d="M87 91.2V107L91.5 103L96 107V90.6"/>
+      </g></symbol>
+      <symbol id="se-g-pdp" viewBox="0 0 120 120"><g fill="none">
+        <path d="M46 30V20H100V86H92"/>
+        <path d="M37 39V29H91V95H83"/>
+        <rect x="28" y="38" width="55" height="67" rx="3"/>
+        <rect x="35.5" y="46" width="17" height="17" rx="1.5"/>
+        <path d="M59 49H76M59 56.5H70"/>
+        <path d="M35.5 73H75.5M35.5 81H75.5M35.5 89H63"/>
+      </g></symbol>
+      <symbol id="se-g-image" viewBox="0 0 120 120"><g fill="none">
+        <rect x="43" y="30" width="34" height="60" rx="2"/>
+        <rect x="20" y="38.5" width="80" height="45" rx="2"/>
+        <rect x="35" y="35" width="50" height="50" rx="2"/>
+        <rect x="56" y="48" width="8" height="6" rx="1"/>
+        <rect x="53" y="55" width="14" height="20" rx="3"/>
+        <path d="M13 29V21H21M99 21H107V29M13 92V100H21M107 92V100H99"/>
+      </g></symbol>
+      <symbol id="se-g-video" viewBox="0 0 120 120"><g fill="none">
+        <rect x="14" y="34" width="92" height="52" rx="3"/>
+        <path d="M14 44H106M14 76H106"/>
+        <path d="M22 39H26M33 39H37M44 39H48M55 39H59M66 39H70M77 39H81M88 39H92M99 39H101M22 81H26M33 81H37M44 81H48M55 81H59M66 81H70M77 81H81M88 81H92M99 81H101"/>
+        <path d="M54 51.5L68.5 60L54 68.5Z"/>
+        <path d="M38 26V94"/><path d="M34 21.5H42L38 26Z"/>
+        <path d="M14 101H106"/><circle cx="38" cy="101" r="2.4"/>
+      </g></symbol>
+      <symbol id="se-g-rank" viewBox="0 0 120 120"><g fill="none">
+        <path d="M29 24H91A11 11 0 0 1 102 35V67A11 11 0 0 1 91 78H52L37 93V78H29A11 11 0 0 1 18 67V35A11 11 0 0 1 29 24Z"/>
+        <path d="M31 39.5H84M31 51H62M31 62.5H77"/>
+        <path d="M75 43.5C76 49 77 50 82.5 51C77 52 76 53 75 58.5C74 53 73 52 67.5 51C73 50 74 49 75 43.5Z"/>
+      </g></symbol>
+      <symbol id="se-g-agent" viewBox="0 0 120 120"><g fill="none">
+        <circle cx="60" cy="60" r="37"/>
+        <circle cx="60" cy="60" r="27" stroke-dasharray="1.5 4.5"/>
+        <circle cx="60" cy="23" r="5"/><circle cx="95.2" cy="48.6" r="5"/><circle cx="81.7" cy="89.9" r="5"/><circle cx="38.3" cy="89.9" r="5"/><circle cx="24.8" cy="48.6" r="5"/>
+        <path d="M60 43C61.6 55 65 58.4 77 60C65 61.6 61.6 65 60 77C58.4 65 55 61.6 43 60C55 58.4 58.4 55 60 43Z"/>
+      </g></symbol>
+    </defs>
+  </svg>
+  <div class="wrap se-head">
+    <h2 id="se-title" class="t-title">Six tools. One deck.</h2>
+    <p class="t-lead">Each card is one tool. Turn a card over to see what it takes in, what it makes and where the work goes.</p>
+  </div>
+  <div class="wrap se-stage">
+    <div class="se-table">
+      <ul class="se-deck" aria-label="Six product cards">
+      <li class="se-slot" data-k="brand">
+        <div class="se-card">
+          <div class="se-flip">
+            <div class="se-face se-front">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <button class="se-hit" type="button" id="se-btn-brand" aria-expanded="false" aria-controls="se-back-brand" aria-describedby="se-turn-desc">
+                <span class="se-top"><svg class="se-chip" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><use href="#se-chip"/></svg><span class="se-idx" aria-hidden="true">01</span></span>
+                <span class="se-name">Brand Book</span>
+                <svg class="se-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#se-g-brand" class="se-gw"/><use href="#se-g-brand" class="se-gd" x=".9" y="1.1"/><use href="#se-g-brand" class="se-gh" x="-.5" y="-.6"/><use href="#se-g-brand" class="se-gf"/></svg>
+                <span class="se-foot"><span class="se-idea">Your brand, learned once.</span><span class="se-turn" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span></span>
+              </button>
+              <span class="se-sheen" aria-hidden="true"></span><span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+            <div class="se-face se-back" id="se-back-brand" role="group" aria-labelledby="se-bn-brand" tabindex="-1">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <div class="se-bin">
+                <div class="se-bhead"><h3 class="t-product se-bname" id="se-bn-brand">Brand Book</h3><span class="se-bidx" aria-hidden="true">01 / 06</span><button class="se-turnback" type="button" aria-label="Turn the Brand Book card back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Turn back</span></button></div>
+                <div class="se-art" data-art="brand" aria-hidden="true"></div>
+                <p class="se-line">Your brand, learned once. <span class="t-key">Every tool draws from it.</span></p>
+                <p class="se-text">It learns your colours, type, logo, photo style and tone of voice from what you already have. Every page, image and film after that starts from it.</p>
+                <dl class="se-io">
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="site" aria-hidden="true"></span>Takes in</dt><dd>Your site and photos</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="sheet" aria-hidden="true"></span>Makes</dt><dd>One brand sheet</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="tools" aria-hidden="true"></span>Goes to</dt><dd>Every other tool</dd></div>
+                </dl>
+              </div>
+              <span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="se-slot" data-k="pdp">
+        <div class="se-card">
+          <div class="se-flip">
+            <div class="se-face se-front">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <button class="se-hit" type="button" id="se-btn-pdp" aria-expanded="false" aria-controls="se-back-pdp" aria-describedby="se-turn-desc">
+                <span class="se-top"><svg class="se-chip" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><use href="#se-chip"/></svg><span class="se-idx" aria-hidden="true">02</span></span>
+                <span class="se-name">AI PDP</span>
+                <svg class="se-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#se-g-pdp" class="se-gw"/><use href="#se-g-pdp" class="se-gd" x=".9" y="1.1"/><use href="#se-g-pdp" class="se-gh" x="-.5" y="-.6"/><use href="#se-g-pdp" class="se-gf"/></svg>
+                <span class="se-foot"><span class="se-idea">One page for every market.</span><span class="se-turn" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span></span>
+              </button>
+              <span class="se-sheen" aria-hidden="true"></span><span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+            <div class="se-face se-back" id="se-back-pdp" role="group" aria-labelledby="se-bn-pdp" tabindex="-1">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <div class="se-bin">
+                <div class="se-bhead"><h3 class="t-product se-bname" id="se-bn-pdp">AI PDP</h3><span class="se-bidx" aria-hidden="true">02 / 06</span><button class="se-turnback" type="button" aria-label="Turn the AI PDP card back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Turn back</span></button></div>
+                <div class="se-art" data-art="pdp" aria-hidden="true"></div>
+                <p class="se-line">Write it once. <span class="t-key">Every market gets its own page, in its own language.</span></p>
+                <p class="se-text">Title, bullets and description are written for each marketplace, country and language, and written to be found by AI search.</p>
+                <dl class="se-io">
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="page" aria-hidden="true"></span>Takes in</dt><dd>One product page</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="pages" aria-hidden="true"></span>Makes</dt><dd>A page per market</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="market" aria-hidden="true"></span>Goes to</dt><dd>Market&shy;places and your site</dd></div>
+                </dl>
+              </div>
+              <span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="se-slot" data-k="image">
+        <div class="se-card">
+          <div class="se-flip">
+            <div class="se-face se-front">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <button class="se-hit" type="button" id="se-btn-image" aria-expanded="false" aria-controls="se-back-image" aria-describedby="se-turn-desc">
+                <span class="se-top"><svg class="se-chip" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><use href="#se-chip"/></svg><span class="se-idx" aria-hidden="true">03</span></span>
+                <span class="se-name">AI Image Studio</span>
+                <svg class="se-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#se-g-image" class="se-gw"/><use href="#se-g-image" class="se-gd" x=".9" y="1.1"/><use href="#se-g-image" class="se-gh" x="-.5" y="-.6"/><use href="#se-g-image" class="se-gf"/></svg>
+                <span class="se-foot"><span class="se-idea">Every size, from your real photo.</span><span class="se-turn" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span></span>
+              </button>
+              <span class="se-sheen" aria-hidden="true"></span><span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+            <div class="se-face se-back" id="se-back-image" role="group" aria-labelledby="se-bn-image" tabindex="-1">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <div class="se-bin">
+                <div class="se-bhead"><h3 class="t-product se-bname" id="se-bn-image">AI Image Studio</h3><span class="se-bidx" aria-hidden="true">03 / 06</span><button class="se-turnback" type="button" aria-label="Turn the AI Image Studio card back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Turn back</span></button></div>
+                <div class="se-art" data-art="image" aria-hidden="true"></div>
+                <p class="se-line">Campaign images <span class="t-key">from your real product photo.</span></p>
+                <p class="se-text">Banners, campaign images and A+ content, made around the real photo of your product. On brand, in every size each channel asks for.</p>
+                <dl class="se-io">
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="photo" aria-hidden="true"></span>Takes in</dt><dd>Your product photo</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="frames" aria-hidden="true"></span>Makes</dt><dd>Campaign images</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="market" aria-hidden="true"></span>Goes to</dt><dd>Every size and channel</dd></div>
+                </dl>
+              </div>
+              <span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="se-slot" data-k="video">
+        <div class="se-card">
+          <div class="se-flip">
+            <div class="se-face se-front">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <button class="se-hit" type="button" id="se-btn-video" aria-expanded="false" aria-controls="se-back-video" aria-describedby="se-turn-desc">
+                <span class="se-top"><svg class="se-chip" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><use href="#se-chip"/></svg><span class="se-idx" aria-hidden="true">04</span></span>
+                <span class="se-name">AI Video Studio</span>
+                <svg class="se-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#se-g-video" class="se-gw"/><use href="#se-g-video" class="se-gd" x=".9" y="1.1"/><use href="#se-g-video" class="se-gh" x="-.5" y="-.6"/><use href="#se-g-video" class="se-gf"/></svg>
+                <span class="se-foot"><span class="se-idea">Video for every feed.</span><span class="se-turn" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span></span>
+              </button>
+              <span class="se-sheen" aria-hidden="true"></span><span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+            <div class="se-face se-back" id="se-back-video" role="group" aria-labelledby="se-bn-video" tabindex="-1">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <div class="se-bin">
+                <div class="se-bhead"><h3 class="t-product se-bname" id="se-bn-video">AI Video Studio</h3><span class="se-bidx" aria-hidden="true">04 / 06</span><button class="se-turnback" type="button" aria-label="Turn the AI Video Studio card back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Turn back</span></button></div>
+                <div class="se-art" data-art="video" aria-hidden="true"></div>
+                <p class="se-line">One product photo. <span class="t-key">Video for every feed.</span></p>
+                <p class="se-text">Short product films made from the photos you already have. Cut for marketplaces and social, upright for the feed.</p>
+                <dl class="se-io">
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="photo" aria-hidden="true"></span>Takes in</dt><dd>Product photos</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="film" aria-hidden="true"></span>Makes</dt><dd>Short product films</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="feed" aria-hidden="true"></span>Goes to</dt><dd>Marketplace and social feeds</dd></div>
+                </dl>
+              </div>
+              <span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="se-slot" data-k="rank">
+        <div class="se-card">
+          <div class="se-flip">
+            <div class="se-face se-front">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <button class="se-hit" type="button" id="se-btn-rank" aria-expanded="false" aria-controls="se-back-rank" aria-describedby="se-turn-desc">
+                <span class="se-top"><svg class="se-chip" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><use href="#se-chip"/></svg><span class="se-idx" aria-hidden="true">05</span></span>
+                <span class="se-name">AI Rank Monitor</span>
+                <svg class="se-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#se-g-rank" class="se-gw"/><use href="#se-g-rank" class="se-gd" x=".9" y="1.1"/><use href="#se-g-rank" class="se-gh" x="-.5" y="-.6"/><use href="#se-g-rank" class="se-gf"/></svg>
+                <span class="se-foot"><span class="se-idea">Do AI assistants name you?</span><span class="se-turn" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span></span>
+              </button>
+              <span class="se-sheen" aria-hidden="true"></span><span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+            <div class="se-face se-back" id="se-back-rank" role="group" aria-labelledby="se-bn-rank" tabindex="-1">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <div class="se-bin">
+                <div class="se-bhead"><h3 class="t-product se-bname" id="se-bn-rank">AI Rank Monitor</h3><span class="se-bidx" aria-hidden="true">05 / 06</span><button class="se-turnback" type="button" aria-label="Turn the AI Rank Monitor card back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Turn back</span></button></div>
+                <div class="se-art" data-art="rank" aria-hidden="true"></div>
+                <p class="se-line">It checks if <span class="t-key">AI assistants recommend you.</span></p>
+                <p class="se-text">It asks ChatGPT, Gemini, Perplexity and others what shoppers ask, and tracks how often your brand is named and who is named instead. Then it shows what to fix.</p>
+                <dl class="se-io">
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="question" aria-hidden="true"></span>Takes in</dt><dd>Shoppers&rsquo; questions</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="named" aria-hidden="true"></span>Makes</dt><dd>Who gets named</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="fix" aria-hidden="true"></span>Goes to</dt><dd>What to fix next</dd></div>
+                </dl>
+              </div>
+              <span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="se-slot" data-k="agent">
+        <div class="se-card">
+          <div class="se-flip">
+            <div class="se-face se-front">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <button class="se-hit" type="button" id="se-btn-agent" aria-expanded="false" aria-controls="se-back-agent" aria-describedby="se-turn-desc">
+                <span class="se-top"><svg class="se-chip" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><use href="#se-chip"/></svg><span class="se-idx" aria-hidden="true">06</span></span>
+                <span class="se-name">AI Commerce Agent</span>
+                <svg class="se-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#se-g-agent" class="se-gw"/><use href="#se-g-agent" class="se-gd" x=".9" y="1.1"/><use href="#se-g-agent" class="se-gh" x="-.5" y="-.6"/><use href="#se-g-agent" class="se-gf"/></svg>
+                <span class="se-foot"><span class="se-idea">Ask once. It runs the tools.</span><span class="se-turn" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span></span>
+              </button>
+              <span class="se-sheen" aria-hidden="true"></span><span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+            <div class="se-face se-back" id="se-back-agent" role="group" aria-labelledby="se-bn-agent" tabindex="-1">
+              <svg class="se-guil" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#se-guil"/></svg>
+              <div class="se-bin">
+                <div class="se-bhead"><h3 class="t-product se-bname" id="se-bn-agent">AI Commerce Agent</h3><span class="se-bidx" aria-hidden="true">06 / 06</span><button class="se-turnback" type="button" aria-label="Turn the AI Commerce Agent card back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Turn back</span></button></div>
+                <div class="se-art" data-art="agent" aria-hidden="true"></div>
+                <p class="se-line">Ask in plain words. <span class="t-key">It runs the tools for you.</span></p>
+                <p class="se-text">Your team asks for what it needs. The agent runs the tools in this deck and hands back finished work. It works through Claude.</p><p class="se-vh">Example request: &ldquo;Get our new serum ready for the Christmas campaign, in every market.&rdquo;</p>
+                <dl class="se-io">
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="spark" aria-hidden="true"></span>Takes in</dt><dd>A request in plain words</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="done" aria-hidden="true"></span>Makes</dt><dd>Finished work</dd></div>
+            <div class="se-io-c"><dt><span class="se-ic" data-ic="team" aria-hidden="true"></span>Goes to</dt><dd>Your team</dd></div>
+                </dl>
+              </div>
+              <span class="se-sweep" aria-hidden="true"></span><span class="se-shade" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </li>
+      </ul>
+      <div class="se-scrim" aria-hidden="true"></div>
+      <div class="se-openbar">
+        <button class="se-nav se-prev" type="button"><span class="se-nav-ring"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-chev"/></svg></span><span class="se-nav-l"><span class="se-nav-k">Previous</span><span class="se-nav-n"></span></span></button>
+        <button class="se-close" type="button"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-back"/></svg><span>Back to the deck</span></button>
+        <button class="se-nav se-next" type="button"><span class="se-nav-l"><span class="se-nav-k">Next</span><span class="se-nav-n"></span></span><span class="se-nav-ring"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-chev"/></svg></span></button>
+      </div>
+      <p class="se-hint se-hint-fan"><span class="se-hint-ic" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span>Tap a card to turn it over</p>
+    </div>
+    <div class="se-rowctl">
+      <button class="se-rbtn se-rprev" type="button" aria-label="Previous card"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-chev"/></svg></button>
+      <div class="se-dots" role="group" aria-label="Choose a card">
+          <button class="se-dot" type="button" aria-label="Card 1, Brand Book"><span></span></button>
+          <button class="se-dot" type="button" aria-label="Card 2, AI PDP"><span></span></button>
+          <button class="se-dot" type="button" aria-label="Card 3, AI Image Studio"><span></span></button>
+          <button class="se-dot" type="button" aria-label="Card 4, AI Video Studio"><span></span></button>
+          <button class="se-dot" type="button" aria-label="Card 5, AI Rank Monitor"><span></span></button>
+          <button class="se-dot" type="button" aria-label="Card 6, AI Commerce Agent"><span></span></button>
+      </div>
+      <button class="se-rbtn se-rnext" type="button" aria-label="Next card"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#se-i-chev"/></svg></button>
+    </div>
+    <p class="se-hint se-hint-row"><span class="se-hint-ic" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="#se-i-turn"/></svg></span>Swipe or tap a card</p>
+    <p class="se-vh" id="se-turn-desc">Turns the card over.</p>
+    <p class="se-vh se-live" aria-live="polite"></p>
   </div>
 </section>
 </section>
@@ -1109,21 +1663,27 @@
     segBtns.forEach(b => { const s = document.getElementById(b.dataset.sc); if (!s) return; const on = b.dataset.sc === id; if (s.hidden === on) { s.hidden = !on; if (on) s.dispatchEvent(new Event('sc:show')); } });
     try { localStorage.setItem('aiss-hifi-showcase', id); } catch (e) {}
   };
-  segBtns.forEach(b => b.addEventListener('click', () => { show(b.dataset.sc); history.replaceState(null, '', '#design-' + (b.dataset.sc === 'the-system' ? 'b' : 'a')); }));
+  const KEYS = { 'slow-motion': 'a', 'the-system': 'b', 'the-index': 'c', 'the-dial': 'd', 'the-deck': 'e' };
+  const byKey = Object.fromEntries(Object.entries(KEYS).map(([id, k]) => [k, id]));
+  segBtns.forEach(b => b.addEventListener('click', () => { show(b.dataset.sc); history.replaceState(null, '', '#design-' + KEYS[b.dataset.sc]); }));
   let start = 'slow-motion';
   try { start = localStorage.getItem('aiss-hifi-showcase') || start; } catch (e) {}
-  if (location.hash === '#design-b') start = 'the-system';
-  if (location.hash === '#design-a') start = 'slow-motion';
+  const hk = (location.hash.match(/^#design-([a-e])$/) || [])[1];
+  if (hk) start = byKey[hk];
+  if (!document.getElementById(start)) start = 'slow-motion';
   $$('#products .sc').forEach(s => s.hidden = true);
   /* the showcase scripts load after this one, so switch once they have bound their listeners */
   addEventListener('DOMContentLoaded', () => {
     show(start);
-    if (/^#design-[ab]$/.test(location.hash)) requestAnimationFrame(() => document.getElementById('products').scrollIntoView());
+    if (/^#design-[a-e]$/.test(location.hash)) requestAnimationFrame(() => document.getElementById('products').scrollIntoView());
   });
-  addEventListener('hashchange', () => { if (location.hash === '#design-b') show('the-system'); if (location.hash === '#design-a') show('slow-motion'); });
+  addEventListener('hashchange', () => { const k = (location.hash.match(/^#design-([a-e])$/) || [])[1]; if (k && document.getElementById(byKey[k])) show(byKey[k]); });
 }
 </script>
 <script src="showcase-a.js"></script>
 <script src="showcase-b.js"></script>
+<script src="showcase-c.js"></script>
+<script src="showcase-d.js"></script>
+<script src="showcase-e.js"></script>
 </body>
 </html>
