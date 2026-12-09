@@ -121,24 +121,65 @@
 #products { scroll-margin-top: var(--nav-h); }
 #products .sc[hidden] { display: none !important; }
 
-/* Team */
-.team { display: grid; gap: 48px; }
-.route { position: relative; display: grid; gap: 0; }
-.stop { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding-bottom: 28px; }
-.stop:last-child { padding-bottom: 0; }
-.dot { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); display: grid; place-items: center; background: var(--bg); z-index: 1; }
-.dot svg { width: 22px; height: 22px; stroke: var(--gold); fill: none; stroke-width: 1.3; }
-.stop h3 { margin: 8px 0 4px; font: 400 22px/1.2 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
-.stop p { margin: 0; color: var(--cream); }
-.rail { position: absolute; left: 21.5px; top: 22px; bottom: 22px; width: 1px; background: var(--line-gold); }
-.rail i { position: absolute; left: -2px; width: 5px; height: 40px; border-radius: 3px; background: linear-gradient(180deg, transparent, var(--gold-hi), transparent); box-shadow: var(--glow); animation: run 6s var(--ease) infinite; }
-@keyframes run { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: calc(100% - 40px); opacity: 0; } }
-.seal { display: flex; gap: 14px; align-items: center; margin-top: 32px; padding: 16px 18px; border: 1px solid var(--line-gold); border-radius: 12px; background: var(--gold-wash); }
-.seal svg { flex: none; width: 36px; height: 36px; stroke: var(--gold); fill: none; stroke-width: 1.2; }
-.seal p { margin: 0; color: var(--ink); }
+/* Team switch (review only): same look as the showcase switch; option A waits on names and photos */
+.seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.seg button[aria-disabled=true] { color: var(--faint); cursor: not-allowed; }
+.review .review-note { font-size: 12px; color: var(--dim); }
+#team .tm[hidden] { display: none !important; }
+.tm-hold { display: grid; gap: 16px; max-width: 760px; padding: 28px; border: 1px dashed var(--line-gold); border-radius: 14px; }
+
+/* Team B, how we work with you: an engagement track. Phone: one gold rail down the left.
+   Desktop: the five phases as columns on one rail, the human checks sitting on the rail between them. */
+.tm-track { --rx: 7px; --pad: 40px; --d: 850ms; position: relative; list-style: none; margin: clamp(48px, 7vw, 72px) 0 0; padding: 0; }
+.tm-ph { position: relative; padding-left: var(--pad); }
+.tm-ph::before { content: ""; position: absolute; left: calc(var(--rx) - .5px); top: 9px; bottom: -9px; width: 1px; background: linear-gradient(180deg, var(--gold), var(--gold-mid)); opacity: .6; transform-origin: 50% 0; }
+.tm-ph:last-child::before { bottom: 0; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.tm-node { position: absolute; left: calc(var(--rx) - 3.5px); top: 5.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-hi); box-shadow: var(--glow); }
+.tm-n { margin: 0; font: 500 12px/18px var(--f-mono); letter-spacing: .2em; color: var(--gold); }
+.tm-ph h3 { margin: 10px 0 0; font: 300 30px/1.12 var(--f-display); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.tm-rows { margin: 22px 0 0; display: grid; }
+.tm-rows > div { display: grid; gap: 5px; align-content: start; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.tm-rows dt { font: 500 11px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.tm-rows dd { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--cream); }
+.tm-ok { position: relative; display: flex; align-items: center; min-height: 20px; margin: 0; padding: 22px 0 44px; font: 500 10.5px/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.tm-ok svg { position: absolute; left: calc(var(--rx) - var(--pad) - 10px); top: 50%; margin-top: -21px; width: 20px; height: 20px; max-width: none; overflow: visible; filter: drop-shadow(0 0 6px rgba(224, 198, 118, .35)); }
+.tm-ok svg circle { fill: var(--bg); stroke: var(--gold); stroke-width: 1; }
+.tm-ok svg path { fill: none; stroke: var(--gold-hi); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.tm-ph:last-child { padding-bottom: 8px; }
+.tm-ways { display: grid; margin-top: 48px; border-top: 1px solid var(--line-gold); }
+.tm-ways > div { padding: 24px 0 26px; }
+.tm-ways > div + div { border-top: 1px solid var(--line); }
+.tm-ways h3 { margin: 0; font: 300 24px/1.2 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.tm-ways p { margin: 8px 0 0; font-size: 15.5px; color: var(--cream); max-width: 48ch; }
 @media (min-width: 900px) {
-  .team { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: start; }
+  .tm-track { --g: clamp(36px, 3vw, 44px); --d: 620ms; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--g); margin-top: 112px; }
+  .tm-ph { grid-row: span 5; display: grid; grid-template-rows: subgrid; padding: 30px 0 0; }
+  .tm-ph::before { left: 0; right: calc(-1 * var(--g)); top: 0; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, var(--gold), var(--gold-mid)); transform-origin: 0 50%; }
+  .tm-ph:last-child::before { right: 0; -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent); mask-image: linear-gradient(90deg, #000 50%, transparent); }
+  .tm-node { left: -3.5px; top: -3.5px; }
+  .tm-ph h3 { font-size: clamp(24px, 2.1vw, 30px); margin-top: 8px; }
+  .tm-rows { grid-row: span 3; display: grid; grid-template-rows: subgrid; margin-top: 26px; }
+  .tm-rows dd { font-size: 15px; }
+  /* the check sits on the rail in the gap after its phase, its label above the rail */
+  .tm-ok { position: absolute; top: 0; left: calc(100% + var(--g) / 2); width: 0; min-height: 0; padding: 0; display: block; }
+  .tm-ok svg { left: -10px; top: -10px; margin: 0; }
+  .tm-ok span { position: absolute; bottom: 22px; left: 0; width: 9em; transform: translateX(-50%); text-align: center; color: var(--gold-mid); }
+  .tm-ph:last-child { padding-bottom: 0; }
+  .tm-ways { grid-template-columns: 1fr 1fr; margin-top: clamp(72px, 7vw, 104px); }
+  .tm-ways > div { padding: 30px 48px 0 0; }
+  .tm-ways > div + div { border-top: 0; border-left: 1px solid var(--line); padding-left: 48px; }
+  .tm-ways h3 { font-size: clamp(24px, 2vw, 28px); }
 }
+/* Reveal, once: the rail draws from phase 01 to 05 and each phase fades in as the line reaches it.
+   The script adds .tm-anim only when motion is allowed, so without it everything simply shows. */
+.tm-anim .tm-ph::before { transform: scale(1, 0); transition: transform var(--d) linear; }
+.tm-anim .tm-node { opacity: 0; transition: opacity .5s var(--ease); }
+.tm-anim .tm-n, .tm-anim .tm-ph h3, .tm-anim .tm-rows { opacity: 0; transform: translateY(8px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.tm-anim .tm-ok { opacity: 0; transition: opacity .5s var(--ease) calc(var(--d) * .8); }
+.tm-anim .tm-ph.in::before { transform: none; }
+.tm-anim .tm-ph.in .tm-node, .tm-anim .tm-ph.in .tm-n, .tm-anim .tm-ph.in h3, .tm-anim .tm-ph.in .tm-rows, .tm-anim .tm-ph.in .tm-ok { opacity: 1; transform: none; }
+.tm-anim .tm-ph.now::before, .tm-anim .tm-ph.now * { transition: none !important; }
+@media (min-width: 900px) { .tm-anim .tm-ph::before { transform: scale(0, 1); } }
 
 /* Footer */
 .foot { border-top: 1px solid var(--line); padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
@@ -151,7 +192,7 @@
 @media (min-width: 900px) { .foot .wrap { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } .foot nav { justify-content: center; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .funder::before, .pin circle.h, .rail i { animation: none; display: none; }
+  .funder::before, .pin circle.h { animation: none; display: none; }
   .row { animation: none; width: auto; flex-wrap: wrap; }
   .row > div[aria-hidden] { display: none; }
   .row > div { flex-wrap: wrap; }
@@ -1890,30 +1931,89 @@
 </section>
 
 <section class="sec" id="team" aria-labelledby="team-t">
-  <div class="wrap team">
-    <div class="head">
-      <h2 class="t-title" id="team-t">Run by our team. Checked by people.</h2>
-      <p class="t-lead">Rather have it done for you? Our team runs the platform for you, from the first audit to launch day.</p>
-      <div class="seal">
-        <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="12.5" stroke-dasharray="1.5 2.5"/><path d="M12 18.5l4 4 8-9"/></svg>
-        <p>AI does the heavy lifting. A person checks every output before it ships, so the work stays accurate and on brand.</p>
+  <div class="wrap">
+    <div class="review" id="team-review" role="group" aria-label="Review: choose a team section design">
+      <span>Review only · our team</span>
+      <div class="seg">
+        <button type="button" data-team="a" aria-pressed="false" aria-disabled="true" aria-describedby="team-a-note">A · The people</button>
+        <button type="button" data-team="b" aria-pressed="true">B · How we work with you</button>
       </div>
+      <small class="review-note" id="team-a-note">A is waiting on names and photos</small>
     </div>
-    <div class="route">
-      <div class="rail" aria-hidden="true"><i></i></div>
-      <div class="stop">
-        <span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6"/><path d="M14 14l5 5"/></svg></span>
-        <div><h3>Audit and diagnose</h3><p>Where your pages, images and AI visibility stand today, market by market.</p></div>
+
+    <article class="tm" id="team-a" hidden aria-labelledby="team-a-t">
+      <div class="tm-hold">
+        <h2 class="t-title" id="team-a-t">The people.</h2>
+        <p class="t-lead">Placeholder for option A: the team, with names and photos. Waiting on both.</p>
       </div>
-      <div class="stop">
-        <span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 18l5-6 4 3 7-9"/><path d="M14 6h5v5"/></svg></span>
-        <div><h3>Insights and strategy</h3><p>What to fix first, and what to make for the next campaign.</p></div>
+    </article>
+
+    <article class="tm" id="team-b" aria-labelledby="team-t">
+      <div class="head">
+        <h2 class="t-title" id="team-t">How we work with you.</h2>
+        <p class="t-lead">Five phases, from learning your brand to work live in every market. A person checks the work at every step.</p>
       </div>
-      <div class="stop">
-        <span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l2.6 5.6 6 .7-4.5 4.1 1.2 6L11 15.4 5.7 18.4l1.2-6L2.4 8.3l6-.7z"/></svg></span>
-        <div><h3>Build and deploy</h3><p>The work made with our tools, checked by a person, and put live.</p></div>
+      <ol class="tm-track" id="tm-track">
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">01</p>
+        <h3>Discovery</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Turn your guidelines, past campaigns and product data into a Brand Book and Brand Voice.</dd></div>
+          <div><dt>You get</dt><dd>Your brand, captured once and used by every tool.</dd></div>
+          <div><dt>In the room</dt><dd>Your brand and marketing leads, with our team.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">02</p>
+        <h3>Audit</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Check your product pages, images and AI visibility, market by market.</dd></div>
+          <div><dt>You get</dt><dd>An audit readout with what to fix first.</dd></div>
+          <div><dt>In the room</dt><dd>Your e-commerce leads, with our team.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">03</p>
+        <h3>Plan</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Agree priorities and the next campaign with you.</dd></div>
+          <div><dt>You get</dt><dd>A plan for each market.</dd></div>
+          <div><dt>In the room</dt><dd>Your marketing leads, with our team.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">04</p>
+        <h3>Produce</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Make product pages, images, campaign frames, video and articles with our tools.</dd></div>
+          <div><dt>You get</dt><dd>Finished work, every piece checked by a person.</dd></div>
+          <div><dt>In the room</dt><dd>Our team. You approve.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">05</p>
+        <h3>Launch and measure</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Put the work live on your marketplaces and track sales and AI visibility.</dd></div>
+          <div><dt>You get</dt><dd>A regular readout of what moved.</dd></div>
+          <div><dt>In the room</dt><dd>Your e-commerce leads, with our team.</dd></div>
+        </dl>
+      </li>
+      </ol>
+      <div class="tm-ways">
+        <div><h3>We run it for you.</h3><p>Our team runs every phase, start to finish.</p></div>
+        <div><h3>Your team runs it.</h3><p>Ask the agent in plain words; our team checks what it makes.</p></div>
       </div>
-    </div>
+    </article>
   </div>
 </section>
 </main>
@@ -2003,7 +2103,7 @@
   new IntersectionObserver(([e]) => ticker.classList.toggle('paused', tickPaused || !e.isIntersecting)).observe(ticker);
 
   /* Showcase switch (review only) */
-  const segBtns = $$('.seg button');
+  const segBtns = $$('#products .review .seg button');
   const show = id => {
     segBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.sc === id));
     segBtns.forEach(b => { const s = document.getElementById(b.dataset.sc); if (!s) return; const on = b.dataset.sc === id; if (s.hidden === on) { s.hidden = !on; if (on) s.dispatchEvent(new Event('sc:show')); } });
@@ -2024,6 +2124,51 @@
     if (/^#design-[a-e]$/.test(location.hash)) requestAnimationFrame(() => document.getElementById('products').scrollIntoView());
   });
   addEventListener('hashchange', () => { const k = (location.hash.match(/^#design-([a-e])$/) || [])[1]; if (k && document.getElementById(byKey[k])) show(byKey[k]); });
+}
+</script>
+<script>
+/* Team switch (review only) and the engagement track's one-time reveal. Scoped to #team. */
+{
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const team = document.getElementById('team');
+  const btns = [...team.querySelectorAll('#team-review .seg button')];
+  const arts = { a: document.getElementById('team-a'), b: document.getElementById('team-b') };
+  const showTeam = k => {
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.team === k));
+    Object.entries(arts).forEach(([x, el]) => { el.hidden = x !== k; });
+  };
+  btns.forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-disabled') === 'true') return;
+    showTeam(b.dataset.team); history.replaceState(null, '', '#team-' + b.dataset.team);
+  }));
+  const fromHash = () => (location.hash.match(/^#team-([ab])$/) || [])[1];
+  showTeam(fromHash() || 'b');
+  /* land on the section top, so the switch shows above the chosen design */
+  if (fromHash()) addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => team.scrollIntoView()));
+  addEventListener('hashchange', () => { const k = fromHash(); if (k) { showTeam(k); team.scrollIntoView(); } });
+
+  /* Reveal: phases join a queue as they scroll into view and play strictly in order, one at a time.
+     A phase already scrolled past shows at once, so nobody waits on work above the screen. */
+  const track = document.getElementById('tm-track');
+  if (!RM && 'IntersectionObserver' in window) {
+    track.classList.add('tm-anim');
+    const phs = [...track.children];
+    let ready = -1, shown = -1, busy = false;
+    const dur = () => parseFloat(getComputedStyle(track).getPropertyValue('--d')) || 700;
+    const step = () => {
+      while (!busy && shown < ready) {
+        const ph = phs[++shown];
+        if (ph.getBoundingClientRect().bottom < 0) { ph.classList.add('now', 'in'); continue; }
+        ph.classList.add('in'); busy = true;
+        setTimeout(() => { busy = false; step(); }, dur());
+      }
+    };
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting || e.boundingClientRect.top < 0) { ready = Math.max(ready, phs.indexOf(e.target)); io.unobserve(e.target); }
+      step();
+    }, { rootMargin: '0px 0px -12% 0px' });
+    phs.forEach(ph => io.observe(ph));
+  }
 }
 </script>
 <script src="showcase-a.js"></script>
