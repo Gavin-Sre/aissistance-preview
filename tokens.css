@@ -1,0 +1,53 @@
+/* Ai-ssistance site, hi-fi: shared tokens.
+   Dark gold, the same world as the hero film: near-black stage, gold line that glows,
+   cream text. Loaded by index.html and by each showcase's dev page. */
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Jost:wght@300;400;500&display=swap");
+
+:root {
+  color-scheme: dark;
+  --bg: #080706;          /* the film's stage */
+  --bg-2: #0d0b08;        /* a step up, for bands */
+  --panel: #12100c;
+  --panel-2: #18150f;
+  --line: #26221a;        /* neutral hairline */
+  --line-gold: rgba(224, 198, 118, .24);
+  --ink: #f4efe4;         /* headings, key phrases */
+  --cream: #d9d3c6;       /* body */
+  --dim: #9a9385;         /* secondary */
+  --faint: #6b665c;       /* tertiary, never for body copy */
+  --gold: #e0c676;        /* the film's gold line */
+  --gold-hi: #f3dc93;     /* hot core of a glowing line */
+  --gold-mid: #c9a95a;
+  --gold-deep: #7d6228;   /* liquid gold shadow */
+  --gold-wash: rgba(224, 198, 118, .07);
+  --glow: 0 0 18px rgba(224, 198, 118, .45);
+
+  --f-display: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
+  --f-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --nav-h: 56px;
+  --gutter: max(20px, 5vw);
+  --maxw: 1240px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+@media (min-width: 900px) { :root { --nav-h: 64px; } }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { background: var(--bg); scroll-padding-top: var(--nav-h); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--cream); font: 16px/1.6 var(--f-text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, video, svg { max-width: 100%; }
+a { color: var(--gold); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+/* Shared type: four sizes */
+.t-title { font: 400 clamp(32px, 4.6vw, 56px)/1.05 var(--f-display); letter-spacing: -.02em; color: var(--ink); margin: 0; text-wrap: balance; }
+.t-lead { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; color: var(--cream); margin: 0; max-width: 62ch; }
+.t-body { font-size: 16px; line-height: 1.6; color: var(--cream); margin: 0; }
+/* Product name, as in the film's bottom line: small gold mono. Used for product names only. */
+.t-product { font: 500 12px/1.2 var(--f-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 14px rgba(224, 198, 118, .35); }
+.t-key { color: var(--ink); font-weight: 500; }
+
+.wrap { width: 100%; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }

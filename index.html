@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ai-ssistance Site Hi-Fi</title>
+<meta name="claude:search" content="High-fidelity design of the Ai-ssistance company website in black and gold: a hero film, funding and pilot partners with a gold-line map of Southeast Asia and press clippings that back each claim, a moving ticker of customer brands, and an interactive product showcase with two designs to compare. One long page that scrolls, built for phones first, like a premium B2B launch site.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500&display=swap">
+<link rel="stylesheet" href="showcase-a.css">
+<link rel="stylesheet" href="showcase-b.css">
+<style>
+/* VOICE  occasion: a quiet, premium launch site for senior people; few words, lots of air
+   IDEA   the page is the film's stage: the same near-black room and gold line run from the hero to the footer
+   PICTURE the hero film; below it a gold-line map of the pilot markets, a brand ticker, the showcase stage
+   COLOUR film black #080706, gold line #e0c676 that glows, cream text; no other hues
+   TYPE   Jost light for titles, Inter for text, Geist Mono only for product names (as in the film)
+   LAYOUT laptop: film centred and feathered into the page, headline band under it; phone: film full width, headline, funders, all in one screen */
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: rgb(8 7 6 / .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color .4s var(--ease); }
+.nav.scrolled { border-bottom-color: var(--line); }
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: flex; align-items: center; height: 44px; }
+.logo img { width: 104px; height: auto; display: block; }
+.links { display: none; gap: 4px; align-items: center; }
+.links a { position: relative; padding: 10px 14px; font-size: 14px; color: var(--dim); text-decoration: none; transition: color .3s; }
+.links a:hover, .links a.on { color: var(--ink); }
+.links a.on::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: var(--gold); box-shadow: var(--glow); }
+.menu-btn { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.menu-btn span { display: block; width: 20px; height: 1px; background: var(--ink); box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink); transition: transform .3s var(--ease); }
+.menu-btn[aria-expanded=true] span { box-shadow: none; transform: rotate(45deg); }
+.menu-btn[aria-expanded=true] span::after { content: ""; display: block; width: 20px; height: 1px; background: var(--ink); transform: rotate(-90deg); }
+.sheet { position: fixed; z-index: 49; top: var(--nav-h); left: 0; right: 0; padding: 8px var(--gutter) 24px; background: rgb(8 7 6 / .96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); display: grid; }
+.sheet[hidden] { display: none; }
+.sheet a { padding: 14px 0; font: 300 24px/1.2 var(--f-display); color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+@media (min-width: 900px) { .links { display: flex; } .menu-btn, .sheet { display: none !important; } .logo img { width: 120px; } }
+
+/* Hero */
+.hero { position: relative; padding-bottom: 28px; }
+.film { position: relative; width: min(100%, max(640px, calc((100svh - var(--nav-h) - 300px) * 16 / 9))); aspect-ratio: 16 / 9; margin: 0 auto; background: var(--bg); }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* phones get the 4:5 cut of the film (same 64 s timeline), so its text stays readable */
+@media (max-width: 719px) { .film { aspect-ratio: 4 / 5; } }
+@media (min-width: 900px) {
+  .film { -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 48%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 50% 48%, #000 62%, transparent 100%); }
+}
+.chapters { display: flex; align-items: stretch; gap: 10px; width: min(100%, 1100px); margin: 6px auto 0; padding: 0 var(--gutter); }
+.play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); background: none; cursor: pointer; display: grid; place-items: center; color: var(--gold); transition: border-color .3s, background .3s; }
+.play:hover { border-color: var(--gold); background: var(--gold-wash); }
+.play svg { width: 14px; height: 14px; }
+.chaps { flex: 1; display: flex; gap: 4px; }
+.chap { flex: var(--w) 1 0; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 7px; text-align: left; }
+.chap b { font: 500 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .4s; }
+.chap.on b { color: var(--gold); }
+.chap i { position: relative; display: block; height: 2px; background: var(--line); overflow: hidden; border-radius: 1px; }
+.chap i::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(var(--p, 0)); box-shadow: var(--glow); }
+.chap .s { display: inline; } .chap .l { display: none; }
+@media (min-width: 720px) { .chap .s { display: none; } .chap .l { display: inline; } }
+@media (max-width: 719px) { .chap { flex: 1 1 0; } }
+.full { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--dim); cursor: pointer; display: none; place-items: center; }
+.full:hover { color: var(--gold); }
+@media (min-width: 720px) { .full { display: grid; } }
+
+.band { width: min(100%, 1100px); margin: 22px auto 0; padding: 0 var(--gutter); display: grid; gap: 22px; }
+.band h1 { font: 300 clamp(38px, 5.4vw, 68px)/1.02 var(--f-display); letter-spacing: -.025em; color: var(--ink); margin: 0; text-wrap: balance; }
+.band p { margin: 12px 0 0; font-size: clamp(16px, 1.3vw, 18px); color: var(--cream); max-width: 46ch; }
+.funders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-self: end; }
+.funder { position: relative; padding: 14px 16px; border: 1px solid var(--line-gold); border-radius: 12px; background: linear-gradient(160deg, rgba(224, 198, 118, .07), rgba(224, 198, 118, 0) 60%); overflow: hidden; }
+.funder small { display: block; font-size: 13px; color: var(--dim); }
+.funder strong { display: block; margin-top: 2px; font: 400 clamp(20px, 2vw, 26px)/1.15 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
+.funder::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(243, 220, 147, .16), transparent); animation: sweep 7s var(--ease) infinite; }
+.funder + .funder::before { animation-delay: .5s; }
+@keyframes sweep { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+@media (min-width: 900px) { .band { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 48px; } .funders { gap: 14px; } .funder { padding: 18px 20px; } }
+
+/* Sections */
+.sec { position: relative; padding: clamp(72px, 10vw, 140px) 0; scroll-margin-top: var(--nav-h); }
+.sec + .sec { border-top: 1px solid var(--line); }
+.head { display: grid; gap: 16px; max-width: 760px; }
+
+/* Funding */
+.fund { display: grid; gap: 40px; }
+.plates { display: grid; gap: 10px; margin-top: 32px; }
+.plate { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.plate:last-child { border-bottom: 1px solid var(--line); }
+.plate strong { font: 300 clamp(28px, 3.4vw, 44px)/1.05 var(--f-display); color: var(--ink); letter-spacing: -.02em; }
+.plate strong small { display: block; margin-top: 6px; font: 400 14px/1.4 var(--f-text); color: var(--dim); letter-spacing: 0; }
+.plate span { font-size: 14px; color: var(--gold); text-align: right; white-space: nowrap; }
+.ann { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 20px; font-size: 15px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-gold); transition: border-color .3s; }
+.ann:hover { border-color: var(--gold); }
+.ann em { font-style: normal; color: var(--dim); font-size: 13px; }
+.map { position: relative; margin: 0; }
+.map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.map figcaption { margin-top: 28px; font-size: 15px; color: var(--cream); }
+.map figcaption b { color: var(--ink); font-weight: 500; }
+.coast { fill: none; stroke: var(--gold); stroke-opacity: .28; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.pin circle.c { fill: var(--gold-hi); }
+.pin circle.h { fill: none; stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: halo 4.5s var(--ease) infinite; animation-delay: var(--d); }
+.pin circle.g { fill: url(#pinglow); }
+.pin text { font: 500 calc(var(--u, 2px) * 15) var(--f-text); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: calc(var(--u, 2px) * 5); }
+.pin text.sub { font: 400 calc(var(--u, 2px) * 12) var(--f-mono); fill: var(--gold); letter-spacing: .12em; }
+@keyframes halo { 0% { transform: scale(.4); opacity: 0; } 20% { opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (min-width: 900px) { .fund { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; } }
+
+.funder { text-decoration: none; transition: border-color .3s; }
+.funder:hover { border-color: var(--gold); }
+.src-line { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; color: var(--dim); text-decoration: none; }
+.src-line:hover { color: var(--ink); }
+.tick { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--gold); position: relative; flex: none; }
+.tick::after { content: ""; position: absolute; left: 4px; top: 2px; width: 3px; height: 6px; border: solid var(--gold); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+
+/* Ledger: each claim with the sources that confirm it */
+.ledger { list-style: none; margin: 32px 0 0; padding: 0; }
+.ledger li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--line); transition: background .4s; }
+.ledger li:last-child { border-bottom: 1px solid var(--line); }
+.claim { font: 400 clamp(19px, 1.9vw, 23px)/1.25 var(--f-display); color: var(--ink); padding-left: 26px; position: relative; }
+.claim::before { content: ""; position: absolute; left: 0; top: .32em; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--gold); box-shadow: 0 0 10px rgba(224, 198, 118, .3); }
+.claim::after { content: ""; position: absolute; left: 5px; top: calc(.32em + 2.5px); width: 3px; height: 6px; border: solid var(--gold); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.chips { display: flex; gap: 6px; margin-left: 26px; }
+.chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-gold); border-radius: 18px; background: none; color: var(--gold); font: 500 12px/1 var(--f-mono); letter-spacing: .06em; cursor: pointer; transition: background .3s, border-color .3s, color .3s; position: relative; }
+.chips button::before { content: ""; position: absolute; inset: -4px 0; }
+.chips button:hover, .chips button.on { background: var(--gold); border-color: var(--gold); color: #17140c; }
+.ledger-note { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
+
+/* On the record: press clippings */
+.record { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.rec-t { margin: 0 0 20px; font: 400 clamp(24px, 2.6vw, 32px)/1.1 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
+.clips { display: grid; gap: 16px; }
+.clip { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line-gold); border-radius: 16px; background: linear-gradient(170deg, #15120c, #0c0a07 70%); overflow: hidden; scroll-margin-top: calc(var(--nav-h) + 16px); transition: border-color .5s, box-shadow .5s; }
+.clip::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .6; }
+.clip.lit { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(224, 198, 118, .25), 0 0 40px rgba(224, 198, 118, .08); }
+.clip-top { display: flex; gap: 14px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.clip-top b { display: block; color: var(--ink); font-weight: 600; font-size: 15px; }
+.clip-top small { display: block; color: var(--dim); font-size: 13px; }
+.seal-mark { flex: none; width: 40px; height: 40px; }
+.seal-mark svg { width: 40px; height: 40px; fill: none; stroke: var(--gold); stroke-width: 1.2; }
+.clip h4 { margin: 0; font: 400 clamp(21px, 2.1vw, 26px)/1.25 var(--f-display); color: var(--ink); text-wrap: balance; }
+.clip h4[lang=th] { font-family: "IBM Plex Sans Thai", var(--f-text); font-weight: 500; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.5; }
+.clip-en { margin: -6px 0 0; font-size: 14px; color: var(--dim); }
+.clip-body { font-size: 15.5px; line-height: 1.7; color: var(--cream); }
+.clip-body p { margin: 0 0 12px; }
+.clip-body ul { margin: 0; padding-left: 18px; }
+.clip-body li { margin-bottom: 8px; }
+.clip-sum { font-size: 13px; color: var(--dim); }
+.clip mark { color: inherit; background: linear-gradient(transparent 62%, rgba(224, 198, 118, .0) 62%) no-repeat; background-size: 100% 100%; border-radius: 2px; transition: background .2s, color .4s; }
+.clip mark.hl { color: var(--ink); background: linear-gradient(90deg, rgba(224, 198, 118, .30), rgba(224, 198, 118, .18)) no-repeat; background-size: 0% 100%; animation: marker .9s var(--ease-out) forwards; box-shadow: 0 1px 0 var(--gold); }
+@keyframes marker { to { background-size: 100% 100%; } }
+.clip-link { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; font-size: 15px; color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+.clip-link:hover { border-color: var(--gold); }
+@media (min-width: 900px) { .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+
+.spoke { margin-top: 32px; }
+.spoke-t { margin: 0 0 14px; font-size: 14px; color: var(--dim); }
+.people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); border-top: 1px solid var(--line); }
+.people li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-content: start; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--line); }
+.mono-i { grid-row: span 3; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); display: grid; place-items: center; font: 500 13px/1 var(--f-mono); letter-spacing: .04em; color: var(--gold); }
+.people b { color: var(--ink); font-weight: 500; font-size: 15px; }
+.people small { color: var(--dim); font-size: 13px; line-height: 1.4; }
+.people em { margin-top: 4px; font-style: normal; font: 500 11px/1.3 var(--f-mono); letter-spacing: .08em; color: var(--gold); text-transform: uppercase; }
+
+/* Customers */
+.cust-head { display: grid; gap: 10px; }
+.big { font: 300 clamp(120px, 22vw, 260px)/.82 var(--f-display); letter-spacing: -.05em; margin: 0 0 8px -0.04em; background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 38%, var(--gold-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 28px rgba(224, 198, 118, .22)); }
+@media (min-width: 900px) { .cust-head { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 48px; } .big { margin-bottom: -8px; } }
+.ticker { position: relative; overflow: hidden; margin-top: clamp(40px, 6vw, 72px); display: grid; gap: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.row { display: flex; width: max-content; animation: tick var(--dur, 80s) linear infinite; }
+.row.rev { animation-direction: reverse; }
+.ticker.paused .row { animation-play-state: paused; }
+.row > div { display: flex; }
+.cell { flex: none; width: clamp(140px, 16vw, 210px); height: clamp(84px, 9vw, 112px); display: grid; place-items: center; border-right: 1px solid var(--line); border-top: 1px solid var(--line); }
+.row.rev .cell { border-bottom: 1px solid var(--line); }
+.cell img { max-width: 62%; max-height: 42%; width: auto; height: auto; opacity: .72; transition: opacity .3s; }
+.cell:hover img { opacity: 1; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tick-foot { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--dim); }
+.pill { min-height: 44px; padding: 0 18px; border: 1px solid var(--line-gold); border-radius: 22px; background: none; color: var(--ink); font-size: 14px; cursor: pointer; transition: border-color .3s, background .3s; }
+.pill:hover { border-color: var(--gold); background: var(--gold-wash); }
+
+/* Showcase switch (review only, not part of the site) */
+.review { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 12px; border: 1px dashed rgba(224, 198, 118, .45); border-radius: 14px; width: fit-content; max-width: 100%; margin-bottom: clamp(32px, 5vw, 56px); }
+.review > span { font: 500 12px/1.3 var(--f-mono); letter-spacing: .08em; color: var(--gold); }
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 24px; background: var(--panel); flex-wrap: wrap; }
+.seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: none; color: var(--dim); font-size: 14px; cursor: pointer; transition: background .3s, color .3s; }
+.seg button[aria-pressed=true] { background: var(--gold); color: #17140c; font-weight: 500; }
+#products { scroll-margin-top: var(--nav-h); }
+#products .sc[hidden] { display: none !important; }
+
+/* Team */
+.team { display: grid; gap: 48px; }
+.route { position: relative; display: grid; gap: 0; }
+.stop { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding-bottom: 28px; }
+.stop:last-child { padding-bottom: 0; }
+.dot { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); display: grid; place-items: center; background: var(--bg); z-index: 1; }
+.dot svg { width: 22px; height: 22px; stroke: var(--gold); fill: none; stroke-width: 1.3; }
+.stop h3 { margin: 8px 0 4px; font: 400 22px/1.2 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
+.stop p { margin: 0; color: var(--cream); }
+.rail { position: absolute; left: 21.5px; top: 22px; bottom: 22px; width: 1px; background: var(--line-gold); }
+.rail i { position: absolute; left: -2px; width: 5px; height: 40px; border-radius: 3px; background: linear-gradient(180deg, transparent, var(--gold-hi), transparent); box-shadow: var(--glow); animation: run 6s var(--ease) infinite; }
+@keyframes run { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: calc(100% - 40px); opacity: 0; } }
+.seal { display: flex; gap: 14px; align-items: center; margin-top: 32px; padding: 16px 18px; border: 1px solid var(--line-gold); border-radius: 12px; background: var(--gold-wash); }
+.seal svg { flex: none; width: 36px; height: 36px; stroke: var(--gold); fill: none; stroke-width: 1.2; }
+.seal p { margin: 0; color: var(--ink); }
+@media (min-width: 900px) {
+  .team { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: start; }
+}
+
+/* Footer */
+.foot { border-top: 1px solid var(--line); padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
+.foot .wrap { display: grid; gap: 28px; }
+.foot .logo img { width: 132px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.foot nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--dim); text-decoration: none; font-size: 14px; }
+.foot nav a:hover { color: var(--ink); }
+.foot p { margin: 0; font-size: 13px; color: var(--faint); }
+@media (min-width: 900px) { .foot .wrap { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } .foot nav { justify-content: center; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .funder::before, .pin circle.h, .rail i { animation: none; display: none; }
+  .row { animation: none; width: auto; flex-wrap: wrap; }
+  .row > div[aria-hidden] { display: none; }
+  .row > div { flex-wrap: wrap; }
+  .ticker { -webkit-mask-image: none; mask-image: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Ai-ssistance, back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#funding">Funding</a>
+      <a href="#customers">Customers</a>
+      <a href="#products">Products</a>
+      <a href="#team">Our team</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<nav class="sheet" id="sheet" hidden aria-label="Sections">
+  <a href="#funding">Funding</a>
+  <a href="#customers">Customers</a>
+  <a href="#products">Products</a>
+  <a href="#team">Our team</a>
+</nav>
+
+<main>
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="film">
+    <video id="film" src="media/hero-film.mp4" poster="media/hero-poster.jpg" muted loop playsinline preload="metadata" aria-label="Film: one brand made ready for a campaign with Ai-ssistance tools"></video>
+  </div>
+  <div class="chapters">
+    <button class="play" id="play" type="button" aria-label="Pause film">
+      <svg viewBox="0 0 14 14" id="play-ico" aria-hidden="true"><path d="M3 1.5h2.6v11H3zM8.4 1.5H11v11H8.4z" fill="currentColor"/></svg>
+    </button>
+    <div class="chaps" id="chaps">
+      <button class="chap" type="button" data-t="0" style="--w:10.5"><b><span class="s">Brand</span><span class="l">Brand Book</span></b><i></i></button>
+      <button class="chap" type="button" data-t="10.5" style="--w:7.5"><b><span class="s">Pages</span><span class="l">Pages</span></b><i></i></button>
+      <button class="chap" type="button" data-t="18" style="--w:16.5"><b><span class="s">Promo</span><span class="l">Campaign</span></b><i></i></button>
+      <button class="chap" type="button" data-t="34.5" style="--w:14"><b><span class="s">Video</span><span class="l">Video</span></b><i></i></button>
+      <button class="chap" type="button" data-t="48.5" style="--w:15.5"><b><span class="s">AI</span><span class="l">AI answers</span></b><i></i></button>
+    </div>
+    <button class="full" id="full" type="button" aria-label="Watch full screen">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg>
+    </button>
+  </div>
+  <div class="band">
+    <div>
+      <h1>AI tools for commerce.</h1>
+      <p>For brands and retailers, wherever they sell: marketplaces, their own sites, social feeds and AI search.</p>
+    </div>
+    <div class="funders">
+      <a class="funder" href="#record"><small>Funded by</small><strong>USTDA</strong></a>
+      <a class="funder" href="#record"><small>Built on</small><strong>Microsoft cloud</strong></a>
+      <a class="src-line" href="#record"><span class="tick" aria-hidden="true"></span>On the record: USTDA press release and beartai, March 2026</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="funding" aria-labelledby="fund-t">
+  <div class="wrap fund">
+    <div>
+      <div class="head">
+        <h2 class="t-title" id="fund-t">Funded by USTDA. Built on Microsoft cloud.</h2>
+        <p class="t-lead">In March 2026 the U.S. Trade and Development Agency signed with aCommerce Group to pilot U.S. generative AI and cloud on its e-commerce platform. aCommerce chose Ai-ssistance to lead the pilot, on Microsoft cloud.</p>
+      </div>
+      <ul class="ledger" id="ledger" aria-label="What we say, and who confirms it">
+        <li data-q="fund"><span class="claim">USTDA funds the pilot</span><span class="chips"><button type="button" data-src="ustda" data-q="fund">USTDA</button><button type="button" data-src="bt" data-q="fund">beartai</button></span></li>
+        <li data-q="lead"><span class="claim">Ai-ssistance leads it</span><span class="chips"><button type="button" data-src="ustda" data-q="lead">USTDA</button><button type="button" data-src="bt" data-q="lead">beartai</button></span></li>
+        <li data-q="partner"><span class="claim">aCommerce Group is the pilot partner</span><span class="chips"><button type="button" data-src="ustda" data-q="partner">USTDA</button><button type="button" data-src="bt" data-q="partner">beartai</button></span></li>
+        <li data-q="cloud"><span class="claim">It runs on Microsoft cloud</span><span class="chips"><button type="button" data-src="ustda" data-q="cloud">USTDA</button><button type="button" data-src="bt" data-q="cloud">beartai</button></span></li>
+        <li data-q="markets"><span class="claim">If it succeeds, it scales to five markets</span><span class="chips"><button type="button" data-src="ustda" data-q="markets">USTDA</button></span></li>
+      </ul>
+      <p class="ledger-note">Tap a source to see the line that confirms it.</p>
+    </div>
+    <figure class="map" id="map">
+      <svg id="map-svg" role="img" aria-label="Map of Southeast Asia with Thailand, Malaysia, Singapore, Indonesia and the Philippines marked"></svg>
+      <figcaption>If the pilot succeeds, it scales across aCommerce's operations in <b>five markets</b>: Thailand, Indonesia, Malaysia, the Philippines and Singapore.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap record" id="record" aria-labelledby="rec-t">
+    <h3 class="rec-t" id="rec-t">On the record</h3>
+    <div class="clips">
+      <article class="clip" id="src-ustda" aria-label="USTDA press release">
+        <header class="clip-top">
+          <span class="seal-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14" stroke-dasharray="1 2.2"/><path d="M13 21.5l4.5 4.5 9.5-11"/></svg></span>
+          <span><b>U.S. Trade and Development Agency</b><small>ustda.gov · Press release · Bangkok, 30 March 2026</small></span>
+        </header>
+        <h4>USTDA Advances U.S. AI Leadership Through Southeast Asia Pilot Project</h4>
+        <div class="clip-body">
+          <p>“Today, USTDA <mark data-q="fund">signed an agreement with Thailand-based e-commerce platform provider aCommerce Group</mark> Public Company Limited (aCommerce) <mark data-q="partner">to pilot the integration of advanced U.S. generative AI and cloud solutions into its platform.</mark> aCommerce has <mark data-q="lead">selected Washington-based AI solutions provider Ai-ssistance LLC (Ai-ssistance) to lead the pilot</mark>, <mark data-q="cloud">underpinned by cloud services from Washington-based Microsoft Corporation.</mark>”</p>
+          <p>“<mark data-q="fund">Through the USTDA-funded feasibility study</mark>, Ai-ssistance will bring cutting-edge tools to aCommerce’s platform, including dynamic content generation, sales automation, and AI-powered shopping assistants.”</p>
+          <p>“<mark data-q="markets">If successful, the project will scale across aCommerce’s operations in Thailand, Indonesia, Malaysia, the Philippines, and Singapore</mark>.”</p>
+        </div>
+        <a class="clip-link" href="https://ustda.gov/ustda-advances-u-s-ai-leadership-through-southeast-asia-pilot-project/" target="_blank" rel="noopener">Read it on ustda.gov <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
+      </article>
+      <article class="clip" id="src-bt" aria-label="beartai article">
+        <header class="clip-top">
+          <span class="seal-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="26" rx="3"/><path d="M10 14h20M10 19h20M10 24h13"/></svg></span>
+          <span><b>beartai</b><small>Thai technology news · 31 March 2026</small></span>
+        </header>
+        <h4 lang="th">aCommerce ลงนามร่วมกับ USTDA ผนึกกำลัง Ai-ssistance และ Microsoft ร่วมปูทางไทยสู่ผู้นำอีคอมเมิร์ซ</h4>
+        <p class="clip-en">In English: aCommerce signs with USTDA, joining forces with Ai-ssistance and Microsoft to pave Thailand’s way to e-commerce leadership.</p>
+        <div class="clip-body">
+          <p class="clip-sum">What the article reports, in our summary:</p>
+          <ul>
+            <li><mark data-q="partner">aCommerce signed with USTDA</mark> and serves as the platform where the AI is deployed.</li>
+            <li><mark data-q="lead">Ai-ssistance develops and supplies the generative AI solutions</mark>, such as product descriptions, product images and competitor trend research.</li>
+            <li><mark data-q="cloud">Microsoft Azure supports the back end.</mark></li>
+            <li><mark data-q="fund">USTDA funds the work</mark> that turns the plan into a working project.</li>
+          </ul>
+        </div>
+        <a class="clip-link" href="https://www.beartai.com/read/1498961/" target="_blank" rel="noopener">Read it on beartai.com, in Thai <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
+      </article>
+    </div>
+    <div class="spoke">
+      <p class="spoke-t">Who went on the record</p>
+      <ul class="people">
+        <li><span class="mono-i" aria-hidden="true">TH</span><b>Thomas R. Hardy</b><small>Deputy Director, USTDA</small><em>USTDA</em></li>
+        <li><span class="mono-i" aria-hidden="true">KT</span><b>Kevin Toohers</b><small>Regional Manager, Southeast Asia and the Pacific, USTDA</small><em>beartai</em></li>
+        <li><span class="mono-i" aria-hidden="true">BS</span><b>Brad Smith</b><small>Vice Chair and President, Microsoft</small><em>beartai</em></li>
+        <li><span class="mono-i" aria-hidden="true">PS</span><b>Paul Srivorakul</b><small>Group CEO, aCommerce</small><em>USTDA · beartai</em></li>
+        <li><span class="mono-i" aria-hidden="true">JC</span><b>Jeffrey Logan Carroll</b><small>CEO, Ai-ssistance</small><em>USTDA · beartai</em></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="customers" aria-labelledby="cust-t">
+  <div class="wrap">
+    <div class="cust-head">
+      <p class="big" aria-hidden="true">38</p>
+      <div class="head">
+        <h2 class="t-title" id="cust-t">Trusted by 38 major brands.</h2>
+        <p class="t-lead">Global groups and regional names, across beauty, health, food, home, electronics, sport and retail.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ticker" id="ticker" aria-label="Customer brands">
+    <div class="row" id="row-a" style="--dur:90s"></div>
+    <div class="row rev" id="row-b" style="--dur:100s"></div>
+  </div>
+  <div class="wrap">
+    <div class="tick-foot"><span id="brand-list">Samsung, Nestlé, P&amp;G, Nivea, Ralph Lauren and 33 more.</span><button class="pill" id="tick-btn" type="button">Pause</button></div>
+  </div>
+</section>
+
+<section class="sec" id="products" aria-label="Products">
+  <div class="wrap">
+    <div class="review" role="group" aria-label="Review: choose a showcase design">
+      <span>Review only · showcase</span>
+      <div class="seg">
+        <button type="button" data-sc="slow-motion" aria-pressed="true">A · Slow motion</button>
+        <button type="button" data-sc="the-system" aria-pressed="false">B · The system</button>
+      </div>
+    </div>
+  </div>
+<section id="slow-motion" class="sc sc-a" aria-labelledby="sa-title">
+  <div class="wrap sa-head">
+    <h2 id="sa-title" class="t-title">The same launch, in slow motion.</h2>
+    <p class="t-lead">The film runs through one brand's launch in a minute. Here it is again, one step at a time, with the idea behind each tool.</p>
+  </div>
+  <div class="wrap sa-track">
+    <div class="sa-stage">
+      <div class="sa-canvas">
+        <svg class="sa-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"></svg>
+      </div>
+      <nav class="sa-nav" aria-label="Slow motion steps">
+        <div class="sa-railbox">
+        <span class="sa-rail" aria-hidden="true"><span class="sa-rail-fill"></span><span class="sa-rail-glint"></span></span>
+        <ol class="sa-stops">
+          <li><button class="sa-stop" type="button" aria-label="Step 1, Brand Book"><span class="sa-stop-dot"></span><span class="sa-stop-lbl" aria-hidden="true">Brand</span></button></li>
+          <li><button class="sa-stop" type="button" aria-label="Step 2, AI PDP"><span class="sa-stop-dot"></span><span class="sa-stop-lbl" aria-hidden="true">PDP</span></button></li>
+          <li><button class="sa-stop" type="button" aria-label="Step 3, AI Image Studio"><span class="sa-stop-dot"></span><span class="sa-stop-lbl" aria-hidden="true">Image</span></button></li>
+          <li><button class="sa-stop" type="button" aria-label="Step 4, AI Video Studio"><span class="sa-stop-dot"></span><span class="sa-stop-lbl" aria-hidden="true">Video</span></button></li>
+          <li><button class="sa-stop" type="button" aria-label="Step 5, AI Rank Monitor"><span class="sa-stop-dot"></span><span class="sa-stop-lbl" aria-hidden="true">Rank</span></button></li>
+          <li><button class="sa-stop" type="button" aria-label="Step 6, AI Commerce Agent"><span class="sa-stop-dot"></span><span class="sa-stop-lbl" aria-hidden="true">Agent</span></button></li>
+        </ol>
+        </div>
+      </nav>
+    </div>
+    <ol class="sa-steps">
+      <li class="sa-step">
+        <div class="sa-still"></div>
+        <div class="sa-copy">
+          <p class="sa-kicker"><span class="sa-num">01</span><span class="t-product">Brand Book</span></p>
+          <h3 class="sa-step-title">It learns your colours, type, logo, photo style and tone of voice.</h3>
+          <p class="t-body">Your brand, learned once. <span class="t-key">Every tool draws from it</span>, so a page, a banner and a film made months apart still look like one company.</p>
+        </div>
+      </li>
+      <li class="sa-step">
+        <div class="sa-still"></div>
+        <div class="sa-copy">
+          <p class="sa-kicker"><span class="sa-num">02</span><span class="t-product">AI PDP</span></p>
+          <h3 class="sa-step-title">One product page becomes a page for every market.</h3>
+          <p class="t-body">Write it once. <span class="t-key">Every market gets its own page, in its own language.</span> Title, bullets and description are written for Shopee, Lazada, Tokopedia or your own site, and for AI search.</p>
+        </div>
+      </li>
+      <li class="sa-step">
+        <div class="sa-still"></div>
+        <div class="sa-copy">
+          <p class="sa-kicker"><span class="sa-num">03</span><span class="t-product">AI Image Studio</span></p>
+          <h3 class="sa-step-title">The product photo is composed for every size a campaign needs.</h3>
+          <p class="t-body">Campaign images <span class="t-key">from your real product photo.</span> Square, feed, story, banner and A+ content, all in your colours, all from the photo you already have.</p>
+        </div>
+      </li>
+      <li class="sa-step">
+        <div class="sa-still"></div>
+        <div class="sa-copy">
+          <p class="sa-kicker"><span class="sa-num">04</span><span class="t-product">AI Video Studio</span></p>
+          <h3 class="sa-step-title">The same photo starts to move.</h3>
+          <p class="t-body">One product photo. <span class="t-key">Video for every feed.</span> Short product films for marketplaces and social, made from the photos you already have.</p>
+        </div>
+      </li>
+      <li class="sa-step">
+        <div class="sa-still"></div>
+        <div class="sa-copy">
+          <p class="sa-kicker"><span class="sa-num">05</span><span class="t-product">AI Rank Monitor</span></p>
+          <h3 class="sa-step-title">It asks AI assistants the questions your shoppers ask.</h3>
+          <p class="t-body">It checks if <span class="t-key">AI assistants recommend you</span>, which competitors they name instead, and what to fix so they name you next time.</p>
+        </div>
+      </li>
+      <li class="sa-step">
+        <div class="sa-still"></div>
+        <div class="sa-copy">
+          <p class="sa-kicker"><span class="sa-num">06</span><span class="t-product">AI Commerce Agent</span></p>
+          <h3 class="sa-step-title">Your team asks for the whole campaign in one sentence.</h3>
+          <p class="t-body">Ask in plain words. <span class="t-key">It runs the tools for you</span>, from the brand book to the rank check, and hands back finished work. It works through Claude.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+<section id="the-system" class="sc sc-b" aria-labelledby="sb-title">
+  <div class="wrap sb-wrap">
+    <header class="sb-head">
+      <h2 id="sb-title" class="t-title">One brand at the centre of everything.</h2>
+      <p class="t-lead">Every tool draws on the same memory of your brand, and the work goes out to every place you sell. Tap any part of the map to follow it.</p>
+    </header>
+
+    <div class="sb-stage">
+      <!-- The map: an astrolabe in gold line. Plate (fixed) = team ring and destinations; rete (turns) = the products. -->
+      <div class="sb-map" data-sb-map>
+        <svg class="sb-svg" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="sb-liquid" cx=".38" cy=".3" r=".8">
+              <stop offset="0" class="sb-st-hi"/>
+              <stop offset=".28" class="sb-st-gold"/>
+              <stop offset=".6" class="sb-st-mid"/>
+              <stop offset=".86" class="sb-st-deep"/>
+              <stop offset="1" class="sb-st-mid"/>
+            </radialGradient>
+            <radialGradient id="sb-halo">
+              <stop offset="0" class="sb-st-gold" stop-opacity=".42"/>
+              <stop offset=".35" class="sb-st-gold" stop-opacity=".14"/>
+              <stop offset="1" class="sb-st-gold" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sb-shade" cx=".5" cy=".5" r=".5">
+              <stop offset=".55" class="sb-st-deep" stop-opacity="0"/>
+              <stop offset=".9" class="sb-st-deep" stop-opacity=".7"/>
+              <stop offset="1" class="sb-st-deep" stop-opacity=".35"/>
+            </radialGradient>
+            <radialGradient id="sb-spec" cx=".5" cy=".5" r=".5">
+              <stop offset="0" class="sb-st-ink" stop-opacity=".9"/>
+              <stop offset=".45" class="sb-st-hi" stop-opacity=".35"/>
+              <stop offset="1" class="sb-st-hi" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sb-sheen" cx=".5" cy=".5" r=".5">
+              <stop offset="0" class="sb-st-hi" stop-opacity=".7"/>
+              <stop offset=".6" class="sb-st-hi" stop-opacity=".18"/>
+              <stop offset="1" class="sb-st-hi" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sb-dark" cx=".5" cy=".5" r=".5">
+              <stop offset="0" class="sb-st-deep" stop-opacity=".75"/>
+              <stop offset="1" class="sb-st-deep" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="sb-clip-core"><circle r="60"/></clipPath>
+            <path id="sb-tp-a" d=""/>
+            <path id="sb-tp-b" d=""/>
+            <path id="sb-tp-c" d=""/>
+          </defs>
+
+          <!-- Plate: astrolabe scale, team arcs, gates -->
+          <g class="sb-plate">
+            <circle class="sb-hair sb-hair-faint" r="470"/>
+            <circle class="sb-hair" r="378"/>
+            <circle class="sb-hair sb-hair-faint" r="366"/>
+            <path class="sb-ticks" data-sb-ticks d=""/>
+            <path class="sb-ticks sb-ticks-major" data-sb-ticks-major d=""/>
+            <circle class="sb-hair sb-hair-faint sb-dotted" r="288"/>
+          </g>
+          <g class="sb-team" data-sb-team>
+            <path class="sb-arc-glow" data-sb-arc d=""/>
+            <path class="sb-arc-glow" data-sb-arc d=""/>
+            <path class="sb-arc-glow" data-sb-arc d=""/>
+            <path class="sb-arc" data-sb-arc d=""/>
+            <path class="sb-arc" data-sb-arc d=""/>
+            <path class="sb-arc" data-sb-arc d=""/>
+            <circle class="sb-arc-sweep" r="386" pathLength="1"/>
+            <path class="sb-arc-serifs" data-sb-serifs d=""/>
+            <g class="sb-arc-text">
+              <text class="sb-ring-t sb-long"><textPath href="#sb-tp-a" startOffset="50%" text-anchor="middle">AUDIT AND DIAGNOSE</textPath></text>
+              <text class="sb-ring-t sb-long"><textPath href="#sb-tp-b" startOffset="50%" text-anchor="middle">INSIGHTS AND STRATEGY</textPath></text>
+              <text class="sb-ring-t sb-long"><textPath href="#sb-tp-c" startOffset="50%" text-anchor="middle">BUILD AND DEPLOY</textPath></text>
+              <text class="sb-ring-t sb-brief"><textPath href="#sb-tp-a" startOffset="50%" text-anchor="middle">AUDIT</textPath></text>
+              <text class="sb-ring-t sb-brief"><textPath href="#sb-tp-b" startOffset="50%" text-anchor="middle">STRATEGY</textPath></text>
+              <text class="sb-ring-t sb-brief"><textPath href="#sb-tp-c" startOffset="50%" text-anchor="middle">BUILD</textPath></text>
+            </g>
+            <g class="sb-gates" data-sb-gates></g>
+          </g>
+
+          <!-- Threads: product routes out to the destinations, agent threads in from the prompt -->
+          <g class="sb-agent-threads" data-sb-agent-threads></g>
+          <g class="sb-routes" data-sb-routes></g>
+
+          <!-- Rete: the turning orbit of products and the spokes from the core -->
+          <g class="sb-rete" data-sb-rete>
+            <circle class="sb-hair sb-orbit" r="212"/>
+            <path class="sb-ticks sb-orbit-ticks" data-sb-orbit-ticks d=""/>
+            <g data-sb-spokes></g>
+          </g>
+
+          <!-- Brand memory: marks of the brand around the core -->
+          <g class="sb-marks" data-sb-marks>
+            <circle class="sb-hair sb-hair-faint sb-dotted" r="104"/>
+            <g class="sb-mark" data-a="-150">
+              <circle cx="-12" r="5.5" class="sb-fill-hi"/><circle r="5.5" class="sb-fill-gold"/><circle cx="12" r="5.5" class="sb-fill-deep"/>
+            </g>
+            <g class="sb-mark" data-a="-115"><text class="sb-mark-type" text-anchor="middle" dominant-baseline="central">Aa</text></g>
+            <g class="sb-mark" data-a="-80">
+              <circle r="11" class="sb-mk-line"/><path d="M0 -6 L6 0 L0 6 L-6 0 Z" class="sb-mk-line"/>
+            </g>
+            <g class="sb-mark" data-a="-45">
+              <rect x="-12" y="-9" width="24" height="18" rx="1.5" class="sb-mk-line"/><path d="M-12 6 L-4 -1 L2 4 L6 1 L12 6" class="sb-mk-line"/><circle cx="6" cy="-4" r="2" class="sb-fill-gold"/>
+            </g>
+            <g class="sb-mark" data-a="-10">
+              <path d="M-9 -3 v6 M-4 -8 v16 M1 -5 v10 M6 -10 v20 M11 -4 v8" class="sb-mk-line"/>
+            </g>
+          </g>
+
+          <!-- The core: liquid gold, slow inner shimmer -->
+          <g class="sb-core" data-sb-core>
+            <circle class="sb-core-halo" r="170" fill="url(#sb-halo)"/>
+            <circle class="sb-hair sb-core-orbit" r="74"/>
+            <circle r="60" fill="url(#sb-liquid)"/>
+            <g clip-path="url(#sb-clip-core)">
+              <g class="sb-shim sb-shim-c"><circle r="100" fill="none"/><ellipse cx="10" cy="22" rx="58" ry="16" fill="url(#sb-dark)"/></g>
+              <g class="sb-shim sb-shim-a"><circle r="100" fill="none"/><ellipse cx="0" cy="-30" rx="70" ry="14" fill="url(#sb-sheen)"/><ellipse cx="26" cy="38" rx="30" ry="8" fill="url(#sb-sheen)" opacity=".55"/></g>
+              <circle r="60" fill="url(#sb-shade)"/>
+              <g class="sb-shim sb-shim-b"><circle r="100" fill="none"/><ellipse cx="-22" cy="-27" rx="22" ry="14" transform="rotate(-35 -22 -27)" fill="url(#sb-spec)"/></g>
+              <circle r="44" class="sb-core-engrave"/>
+            </g>
+            <circle r="60" class="sb-core-rim"/>
+          </g>
+
+          <g class="sb-particles" data-sb-particles></g>
+        </svg>
+
+        <!-- Where the work goes: four destinations in the corners of the plate -->
+        <div class="sb-dests">
+          <div class="sb-dest sb-dest-tl" data-sb-dest="social">
+            <span class="sb-dmark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M9.5 14.5h5M10.5 17.5h3"/></svg></span>
+            <span class="sb-dname"><span class="sb-long">Social feeds</span><span class="sb-brief">Social</span></span>
+            <span class="sb-dsub">TikTok · Instagram</span>
+          </div>
+          <div class="sb-dest sb-dest-tr" data-sb-dest="market">
+            <span class="sb-dmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 9.5 5 4h14l1.5 5.5"/><path d="M3.5 9.5c0 1.6 1.2 2.6 2.8 2.6s2.8-1 2.8-2.6c0 1.6 1.2 2.6 2.9 2.6s2.9-1 2.9-2.6c0 1.6 1.2 2.6 2.8 2.6s2.8-1 2.8-2.6"/><path d="M5 12v8h14v-8M10 20v-4.5h4V20"/></svg></span>
+            <span class="sb-dname"><span class="sb-long">Marketplaces</span><span class="sb-brief">Markets</span></span>
+            <span class="sb-dsub">Shopee · Lazada · Tokopedia</span>
+          </div>
+          <div class="sb-dest sb-dest-bl" data-sb-dest="ai">
+            <span class="sb-dmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7Z"/><path d="M18.5 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3Z"/></svg></span>
+            <span class="sb-dname"><span class="sb-long">AI assistants</span><span class="sb-brief">AI chats</span></span>
+            <span class="sb-dsub">ChatGPT · Gemini · Perplexity</span>
+          </div>
+          <div class="sb-dest sb-dest-br" data-sb-dest="site">
+            <span class="sb-dmark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M2.5 8.5h19"/><circle cx="5.5" cy="6.5" r=".6"/><circle cx="7.8" cy="6.5" r=".6"/><path d="M6 12h6M6 15h4M14.5 11.5h4v4.5h-4z"/></svg></span>
+            <span class="sb-dname"><span class="sb-long">Your own site</span><span class="sb-brief">Own site</span></span>
+            <span class="sb-dsub">Your store and brand pages</span>
+          </div>
+        </div>
+
+        <!-- Real buttons on the map. Arrow keys move between them. -->
+        <div class="sb-ctrls" role="toolbar" aria-label="Map of the system" data-sb-toolbar>
+          <button type="button" class="sb-hit sb-core-btn" data-sb-id="brand" aria-pressed="false" aria-controls="sb-panel">
+            <span class="sb-core-hit"></span>
+            <span class="sb-node-label"><span class="sb-long">Brand Book</span><span class="sb-brief">Brand<br>Book</span></span>
+          </button>
+          <button type="button" class="sb-hit sb-node" data-sb-id="pdp" aria-pressed="false" aria-controls="sb-panel">
+            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 12v21h16"/><path d="M13 8h11l5 5v17H13z"/><path d="M24 8v5h5"/><path d="M16.5 17.5h8.5M16.5 21.5h8.5M16.5 25.5h5"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">AI PDP</span><span class="sb-brief">PDP</span></span>
+          </button>
+          <button type="button" class="sb-hit sb-node" data-sb-id="image" aria-pressed="false" aria-controls="sb-panel">
+            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 13V8h5M27 8h5v5M32 27v5h-5M13 32H8v-5"/><path d="M18 11.5h4v3.5h-4z"/><path d="M16.5 15h7a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-11a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M17.5 20h5"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">AI Image Studio</span><span class="sb-brief">Images</span></span>
+          </button>
+          <button type="button" class="sb-hit sb-node" data-sb-id="video" aria-pressed="false" aria-controls="sb-panel">
+            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="10" width="26" height="20" rx="2"/><path d="M7 14.5h26M7 25.5h26M12 10v4.5M18 10v4.5M24 10v4.5M30 10v4.5M12 25.5V30M18 25.5V30M24 25.5V30M30 25.5V30"/><path d="M18 17.5v5.5l4.6-2.75z"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">AI Video Studio</span><span class="sb-brief">Video</span></span>
+          </button>
+          <button type="button" class="sb-hit sb-node" data-sb-id="rank" aria-pressed="false" aria-controls="sb-panel">
+            <span class="sb-dot"><svg class="sb-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" pathLength="1"/></svg><svg class="sb-glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9h24v16H19l-5.5 5v-5H8z"/><path d="M12.5 14h11M12.5 17.5h7.5M12.5 21h4"/><circle cx="27" cy="14" r="1.4"/></svg></span>
+            <span class="sb-node-label"><span class="sb-long">AI Rank Monitor</span><span class="sb-brief">Rank</span></span>
+          </button>
+          <button type="button" class="sb-hit sb-team-btn" data-sb-id="team" aria-pressed="false" aria-controls="sb-panel">
+            <span class="sb-pill">Our team</span>
+          </button>
+          <button type="button" class="sb-hit sb-agent-btn" data-sb-id="agent" aria-pressed="false" aria-controls="sb-panel" aria-label="AI Commerce Agent: ask in plain words">
+            <span class="sb-prompt">
+              <svg class="sb-prompt-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6Z"/></svg>
+              <span class="sb-prompt-k">AI Agent</span>
+              <span class="sb-prompt-t">Ask in plain words</span><span class="sb-caret" aria-hidden="true"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sb-side">
+        <div class="sb-chips" role="toolbar" aria-label="Parts of the system" data-sb-chips>
+          <button type="button" class="sb-chip" data-sb-id="brand" aria-pressed="false" aria-controls="sb-panel">Brand Book</button>
+          <button type="button" class="sb-chip" data-sb-id="pdp" aria-pressed="false" aria-controls="sb-panel">AI PDP</button>
+          <button type="button" class="sb-chip" data-sb-id="image" aria-pressed="false" aria-controls="sb-panel">AI Image Studio</button>
+          <button type="button" class="sb-chip" data-sb-id="video" aria-pressed="false" aria-controls="sb-panel">AI Video Studio</button>
+          <button type="button" class="sb-chip" data-sb-id="rank" aria-pressed="false" aria-controls="sb-panel">AI Rank Monitor</button>
+          <button type="button" class="sb-chip" data-sb-id="agent" aria-pressed="false" aria-controls="sb-panel">AI Commerce Agent</button>
+          <button type="button" class="sb-chip" data-sb-id="team" aria-pressed="false" aria-controls="sb-panel">Our team</button>
+        </div>
+
+        <div class="sb-panel" id="sb-panel" data-sb-panel>
+          <div class="sb-panel-bar">
+            <span class="sb-progress" aria-hidden="true"><span data-sb-progress></span></span>
+            <button type="button" class="sb-tour" data-sb-tour aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path class="sb-i-play" d="M5 3.5v9l7.5-4.5z"/><path class="sb-i-pause" d="M5 3.5v9M11 3.5v9"/></svg>
+              <span data-sb-tour-t>Play the tour</span>
+            </button>
+          </div>
+
+          <div class="sb-entries">
+            <!-- Brand Book -->
+            <article class="sb-entry" data-sb-entry="brand" aria-labelledby="sb-h-brand">
+              <p class="t-product" id="sb-h-brand">Brand Book</p>
+              <h3 class="sb-line">Your brand, learned once. <span class="t-key">Every tool draws from it.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="8" y="12" width="40" height="30" rx="2" style="--d:.05s"/><path class="sb-d" pathLength="1" d="M8 18h40" style="--d:.15s"/>
+                    <rect class="sb-d" pathLength="1" x="32" y="24" width="30" height="28" rx="2" style="--d:.3s"/><path class="sb-d" pathLength="1" d="M32 46l8-8 6 5 5-3 11 8" style="--d:.45s"/>
+                    <circle class="sb-d" pathLength="1" cx="76" cy="28" r="11" style="--d:.55s"/><path class="sb-d" pathLength="1" d="M76 22l6 6-6 6-6-6z" style="--d:.7s"/>
+                  </svg></span>
+                  <span class="sb-k">Takes in</span>
+                  <span class="sb-v">Your website, logo, product photos and past campaigns.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <circle class="sb-liq" cx="28" cy="32" r="14"/><circle class="sb-d" pathLength="1" cx="28" cy="32" r="20" style="--d:.1s"/>
+                    <circle class="sb-pop sb-fill-hi" cx="58" cy="17" r="4" style="--d:.3s"/><circle class="sb-pop sb-fill-gold" cx="68" cy="17" r="4" style="--d:.38s"/><circle class="sb-pop sb-fill-deep" cx="78" cy="17" r="4" style="--d:.46s"/>
+                    <path class="sb-d" pathLength="1" d="M56 40l5-12 5 12M58 36h6M74 33a3.5 3.5 0 1 0 0 6.5M77.5 31v9" style="--d:.55s"/>
+                    <path class="sb-d" pathLength="1" d="M56 51c4-4 7 4 11 0s7 4 11 0 6 3 9 0" style="--d:.75s"/>
+                  </svg></span>
+                  <span class="sb-k">Makes</span>
+                  <span class="sb-v">One memory of your brand: colours, type, logo, photo style and tone of voice.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <circle class="sb-liq" cx="16" cy="32" r="7"/>
+                    <path class="sb-d" pathLength="1" d="M23 32C46 32 52 12 78 12M23 32C46 32 54 26 78 26M23 32C46 32 54 38 78 38M23 32C46 32 52 52 78 52" style="--d:.1s"/>
+                    <path class="sb-glint" pathLength="1" d="M23 32C46 32 52 12 78 12M23 32C46 32 54 26 78 26M23 32C46 32 54 38 78 38M23 32C46 32 52 52 78 52"/>
+                    <circle class="sb-d" pathLength="1" cx="83" cy="12" r="4.5" style="--d:.45s"/><circle class="sb-d" pathLength="1" cx="83" cy="26" r="4.5" style="--d:.5s"/><circle class="sb-d" pathLength="1" cx="83" cy="38" r="4.5" style="--d:.55s"/><circle class="sb-d" pathLength="1" cx="83" cy="52" r="4.5" style="--d:.6s"/>
+                  </svg></span>
+                  <span class="sb-k">Sends to</span>
+                  <span class="sb-v">Every tool on this map, every time it works.</span>
+                </li>
+              </ol>
+            </article>
+
+            <!-- AI PDP -->
+            <article class="sb-entry" data-sb-entry="pdp" aria-labelledby="sb-h-pdp">
+              <p class="t-product" id="sb-h-pdp">AI PDP</p>
+              <h3 class="sb-line">Write it once. <span class="t-key">Every market gets its own page, in its own language.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="33" y="6" width="30" height="52" rx="2" style="--d:.05s"/>
+                    <rect class="sb-d" pathLength="1" x="38" y="12" width="20" height="14" rx="1" style="--d:.25s"/>
+                    <path class="sb-d" pathLength="1" d="M38 32h20M38 37h20M38 42h14M38 49h9" style="--d:.4s"/>
+                  </svg></span>
+                  <span class="sb-k">Takes in</span>
+                  <span class="sb-v">One product page.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <g class="sb-fan" style="--i:0"><rect class="sb-d" pathLength="1" x="4" y="14" width="18" height="38" rx="1.5" style="--d:.05s"/><path class="sb-d" pathLength="1" d="M7.5 20h11M7.5 25h8M7.5 30h11M7.5 35h6" style="--d:.15s"/></g>
+                    <g class="sb-fan" style="--i:1"><rect class="sb-d" pathLength="1" x="22" y="10" width="18" height="38" rx="1.5" style="--d:.2s"/><path class="sb-d" pathLength="1" d="M25.5 16h9M25.5 21h11M25.5 26h7M25.5 31h11" style="--d:.3s"/></g>
+                    <g class="sb-fan" style="--i:2"><rect class="sb-d sb-hot" pathLength="1" x="40" y="6" width="18" height="38" rx="1.5" style="--d:.35s"/><path class="sb-d sb-hot" pathLength="1" d="M43.5 12h11M43.5 17h6M43.5 22h11M43.5 27h9" style="--d:.45s"/></g>
+                    <g class="sb-fan" style="--i:3"><rect class="sb-d" pathLength="1" x="58" y="10" width="18" height="38" rx="1.5" style="--d:.5s"/><path class="sb-d" pathLength="1" d="M61.5 16h7M61.5 21h11M61.5 26h11M61.5 31h5" style="--d:.6s"/></g>
+                    <g class="sb-fan" style="--i:4"><rect class="sb-d" pathLength="1" x="76" y="14" width="18" height="38" rx="1.5" style="--d:.65s"/><path class="sb-d" pathLength="1" d="M79.5 20h11M79.5 25h11M79.5 30h6M79.5 35h9" style="--d:.75s"/></g>
+                  </svg></span>
+                  <span class="sb-k">Makes</span>
+                  <span class="sb-v">A page for each marketplace, country and language, written for AI search too.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <g class="sb-store" transform="translate(4 18)"><path class="sb-d" pathLength="1" d="M1 8 3 2h14l2 6M1 8c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3M3 11v10h14V11" style="--d:.1s"/></g>
+                    <g class="sb-store" transform="translate(27 18)"><path class="sb-d" pathLength="1" d="M1 8 3 2h14l2 6M1 8c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3M3 11v10h14V11" style="--d:.25s"/></g>
+                    <g class="sb-store" transform="translate(50 18)"><path class="sb-d" pathLength="1" d="M1 8 3 2h14l2 6M1 8c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3M3 11v10h14V11" style="--d:.4s"/></g>
+                    <rect class="sb-d" pathLength="1" x="73" y="20" width="20" height="18" rx="2" style="--d:.55s"/><path class="sb-d" pathLength="1" d="M73 25h20" style="--d:.65s"/>
+                    <path class="sb-d sb-faint" pathLength="1" d="M4 50h89" style="--d:.2s"/><path class="sb-glint" pathLength="1" d="M4 50h89"/>
+                  </svg></span>
+                  <span class="sb-k">Sends to</span>
+                  <span class="sb-v">Shopee, Lazada, Tokopedia and your own site.</span>
+                </li>
+              </ol>
+            </article>
+
+            <!-- AI Image Studio -->
+            <article class="sb-entry" data-sb-entry="image" aria-labelledby="sb-h-image">
+              <p class="t-product" id="sb-h-image">AI Image Studio</p>
+              <h3 class="sb-line">Campaign images <span class="t-key">from your real product photo.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="28" y="6" width="40" height="52" rx="2" style="--d:.05s"/>
+                    <rect class="sb-d" pathLength="1" x="44" y="16" width="8" height="7" rx="1" style="--d:.3s"/>
+                    <rect class="sb-liq sb-liq-soft" x="41" y="23" width="14" height="26" rx="3"/><rect class="sb-d" pathLength="1" x="41" y="23" width="14" height="26" rx="3" style="--d:.4s"/>
+                    <path class="sb-d" pathLength="1" d="M44 33h8" style="--d:.6s"/>
+                  </svg></span>
+                  <span class="sb-k">Takes in</span>
+                  <span class="sb-v">Your real product photo.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="3" y="8" width="22" height="48" rx="1.5" style="--d:.05s"/><path class="sb-d" pathLength="1" d="M12 26h4v3h-4zM10.5 29h7v14h-7z" style="--d:.2s"/>
+                    <rect class="sb-d sb-hot" pathLength="1" x="30" y="16" width="32" height="32" rx="1.5" style="--d:.3s"/><path class="sb-d sb-hot" pathLength="1" d="M44 23h4v3h-4zM42.5 26h7v16h-7z" style="--d:.45s"/>
+                    <rect class="sb-d" pathLength="1" x="67" y="22" width="27" height="20" rx="1.5" style="--d:.55s"/><path class="sb-d" pathLength="1" d="M85 26h3v2.5h-3zM84 28.5h5v10h-5zM71 30h8M71 34h5" style="--d:.7s"/>
+                    <path class="sb-sweep" d="M0 64 24 0h8L8 64z"/>
+                  </svg></span>
+                  <span class="sb-k">Makes</span>
+                  <span class="sb-v">Campaign images, banners and A+ content in every size, on brand.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <g transform="translate(8 20)"><path class="sb-d" pathLength="1" d="M1 8 3 2h14l2 6M1 8c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3M3 11v10h14V11" style="--d:.1s"/></g>
+                    <rect class="sb-d" pathLength="1" x="37" y="21" width="22" height="20" rx="2" style="--d:.3s"/><path class="sb-d" pathLength="1" d="M37 26h22" style="--d:.4s"/>
+                    <rect class="sb-d" pathLength="1" x="72" y="14" width="14" height="27" rx="3" style="--d:.5s"/><circle class="sb-d" pathLength="1" cx="79" cy="23" r="3" style="--d:.6s"/>
+                    <path class="sb-d sb-faint" pathLength="1" d="M4 52h88" style="--d:.2s"/><path class="sb-glint" pathLength="1" d="M4 52h88"/>
+                  </svg></span>
+                  <span class="sb-k">Sends to</span>
+                  <span class="sb-v">Marketplaces, your own site and social feeds.</span>
+                </li>
+              </ol>
+            </article>
+
+            <!-- AI Video Studio -->
+            <article class="sb-entry" data-sb-entry="video" aria-labelledby="sb-h-video">
+              <p class="t-product" id="sb-h-video">AI Video Studio</p>
+              <h3 class="sb-line">One product photo. <span class="t-key">Video for every feed.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="32" y="8" width="32" height="48" rx="2" style="--d:.05s"/>
+                    <rect class="sb-d" pathLength="1" x="44.5" y="17" width="7" height="6" rx="1" style="--d:.3s"/>
+                    <rect class="sb-liq sb-liq-soft" x="42" y="23" width="12" height="24" rx="3"/><rect class="sb-d" pathLength="1" x="42" y="23" width="12" height="24" rx="3" style="--d:.4s"/>
+                  </svg></span>
+                  <span class="sb-k">Takes in</span>
+                  <span class="sb-v">One product photo.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <defs><clipPath id="sb-clip-film"><rect x="2" y="10" width="92" height="44"/></clipPath></defs>
+                    <rect class="sb-d" pathLength="1" x="2" y="10" width="92" height="44" rx="2" style="--d:.05s"/>
+                    <g clip-path="url(#sb-clip-film)"><g class="sb-film">
+                      <path class="sb-hairline" d="M-28 16h176M-28 48h176"/>
+                      <path class="sb-holes" d="M-24 12h4M-12 12h4M0 12h4M12 12h4M24 12h4M36 12h4M48 12h4M60 12h4M72 12h4M84 12h4M96 12h4M108 12h4M120 12h4M-24 52h4M-12 52h4M0 52h4M12 52h4M24 52h4M36 52h4M48 52h4M60 52h4M72 52h4M84 52h4M96 52h4M108 52h4M120 52h4"/>
+                      <path class="sb-hairline" d="M-4 16v32M20 16v32M44 16v32M68 16v32M92 16v32M116 16v32"/>
+                      <path class="sb-frame-b" d="M-20 22h4v3h-4zM-21 25h6v17h-6zM5.5 24h3v2.5h-3zM4.5 26.5h5v13h-5zM29 21h6v4h-6zM28 25h8v19h-8zM54 25h2v2h-2zM53.3 27h3.4v9h-3.4zM77 22h4v3h-4zM76 25h6v17h-6zM101.5 24h3v2.5h-3zM100.5 26.5h5v13h-5z"/>
+                    </g></g>
+                  </svg></span>
+                  <span class="sb-k">Makes</span>
+                  <span class="sb-v">Short product films, cut for each feed.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d sb-hot" pathLength="1" x="14" y="5" width="26" height="54" rx="5" style="--d:.05s"/>
+                    <path class="sb-d sb-hot" pathLength="1" d="M24 26v12l10-6z" style="--d:.35s"/>
+                    <g transform="translate(58 20)"><path class="sb-d" pathLength="1" d="M1 8 3 2h14l2 6M1 8c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3M3 11v10h14V11" style="--d:.5s"/></g>
+                  </svg></span>
+                  <span class="sb-k">Sends to</span>
+                  <span class="sb-v">TikTok, Instagram and marketplace listings.</span>
+                </li>
+              </ol>
+            </article>
+
+            <!-- AI Rank Monitor -->
+            <article class="sb-entry" data-sb-entry="rank" aria-labelledby="sb-h-rank">
+              <p class="t-product" id="sb-h-rank">AI Rank Monitor</p>
+              <h3 class="sb-line">It checks if <span class="t-key">AI assistants recommend you.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <path class="sb-d" pathLength="1" d="M6 8h44v24H26l-8 7v-7H6z" style="--d:.05s"/><path class="sb-d" pathLength="1" d="M13 16h26M13 23h17" style="--d:.25s"/>
+                    <path class="sb-d sb-hot" pathLength="1" d="M90 28H46v24h24l8 7v-7h12z" style="--d:.45s"/><path class="sb-d sb-hot" pathLength="1" d="M53 36h30M53 43h20" style="--d:.65s"/>
+                  </svg></span>
+                  <span class="sb-k">Takes in</span>
+                  <span class="sb-v">Answers from ChatGPT, Gemini, Perplexity and others, to the questions shoppers ask.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <circle class="sb-d" pathLength="1" cx="10" cy="12" r="3.5" style="--d:.05s"/><path class="sb-bar" d="M20 12h58" style="--d:.1s"/>
+                    <circle class="sb-liq" cx="10" cy="25" r="4"/><path class="sb-bar sb-bar-hot" d="M20 25h66" style="--d:.25s"/><circle class="sb-d sb-hot" pathLength="1" cx="10" cy="25" r="7.5" style="--d:.5s"/>
+                    <circle class="sb-d" pathLength="1" cx="10" cy="38" r="3.5" style="--d:.15s"/><path class="sb-bar" d="M20 38h44" style="--d:.35s"/>
+                    <circle class="sb-d" pathLength="1" cx="10" cy="51" r="3.5" style="--d:.2s"/><path class="sb-bar" d="M20 51h30" style="--d:.45s"/>
+                  </svg></span>
+                  <span class="sb-k">Makes</span>
+                  <span class="sb-v">How often your brand is named, and which competitors are named instead.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="20" y="9" width="10" height="10" rx="1.5" style="--d:.05s"/><path class="sb-d sb-hot" pathLength="1" d="M22.5 14l2 2 4-5" style="--d:.5s"/><path class="sb-d" pathLength="1" d="M36 14h40" style="--d:.15s"/>
+                    <rect class="sb-d" pathLength="1" x="20" y="27" width="10" height="10" rx="1.5" style="--d:.1s"/><path class="sb-d sb-hot" pathLength="1" d="M22.5 32l2 2 4-5" style="--d:.75s"/><path class="sb-d" pathLength="1" d="M36 32h32" style="--d:.2s"/>
+                    <rect class="sb-d" pathLength="1" x="20" y="45" width="10" height="10" rx="1.5" style="--d:.15s"/><path class="sb-d sb-hot" pathLength="1" d="M22.5 50l2 2 4-5" style="--d:1s"/><path class="sb-d" pathLength="1" d="M36 50h36" style="--d:.25s"/>
+                  </svg></span>
+                  <span class="sb-k">Sends to</span>
+                  <span class="sb-v">Your team, with a short list of what to fix.</span>
+                </li>
+              </ol>
+            </article>
+
+            <!-- AI Commerce Agent -->
+            <article class="sb-entry" data-sb-entry="agent" aria-labelledby="sb-h-agent">
+              <p class="t-product" id="sb-h-agent">AI Commerce Agent</p>
+              <h3 class="sb-line">Ask in plain words. <span class="t-key">It runs the tools for you.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d sb-hot" pathLength="1" x="4" y="20" width="88" height="24" rx="12" style="--d:.05s"/>
+                    <path class="sb-d" pathLength="1" d="M17 25.5c.4 3 1.6 4.2 4.6 4.6-3 .4-4.2 1.6-4.6 4.6-.4-3-1.6-4.2-4.6-4.6 3-.4 4.2-1.6 4.6-4.6Z" style="--d:.3s"/>
+                    <path class="sb-d" pathLength="1" d="M29 32h30" style="--d:.45s"/><path class="sb-caret-a" d="M63 26v12"/>
+                  </svg></span>
+                  <span class="sb-k">Takes in</span>
+                  <span class="sb-v sb-req"><span class="sb-vh">“Get our new serum ready for the year-end campaign, in every market.”</span><span aria-hidden="true" data-sb-typed></span><span aria-hidden="true" class="sb-untyped" data-sb-untyped>“Get our new serum ready for the year-end campaign, in every market.”</span></span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <path class="sb-d sb-faint" pathLength="1" d="M14 32h68" style="--d:.05s"/>
+                    <circle class="sb-seq" cx="14" cy="32" r="7" style="--i:0"/><circle class="sb-seq" cx="37" cy="32" r="7" style="--i:1"/><circle class="sb-seq" cx="60" cy="32" r="7" style="--i:2"/><circle class="sb-seq" cx="83" cy="32" r="7" style="--i:3"/>
+                    <circle class="sb-d" pathLength="1" cx="14" cy="32" r="7" style="--d:.1s"/><circle class="sb-d" pathLength="1" cx="37" cy="32" r="7" style="--d:.2s"/><circle class="sb-d" pathLength="1" cx="60" cy="32" r="7" style="--d:.3s"/><circle class="sb-d" pathLength="1" cx="83" cy="32" r="7" style="--d:.4s"/>
+                  </svg></span>
+                  <span class="sb-k">Makes</span>
+                  <span class="sb-v">It runs the tools above, one after another. It works through Claude.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d sb-faint" pathLength="1" x="34" y="6" width="36" height="42" rx="2" style="--d:.05s"/>
+                    <rect class="sb-d sb-faint" pathLength="1" x="30" y="10" width="36" height="42" rx="2" style="--d:.15s"/>
+                    <rect class="sb-d" pathLength="1" x="26" y="14" width="36" height="44" rx="2" style="--d:.25s"/>
+                    <path class="sb-d" pathLength="1" d="M32 24h20M32 30h24M32 36h14" style="--d:.4s"/>
+                    <circle class="sb-liq" cx="62" cy="48" r="9"/><path class="sb-d sb-ink" pathLength="1" d="M58 48l3 3 5-6" style="--d:.7s"/>
+                  </svg></span>
+                  <span class="sb-k">Sends to</span>
+                  <span class="sb-v">Finished work, back to your team.</span>
+                </li>
+              </ol>
+            </article>
+
+            <!-- Our team -->
+            <article class="sb-entry" data-sb-entry="team" aria-labelledby="sb-h-team">
+              <p class="sb-label" id="sb-h-team">Our team</p>
+              <h3 class="sb-line">We run it with you. <span class="t-key">Every output is checked by a person.</span></h3>
+              <ol class="sb-flow">
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <path class="sb-d sb-faint" pathLength="1" d="M14 14h40M14 22h52M14 30h34M14 38h46M14 46h28" style="--d:.05s"/>
+                    <circle class="sb-d sb-hot" pathLength="1" cx="58" cy="30" r="13" style="--d:.3s"/><path class="sb-d sb-hot" pathLength="1" d="M67.5 39.5 80 52" style="--d:.55s"/>
+                  </svg></span>
+                  <span class="sb-k">Audit and diagnose</span>
+                  <span class="sb-v">We look at your listings, images and AI visibility, and find the gaps.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <path class="sb-d sb-faint" pathLength="1" d="M8 56h82M8 56V8" style="--d:.05s"/>
+                    <path class="sb-d sb-hot" pathLength="1" d="M14 48 34 38l18 6 30-28" style="--d:.25s"/><path class="sb-d sb-hot" pathLength="1" d="M74 16h8v8" style="--d:.75s"/>
+                    <circle class="sb-pop sb-fill-gold" cx="34" cy="38" r="3" style="--d:.45s"/><circle class="sb-pop sb-fill-gold" cx="52" cy="44" r="3" style="--d:.6s"/>
+                  </svg></span>
+                  <span class="sb-k">Insights and strategy</span>
+                  <span class="sb-v">We decide what to fix first and plan the work with you.</span>
+                </li>
+                <li class="sb-step">
+                  <span class="sb-art" aria-hidden="true"><svg viewBox="0 0 96 64">
+                    <rect class="sb-d" pathLength="1" x="10" y="10" width="40" height="44" rx="2" style="--d:.05s"/><path class="sb-d" pathLength="1" d="M17 20h26M17 27h20M17 34h24" style="--d:.2s"/>
+                    <circle class="sb-d sb-hot" pathLength="1" cx="72" cy="22" r="7" style="--d:.4s"/><path class="sb-d sb-hot" pathLength="1" d="M60 46c0-8 5.5-13 12-13s12 5 12 13" style="--d:.55s"/>
+                    <circle class="sb-liq" cx="48" cy="50" r="8"/><path class="sb-d sb-ink" pathLength="1" d="M44.5 50l2.5 2.5 4.5-5" style="--d:.85s"/>
+                  </svg></span>
+                  <span class="sb-k">Build and deploy</span>
+                  <span class="sb-v">We run the tools, check every output by hand, then publish.</span>
+                </li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</section>
+
+<section class="sec" id="team" aria-labelledby="team-t">
+  <div class="wrap team">
+    <div class="head">
+      <h2 class="t-title" id="team-t">Run by our team. Checked by people.</h2>
+      <p class="t-lead">Rather have it done for you? Our team runs the platform for you, from the first audit to launch day.</p>
+      <div class="seal">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="12.5" stroke-dasharray="1.5 2.5"/><path d="M12 18.5l4 4 8-9"/></svg>
+        <p>AI does the heavy lifting. A person checks every output before it ships, so the work stays accurate and on brand.</p>
+      </div>
+    </div>
+    <div class="route">
+      <div class="rail" aria-hidden="true"><i></i></div>
+      <div class="stop">
+        <span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6"/><path d="M14 14l5 5"/></svg></span>
+        <div><h3>Audit and diagnose</h3><p>Where your pages, images and AI visibility stand today, market by market.</p></div>
+      </div>
+      <div class="stop">
+        <span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 18l5-6 4 3 7-9"/><path d="M14 6h5v5"/></svg></span>
+        <div><h3>Insights and strategy</h3><p>What to fix first, and what to make for the next campaign.</p></div>
+      </div>
+      <div class="stop">
+        <span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l2.6 5.6 6 .7-4.5 4.1 1.2 6L11 15.4 5.7 18.4l1.2-6L2.4 8.3l6-.7z"/></svg></span>
+        <div><h3>Build and deploy</h3><p>The work made with our tools, checked by a person, and put live.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
+    <nav aria-label="Footer">
+      <a href="#funding">Funding</a><a href="#customers">Customers</a><a href="#products">Products</a><a href="#team">Our team</a>
+    </nav>
+    <p>AI tools for commerce. © 2026 Ai-ssistance LLC</p>
+  </div>
+</footer>
+
+<script src="map-data.js"></script>
+<script>
+{
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* Nav: border on scroll, active section, phone menu */
+  const nav = $('#nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const menuBtn = $('#menu-btn'), sheet = $('#sheet');
+  const setMenu = open => { menuBtn.setAttribute('aria-expanded', open); sheet.hidden = !open; };
+  menuBtn.addEventListener('click', () => setMenu(sheet.hidden));
+  $$('a', sheet).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  const navLinks = $$('.links a');
+  const secObs = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['top', 'funding', 'customers', 'products', 'team'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+
+  /* Hero film: chapters, play/pause, full screen, pause off screen */
+  const v = $('#film'), playBtn = $('#play'), ico = $('#play-ico'), chaps = $$('.chap');
+  const starts = chaps.map(c => +c.dataset.t);
+  let userPaused = RM;
+  const PAUSE = '<path d="M3 1.5h2.6v11H3zM8.4 1.5H11v11H8.4z" fill="currentColor"/>';
+  const PLAY = '<path d="M3 1.2l10 5.8-10 5.8z" fill="currentColor"/>';
+  const syncBtn = () => { const p = v.paused; ico.innerHTML = p ? PLAY : PAUSE; playBtn.setAttribute('aria-label', p ? 'Play film' : 'Pause film'); };
+  const tryPlay = () => { const p = v.play(); if (p) p.catch(() => {}); };
+  v.addEventListener('play', syncBtn); v.addEventListener('pause', syncBtn);
+  /* phones play the 4:5 cut; both cuts share one timeline, so the place and the chapter bar carry over on a switch */
+  const narrow = matchMedia('(max-width: 719px)');
+  const pickCut = () => {
+    const src = narrow.matches ? 'media/hero-film-mobile.mp4' : 'media/hero-film.mp4';
+    if (v.getAttribute('src') === src) return;
+    const t = v.currentTime || 0, wasPlaying = !v.paused;
+    v.poster = narrow.matches ? 'media/hero-poster-mobile.jpg' : 'media/hero-poster.jpg';
+    v.setAttribute('src', src);
+    if (t) v.addEventListener('loadedmetadata', () => { v.currentTime = t; }, { once: true });
+    if (wasPlaying) tryPlay();
+  };
+  pickCut(); narrow.addEventListener('change', pickCut);
+  playBtn.addEventListener('click', () => { if (v.paused) { userPaused = false; tryPlay(); } else { userPaused = true; v.pause(); } });
+  chaps.forEach((c, i) => c.addEventListener('click', () => { v.currentTime = starts[i] + .05; userPaused = false; tryPlay(); }));
+  $('#full').addEventListener('click', () => { const f = v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen; if (f) try { const r = f.call(v); if (r && r.catch) r.catch(() => {}); } catch (e) {} });
+  const tickFilm = () => {
+    const t = v.currentTime || 0, d = v.duration || 64;
+    chaps.forEach((c, i) => {
+      const a = starts[i], b = starts[i + 1] ?? d;
+      const p = Math.max(0, Math.min(1, (t - a) / (b - a)));
+      c.style.setProperty('--p', p.toFixed(4));
+      c.classList.toggle('on', t >= a && t < b);
+    });
+    requestAnimationFrame(tickFilm);
+  };
+  requestAnimationFrame(tickFilm);
+  const heroObs = new IntersectionObserver(([e]) => { if (e.isIntersecting && !userPaused) tryPlay(); else if (!e.isIntersecting) v.pause(); }, { threshold: .25 });
+  heroObs.observe(v);
+  if (!RM) { v.preload = 'auto'; tryPlay(); }
+  syncBtn();
+
+  /* Map of the five pilot markets, from the film's coastlines */
+  {
+    const svg = $('#map-svg'), NS = 'http://www.w3.org/2000/svg';
+    const open = new Set(['india', 'main']);
+    const keep = Object.entries(LAND).filter(([k]) => k !== 'india');
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, d = '';
+    for (const [k, P] of keep) {
+      const pts = chaikin(P.map(pr), !open.has(k));
+      pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+      d += 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (open.has(k) ? '' : 'Z');
+    }
+    const pad = 40;
+    svg.setAttribute('viewBox', `${(x0 - pad).toFixed(0)} ${(y0 - pad).toFixed(0)} ${(x1 - x0 + pad * 2).toFixed(0)} ${(y1 - y0 + pad * 2).toFixed(0)}`);
+    const pins = [
+      ['Thailand', 'TH', [100.5, 13.75], 'l'], ['Philippines', 'PH', [120.98, 14.6], 'l'],
+      ['Malaysia', 'MY', [101.7, 3.15], 'l'], ['Singapore', 'SG', [103.85, 1.3], 'r'], ['Indonesia', 'ID', [106.85, -6.2], 'r']
+    ];
+    let html = `<defs><radialGradient id="pinglow"><stop offset="0" stop-color="#f3dc93" stop-opacity=".55"/><stop offset="1" stop-color="#e0c676" stop-opacity="0"/></radialGradient></defs><path class="coast" d="${d}"/>`;
+    pins.forEach(([name, code, ll, side], i) => {
+      const [x, y] = pr(ll), dx = side === 'r' ? 26 : -26, anchor = side === 'r' ? 'start' : 'end';
+      html += `<g class="pin" style="--d:${(i * .9).toFixed(1)}s"><circle class="g" cx="${x}" cy="${y}" r="46"/><circle class="h" cx="${x}" cy="${y}" r="12"/><circle class="c" cx="${x}" cy="${y}" r="7"/>` +
+        `<text x="${x + dx}" y="${y - 4}" text-anchor="${anchor}">${name}</text><text class="sub" x="${x + dx}" y="${y + 26}" text-anchor="${anchor}">${code}</text></g>`;
+    });
+    svg.innerHTML = html;
+    /* keep labels about 15px on screen at any width: one user unit = vbW / clientWidth */
+    const vbW = x1 - x0 + pad * 2;
+    const fit = () => {
+      const u = vbW / Math.max(1, svg.clientWidth);
+      svg.style.setProperty('--u', u.toFixed(3) + 'px');
+      svg.querySelectorAll('.pin').forEach(g => {
+        const c = g.querySelector('.c'), [t1, t2] = g.querySelectorAll('text');
+        const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'), r = t1.getAttribute('text-anchor') === 'start' ? 1 : -1;
+        [t1, t2].forEach(t => t.setAttribute('x', x + r * 14 * u));
+        t1.setAttribute('y', y - 2 * u); t2.setAttribute('y', y + 13 * u);
+        c.setAttribute('r', 3.5 * u); g.querySelector('.h').setAttribute('r', 6 * u); g.querySelector('.g').setAttribute('r', 24 * u);
+      });
+    };
+    const mapRO = new ResizeObserver(fit); mapRO.observe(svg);
+  }
+
+  /* Ledger chips highlight the confirming line in the source */
+  {
+    const chips = $$('#ledger button'), clips = { ustda: $('#src-ustda'), bt: $('#src-bt') };
+    const light = (src, q, scroll) => {
+      chips.forEach(c => c.classList.toggle('on', c.dataset.src === src && c.dataset.q === q));
+      Object.entries(clips).forEach(([k, el]) => {
+        el.classList.toggle('lit', k === src);
+        $$('mark', el).forEach(m => { m.classList.remove('hl'); });
+      });
+      const marks = $$(`mark[data-q="${q}"]`, clips[src]);
+      void clips[src].offsetWidth;
+      marks.forEach(m => m.classList.add('hl'));
+      if (scroll) {
+        const r = marks[0] ? marks[0].getBoundingClientRect() : clips[src].getBoundingClientRect();
+        if (r.top < 80 || r.bottom > innerHeight - 40) (marks[0] || clips[src]).scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+      }
+    };
+    chips.forEach(c => c.addEventListener('click', () => light(c.dataset.src, c.dataset.q, true)));
+    /* first time the record comes into view, show one confirmed claim */
+    const recObs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!chips.some(c => c.classList.contains('on'))) light('ustda', 'lead', false); recObs.disconnect(); } }, { threshold: .35 });
+    recObs.observe($('#src-ustda'));
+  }
+
+  /* Customer ticker */
+  const LOGOS = [["Samsung","samsung.png"],["Nestlé","nestle.png"],["P&G","p-g.png"],["Panasonic","panasonic.png"],["Mars","mars.png"],["Ralph Lauren","ralph-lauren.png"],["Häfele","hafele.png"],["Oakley","oakley.png"],["Amore Pacific","amore-pacific.png"],["Decathlon","decathlon.png"],["Galderma","galderma.png"],["Bioré","biore.png"],["Cetaphil","cetaphil.png"],["Jergens","jergens.png"],["Boots","boots.png"],["Suntory","suntory.png"],["Kohler","kohler.png"],["Kellogg’s","kelloggs.png"],["Electrolux","electrolux.png"],["Curél","curel.png"],["Wrigley","wrigley.png"],["Blackmores","blackmores.png"],["Lotus’s","lotuss.png"],["Makro","makro.png"],["Michelin","michelin.png"],["Nivea","nivea.png"],["Alastin","alastin.png"],["Restylane","restylane.png"],["Eucerin","eucerin.png"],["Supersports","supersports.png"],["Unicharm","unicharm.png"],["Pigeon","pigeon.png"],["Ray-Ban","ray-ban.png"],["Royal Canin","royal-canin.png"],["Benzac","benzac.png"],["Pure Form","pure-form.png"],["Rojukiss","rojukiss.png"],["Konvy","konvy.png"]];
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cells = list => list.map(([n, f]) => `<div class="cell"><img src="media/logos/${f}" alt="${esc(n)}" loading="lazy"></div>`).join('');
+  const fill = (el, list) => { el.innerHTML = `<div>${cells(list)}</div><div aria-hidden="true">${cells(list)}</div>`; $$('[aria-hidden] img', el).forEach(i => i.alt = ''); };
+  fill($('#row-a'), LOGOS.slice(0, 19)); fill($('#row-b'), LOGOS.slice(19));
+  const ticker = $('#ticker'), tickBtn = $('#tick-btn');
+  let tickPaused = false;
+  tickBtn.addEventListener('click', () => { tickPaused = !tickPaused; ticker.classList.toggle('paused', tickPaused); tickBtn.textContent = tickPaused ? 'Play' : 'Pause'; });
+  if (RM) tickBtn.hidden = true;
+  new IntersectionObserver(([e]) => ticker.classList.toggle('paused', tickPaused || !e.isIntersecting)).observe(ticker);
+
+  /* Showcase switch (review only) */
+  const segBtns = $$('.seg button');
+  const show = id => {
+    segBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.sc === id));
+    segBtns.forEach(b => { const s = document.getElementById(b.dataset.sc); if (!s) return; const on = b.dataset.sc === id; if (s.hidden === on) { s.hidden = !on; if (on) s.dispatchEvent(new Event('sc:show')); } });
+    try { localStorage.setItem('aiss-hifi-showcase', id); } catch (e) {}
+  };
+  segBtns.forEach(b => b.addEventListener('click', () => { show(b.dataset.sc); history.replaceState(null, '', '#design-' + (b.dataset.sc === 'the-system' ? 'b' : 'a')); }));
+  let start = 'slow-motion';
+  try { start = localStorage.getItem('aiss-hifi-showcase') || start; } catch (e) {}
+  if (location.hash === '#design-b') start = 'the-system';
+  if (location.hash === '#design-a') start = 'slow-motion';
+  $$('#products .sc').forEach(s => s.hidden = true);
+  /* the showcase scripts load after this one, so switch once they have bound their listeners */
+  addEventListener('DOMContentLoaded', () => {
+    show(start);
+    if (/^#design-[ab]$/.test(location.hash)) requestAnimationFrame(() => document.getElementById('products').scrollIntoView());
+  });
+  addEventListener('hashchange', () => { if (location.hash === '#design-b') show('the-system'); if (location.hash === '#design-a') show('slow-motion'); });
+}
+</script>
+<script src="showcase-a.js"></script>
+<script src="showcase-b.js"></script>
+</body>
+</html>
