@@ -1,0 +1,1619 @@
+/* Showcase F · Slow motion, real.
+   One gold-line drawing, pinned beside nine text steps in four groups, replays the hero
+   film slowly. The drawing is a pure function of a progress value p (-1 … 8): p = k means
+   step k is finished. Scroll sets the target p; a small lerp in rAF glides the drawn p
+   toward it, so scrubbing back plays every transformation in reverse.
+   The object travels (step numbers in brackets):
+     Know your brand: bottle + brand sheet [0] → the look folds into a chip and the sheet
+       becomes the voice card [1];
+     Make the content: the card folds into the chip as the label unspools into pages [2] →
+       the page's picture frame becomes formats and a campaign set fed by an offer sheet [3]
+       → the frames regroup into a product swap and three feature cards [4] → film cells
+       and feeds [5];
+     Get found by AI: the cells fold into AI answers [6] → the answers become research
+       sources, an article and your site [7];
+     Ask for it: everything becomes the agent's tool tiles [8].
+   A slim rail of the four groups sits under the drawing; each group button jumps there.
+   Reduced motion: no scrubbing, no loops; each step gets its finished drawing, still. */
+{
+  const NS = 'http://www.w3.org/2000/svg';
+  // Sample brand palette for "your brand" (content, not site styling).
+  const SW = ['#F4EEE4', '#E4D8C6', '#C9B29A', '#B9C2AE', '#B39363', '#2B2722'];
+
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = (x) => x * x * x * (x * (x * 6 - 15) + 10);
+  const es = (p, a, b) => ease(seg(p, a, b));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const R = (x, y, w, h) => ({ x, y, w, h });
+  const lr = (A, B, t) => (t <= 0 ? A : t >= 1 ? B : R(lerp(A.x, B.x, t), lerp(A.y, B.y, t), lerp(A.w, B.w, t), lerp(A.h, B.h, t)));
+  const f = (n) => Math.round(n * 10) / 10;
+
+  function rrd(r, rad) {
+    const { x, y, w, h } = r;
+    if (w < 0.5 || h < 0.5) return `M${f(x)} ${f(y)}h.1`;
+    const q = Math.max(0, Math.min(rad, w / 2, h / 2));
+    return `M${f(x + q)} ${f(y)}H${f(x + w - q)}A${f(q)} ${f(q)} 0 0 1 ${f(x + w)} ${f(y + q)}V${f(y + h - q)}A${f(q)} ${f(q)} 0 0 1 ${f(x + w - q)} ${f(y + h)}H${f(x + q)}A${f(q)} ${f(q)} 0 0 1 ${f(x)} ${f(y + h - q)}V${f(y + q)}A${f(q)} ${f(q)} 0 0 1 ${f(x + q)} ${f(y)}Z`;
+  }
+  const circ = (cx, cy, r) => `M${f(cx - r)} ${f(cy)}A${f(r)} ${f(r)} 0 1 1 ${f(cx + r)} ${f(cy)}A${f(r)} ${f(r)} 0 1 1 ${f(cx - r)} ${f(cy)}Z`;
+  const hl = (x1, y, x2) => `M${f(x1)} ${f(y)}H${f(Math.max(x1 + 0.1, x2))}`;
+
+  /* The serum bottle, by centre x, base y and height. */
+  function bottle(cx, by, h) {
+    const capW = 0.27 * h, capH = 0.27 * h, colW = 0.33 * h, colH = 0.035 * h, bW = 0.44 * h;
+    const top = by - h, cb = top + capH, bt = cb + colH, bx = cx - bW / 2;
+    const rs = 0.1 * h, rb = 0.045 * h;
+    const body = `M${f(bx + rs)} ${f(bt)}H${f(bx + bW - rs)}A${f(rs)} ${f(rs)} 0 0 1 ${f(bx + bW)} ${f(bt + rs)}V${f(by - rb)}A${f(rb)} ${f(rb)} 0 0 1 ${f(bx + bW - rb)} ${f(by)}H${f(bx + rb)}A${f(rb)} ${f(rb)} 0 0 1 ${f(bx)} ${f(by - rb)}V${f(bt + rs)}A${f(rs)} ${f(rs)} 0 0 1 ${f(bx + rs)} ${f(bt)}Z`;
+    const lw = 0.3 * h, lh = 0.24 * h;
+    const label = R(cx - lw / 2, bt + (by - bt) * 0.36, lw, lh);
+    return {
+      cx, by, h, top, bW,
+      cap: rrd(R(cx - capW / 2, top, capW, capH), 0.03 * h),
+      collar: rrd(R(cx - colW / 2, cb, colW, colH), 0.01 * h),
+      body, label,
+      labelD: rrd(label, 0.012 * h),
+      shine: `M${f(bx + 0.055 * h)} ${f(bt + 0.12 * h)}V${f(by - 0.13 * h)}`,
+      grain: `M${f(cx - 0.055 * h)} ${f(top + 0.05 * h)}V${f(cb - 0.04 * h)}M${f(cx + 0.07 * h)} ${f(top + 0.08 * h)}V${f(cb - 0.06 * h)}`,
+      mark: { cx, cy: label.y + lh * 0.32, r: 0.036 * h },
+      l1: hl(cx - 0.09 * h, label.y + lh * 0.66, cx + 0.09 * h),
+      l2: hl(cx - 0.055 * h, label.y + lh * 0.82, cx + 0.055 * h),
+    };
+  }
+  const miniBottle = (b) => b.cap + b.collar + b.body + b.labelD;
+  function leaf(cx, cy, r) {
+    const a = r * 0.6;
+    return `M${f(cx)} ${f(cy + a)}C${f(cx - a * 0.95)} ${f(cy + a * 0.2)} ${f(cx - a * 0.7)} ${f(cy - a * 0.75)} ${f(cx)} ${f(cy - a)}C${f(cx + a * 0.7)} ${f(cy - a * 0.75)} ${f(cx + a * 0.95)} ${f(cy + a * 0.2)} ${f(cx)} ${f(cy + a)}ZM${f(cx)} ${f(cy + a * 0.95)}V${f(cy - a * 0.4)}`;
+  }
+  /* Where a bottle sits inside a frame: centred in tall frames, left in wide ones. */
+  function fit(r, scale = 1) {
+    const ar = r.w / Math.max(1, r.h);
+    const wide = seg(ar, 1.4, 1.9);
+    const hC = Math.min(r.h * 0.66, r.w * 1.25), hW = r.h * 0.8;
+    const h = lerp(hC, hW, wide) * scale;
+    const cx = lerp(r.x + r.w / 2, r.x + Math.min(r.w * 0.27, r.h * 0.75), wide);
+    const by = lerp(r.y + r.h / 2 + hC / 2 + r.h * 0.04, r.y + r.h * 0.9, wide);
+    return { cx, by, h };
+  }
+  const lb = (A, B, t) => ({ cx: lerp(A.cx, B.cx, t), by: lerp(A.by, B.by, t), h: lerp(A.h, B.h, t) });
+
+  /* Text measuring for wrapping and tag boxes (font sizes are in SVG units). */
+  const mctx = document.createElement('canvas').getContext('2d');
+  function tw(str, fs, font, ls = 0) {
+    mctx.font = font.replace('#', fs + 'px');
+    return mctx.measureText(str).width + ls * fs * str.length;
+  }
+  const FONT = {
+    mono: '500 # "Geist Mono", ui-monospace, monospace',
+    jost: '300 # Jost, system-ui, sans-serif',
+    inter: '400 # Inter, system-ui, sans-serif',
+  };
+
+  /* Cached DOM writes */
+  class N {
+    constructor(e) { this.e = e; this.c = Object.create(null); this.v = true; }
+    set(k, v) { if (this.c[k] !== v) { this.c[k] = v; this.e.setAttribute(k, v); } return this; }
+    op(v) {
+      v = v <= 0.004 ? 0 : v >= 0.996 ? 1 : Math.round(v * 250) / 250;
+      if (v === 0) { if (this.v) { this.v = false; this.e.style.visibility = 'hidden'; } return false; }
+      if (!this.v) { this.v = true; this.e.style.visibility = ''; }
+      this.set('opacity', v);
+      return true;
+    }
+  }
+  function mk(tag, parent, attrs, cls) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* A stroke with an optional glow copy underneath (a wider, faint duplicate). */
+  class S {
+    constructor(cl, cls = '', glow = true, paint = null) {
+      this.m = new N(mk('path', cl.main, { pathLength: 1 }, 'sf-s ' + cls));
+      if (paint) this.m.set('stroke', paint);
+      this.g = glow ? new N(mk('path', cl.glow, { pathLength: 1 }, 'sf-g ' + (typeof glow === 'string' ? glow : ''))) : null;
+      this.da = '';
+    }
+    d(v) { this.m.set('d', v); if (this.g) this.g.set('d', v); return this; }
+    draw(a, b = null) {
+      if (b === null) { b = a; a = 0; }
+      let da, off;
+      if (a <= 0.0005 && b >= 0.9995) { da = 'none'; off = '0'; }
+      else { da = `${(b - a).toFixed(4)} 3`; off = (-a).toFixed(4); }
+      this.m.set('stroke-dasharray', da).set('stroke-dashoffset', off);
+      if (this.g) this.g.set('stroke-dasharray', da).set('stroke-dashoffset', off);
+      return this;
+    }
+    op(v, a = 0, b = 1) {
+      if (b - a < 0.0008) v = 0;
+      const on = this.m.op(v);
+      if (this.g) this.g.op(v);
+      if (on) this.draw(a, b);
+      return on;
+    }
+    paint(v) { this.m.set('stroke', v); return this; }
+  }
+
+  /* ───────────────────────── layout constants (viewBox 0 0 1000 1000) ───────────────────────── */
+  const B0 = { cx: 250, by: 800, h: 540 };
+  const SHEET = R(440, 210, 500, 590);
+  const CHIP = R(40, 40, 360, 60);
+  const SWS = (i) => R(468 + i * 76.8, 332, 64, 64);
+  const SWC = (i) => R(124 + i * 28, 59, 22, 22);
+  const RING0 = { cx: 802, cy: 506, r: 48 }, RINGC = { cx: 308, cy: 70, r: 13 };
+  const PHOTO = (i) => R(468 + i * 86, 664, 76, 95);
+  const TONES = ['Calm', 'Clear', 'Warm'];
+  const SUBV = ['SERUMS', 'TH', 'VN'];
+  const VLINE = 'Calm skin, all day.';
+  // a small wave: the voice mark (in the chip and on the voice card)
+  function wave(x0, x1, cy, amp, ph = 0, n = 48, fan = null) {
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = lerp(x0, x1, t);
+      const env = Math.sin(Math.PI * Math.min(1, t * 1.15));
+      let y = cy + amp * env * Math.sin(t * Math.PI * 3.2 + ph) * (0.55 + 0.45 * Math.sin(t * 5.1 + ph * 0.7));
+      if (fan) y = lerp(y, fan, ease(seg(t, 0.62, 1)));
+      d += (i ? 'L' : 'M') + f(x) + ' ' + f(y);
+    }
+    return d;
+  }
+
+  const PW = 420, PH = 460;
+  const PC = R(290, 250, PW, PH);
+  const PSLOT = (i) => R(480 - 88 * i, 420 - 72 * i, PW, PH);
+  const PAGES = [['EN', 'YOUR SITE'], ['TH', 'LAZADA'], ['VI', 'SHOPEE'], ['ID', 'TOKOPEDIA'], ['MS', 'LAZADA']];
+  const TITLES = [[168, 110], [150, 132], [172, 90], [160, 140], [166, 120]];
+  const pfr = (r) => R(r.x + r.w * 0.057, r.y + r.h * 0.191, r.w * 0.4, r.h * 0.4565);
+
+  // Image Studio: three sizes on top; below, a campaign set (frame 3 in front, frame 4 at the back)
+  // fed by an offer sheet.
+  const RATIO = [1, 4 / 5, 9 / 16, 16 / 9, 16 / 9];
+  const RLAB = [['1:1', 'SQUARE'], ['4:5', 'FEED'], ['9:16', 'STORY'], ['16:9', 'CAMPAIGN FRAMES'], ['', '']];
+  const TINT = [3, 1, 2, 0, 4];
+  const CR = RATIO.map((r) => { const w = 300 * Math.sqrt(r), h = 300 / Math.sqrt(r); return R(500 - w / 2, 480 - h / 2, w, h); });
+  const SLOT = [R(586, 170, 300, 300), R(326, 170, 240, 300), R(137, 170, 169, 300), R(114, 590, 330, 186), R(162, 554, 330, 186)];
+  const GHOST = R(138, 572, 330, 186);
+  const SHEET2 = R(540, 548, 346, 258);
+  const OFFY = (i) => 664 + i * 50;
+  const OFFTO = [[492, 606], [468, 672], [444, 738]];
+  const WIN = (k) => [k * 0.13, k * 0.13 + 0.32];
+
+  // Mini Apps: product swap (any banner → your product), then three feature cards
+  const MSLOT = [R(646, 548, 248, 236), R(376, 548, 248, 236), R(106, 548, 248, 236), R(530, 190, 360, 203), R(110, 190, 360, 203)];
+  const MORD = [4, 3, 2, 1, 0];
+  const HK = 3; // the frame that carries your product from Mini Apps on
+
+  const CELLOF = [3, 1, 0, 2, 4];
+  const CELL = (j) => R(63 + j * 178, 246, 162, 128);
+  const FEED = [R(168, 500, 180, 320), R(400, 470, 200, 356), R(652, 500, 180, 320)];
+  const FROT = [-7, 0, 7];
+  const FCAP = ['STORY', 'FEED', 'SHOP'];
+
+  const PILL = R(150, 140, 700, 72);
+  const ROW = (j) => R(230, 248 + j * 104, 640, 92);
+  const NAMES = ['CHATGPT', 'GEMINI', 'PERPLEXITY', 'CLAUDE', 'COPILOT'];
+  const LINES = [[460, 300], [420, 360], [500, 260], [440, 330], [480, 220]];
+  const HIT = [{ a: 90, k: 'y' }, { a: 160, k: 'c' }, { a: 0, k: 'y' }, { a: 150, k: 'y' }, null];
+
+  // Content Engine: research sources, the article, your site
+  const CSLOT = (j) => (j < 3 ? R(150 + j * 245, 290, 225, 96) : j === 3 ? R(150, 452, 720, 208) : R(150, 730, 720, 120));
+  const PLAT = ['WORDPRESS', 'GHOST', 'MEDIUM'];
+
+  const TILE = (j) => R(110 + j * 160, 530, 140, 140);
+  const TCAP = ['BRAND', 'PDP', 'IMAGE', 'VIDEO', 'RANK'];
+  const REQ = 'Get our new serum ready for the Christmas campaign, in every market.';
+
+  function symbol(i, cx, cy, r) {
+    if (i === 0) return circ(cx, cy, r) + circ(cx, cy, r * 0.38);
+    if (i === 1) { const a = r, b = r * 0.22; return `M${f(cx)} ${f(cy - a)}Q${f(cx + b)} ${f(cy - b)} ${f(cx + a)} ${f(cy)}Q${f(cx + b)} ${f(cy + b)} ${f(cx)} ${f(cy + a)}Q${f(cx - b)} ${f(cy + b)} ${f(cx - a)} ${f(cy)}Q${f(cx - b)} ${f(cy - b)} ${f(cx)} ${f(cy - a)}Z`; }
+    if (i === 2) { let d = ''; for (let k = 0; k < 6; k++) { const an = (Math.PI / 3) * k - Math.PI / 2; d += (k ? 'L' : 'M') + f(cx + r * Math.cos(an)) + ' ' + f(cy + r * Math.sin(an)); } return d + 'Z' + `M${f(cx)} ${f(cy - r * 0.45)}V${f(cy + r * 0.45)}`; }
+    if (i === 3) return `M${f(cx)} ${f(cy - r)}L${f(cx + r)} ${f(cy)}L${f(cx)} ${f(cy + r)}L${f(cx - r)} ${f(cy)}Z` + circ(cx, cy, r * 0.3);
+    return `M${f(cx)} ${f(cy - r)}L${f(cx + r * 0.95)} ${f(cy + r * 0.72)}H${f(cx - r * 0.95)}Z`;
+  }
+
+  /* ───────────────────────── the scene ───────────────────────── */
+  let SID = 0;
+  function Scene(svg) {
+    const uid = ++SID;
+    svg.textContent = '';
+    const defs = mk('defs', svg);
+    const stop = (g, o, c, a = 1) => mk('stop', g, { offset: o, style: `stop-color:${c};stop-opacity:${a}` });
+    const gid = (n) => `sf-${n}-${uid}`;
+    const url = (n) => `url(#${gid(n)})`;
+
+    const sheen = mk('linearGradient', defs, { id: gid('sh'), gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 1000, y2: 1000 });
+    stop(sheen, 0, 'var(--gold)');
+    const shS = [stop(sheen, 0, 'var(--gold)'), stop(sheen, 0, '#fff4d6'), stop(sheen, 0, 'var(--gold)')];
+    stop(sheen, 1, 'var(--gold)');
+    const lq = mk('linearGradient', defs, { id: gid('lq'), x1: 0, y1: 0, x2: 0, y2: 1 });
+    stop(lq, 0, 'var(--gold-hi)'); stop(lq, 0.5, 'var(--gold)'); stop(lq, 1, 'var(--gold-deep)');
+    const lqh = mk('linearGradient', defs, { id: gid('lqh'), gradientUnits: 'userSpaceOnUse', x1: 230, y1: 0, x2: 870, y2: 0 });
+    stop(lqh, 0, 'var(--gold-deep)'); stop(lqh, 0.6, 'var(--gold)'); stop(lqh, 1, 'var(--gold-hi)');
+    SW.forEach((c, i) => { const g = mk('linearGradient', defs, { id: gid('t' + i), x1: 0, y1: 0, x2: 0.4, y2: 1 }); stop(g, 0, c, 0.5); stop(g, 1, c, 0.06); });
+    const lt = mk('radialGradient', defs, { id: gid('lt') });
+    stop(lt, 0, 'var(--gold-hi)', 0.3); stop(lt, 0.55, 'var(--gold)', 0.08); stop(lt, 1, 'var(--gold)', 0);
+    const fade = mk('linearGradient', defs, { id: gid('fd'), gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 1000, y2: 0 });
+    stop(fade, 0, 'var(--gold)', 0); stop(fade, 0.12, 'var(--gold)', 1); stop(fade, 0.88, 'var(--gold)', 1); stop(fade, 1, 'var(--gold)', 0);
+    const band = mk('linearGradient', defs, { id: gid('bd'), x1: 0, y1: 0, x2: 1, y2: 0 });
+    stop(band, 0, 'var(--gold-hi)', 0); stop(band, 0.5, 'var(--gold-hi)', 0.16); stop(band, 1, 'var(--gold-hi)', 0);
+    const bandW = mk('linearGradient', defs, { id: gid('bw'), x1: 0, y1: 0, x2: 1, y2: 0 });
+    stop(bandW, 0, 'var(--gold-hi)', 0); stop(bandW, 0.5, 'var(--gold-hi)', 0.055); stop(bandW, 1, 'var(--gold-hi)', 0);
+
+    const SH = url('sh');
+    const root = mk('g', svg);
+    const CL = (parent = root, cls) => { const g = mk('g', parent, null, cls); return { g, glow: mk('g', g), main: mk('g', g) }; };
+    const texts = [];
+    const T = (cl, str, cls, size, attrs) => { const n = new N(mk('text', cl.main || cl, attrs, cls)); n.e.textContent = str; n.size = size; texts.push(n); return n; };
+    const F = (cl, tag, attrs, cls) => new N(mk(tag, cl.main || cl, attrs, cls));
+
+    /* light sweep band (behind everything) */
+    const fx = mk('g', root, null, 'sf-fx');
+    const fxBand = new N(mk('rect', fx, { x: -260, y: -250, width: 260, height: 1500, fill: url('bw') }));
+
+    /* L0: brand sheet → chip */
+    const B = CL();
+    const bBorder = new S(B, '', true, SH);
+    const bDiv = new S(B, 'sf-hair', false);
+    const bCaps = [
+      T(B, 'YOUR BRAND', 'sf-cap sf-cap-g', 'cap', { x: 468, y: 252 }),
+      T(B, 'COLOUR', 'sf-cap', 'cap', { x: 468, y: 316 }),
+      T(B, 'TYPE', 'sf-cap', 'cap', { x: 468, y: 446 }),
+      T(B, 'LOGO', 'sf-cap', 'cap', { x: 754, y: 446 }),
+      T(B, 'JOST · LIGHT', 'sf-cap', 'cap', { x: 468, y: 596 }),
+      (() => { const n = T(B, 'PHOTO', 'sf-cap', 'cap', { x: 468, y: 648 }); const sp = mk('tspan', n.e, null, 'sf-long'); sp.textContent = ' STYLE'; return n; })(),
+      T(B, 'LAYOUT', 'sf-cap', 'cap', { x: 754, y: 648 }),
+    ];
+    const bVoiceCap = T(B, 'YOUR VOICE', 'sf-cap sf-cap-g', 'cap', { x: 468, y: 252 });
+    const cBorder = new S(B, '', true, SH);
+    const cWave = new S(B, '', false, SH);
+    const bSw = SW.map((c) => {
+      const g = mk('g', B.main, null, 'sf-hov sf-swatch');
+      const fill = new N(mk('rect', g, { fill: c }));
+      const ol = new N(mk('rect', g, null, 'sf-sw-ol'));
+      return { g: new N(g), fill, ol };
+    });
+    const bAa = new N(mk('text', B.main, null, 'sf-aa'));
+    bAa.e.textContent = 'Aa';
+    const bRing = new S(B, '', true, SH), bLeaf = new S(B, '', false, SH);
+    const bPh = [0, 1, 2].map(() => ({ fill: F(B, 'path', { fill: url('t1') }), light: F(B, 'circle', { fill: url('lt') }), ol: new S(B, 'sf-dim', false), bt: new S(B, 'sf-hair', false) }));
+    const bTpl = new S(B, 'sf-dim', false);
+
+    /* L0b voice card content (inside the brand sheet's frame) */
+    const VC = CL();
+    const vTone = TONES.map((w) => T(VC, w, 'sf-tone', 'tone'));
+    const vStr = [0, 1, 2].map((i) => new S(VC, i === 1 ? '' : 'sf-thread', i === 1, SH));
+    const vNode = [0, 1, 2].map(() => new S(VC, '', false, SH));
+    const vSub = SUBV.map((w) => T(VC, w, 'sf-cap', 'cap'));
+    const vDiv = new S(VC, 'sf-hair', false);
+    const vLine = T(VC, VLINE, 'sf-q', 'q', { x: 468 });
+    const vUnder = new S(VC, 'sf-hair', false);
+    const vScan = new S(VC, 'sf-glint', true, null);
+    const vPill = F(VC, 'path', { fill: url('lq') });
+    const vPillG = new S(VC, 'sf-hitglow', false);
+    const vVerd = T(VC, 'ON VOICE', 'sf-cap sf-hit-t', 'capS');
+
+    /* L0 threads (bottle label → sheet) */
+    const TH = CL();
+    const th0 = [0, 1, 2, 3, 4].map(() => new S(TH, 'sf-thread', true, SH));
+
+    /* L1 pages (back to front) */
+    const PG = [];
+    const pageRoot = mk('g', root);
+    for (let i = 4; i >= 0; i--) {
+      const cl = CL(pageRoot, i ? 'sf-hov sf-page sf-page-b' : 'sf-hov sf-page');
+      const pg = {
+        cl,
+        fill: F(cl, 'path', null, 'sf-page-fill'),
+        border: new S(cl, '', true, SH),
+        div: new S(cl, 'sf-hair', false),
+        code: T(cl, PAGES[i][0], 'sf-code', 'code'),
+        chan: T(cl, PAGES[i][1], 'sf-cap', 'cap'),
+        frame: i ? new S(cl, 'sf-dim', false) : null,
+        mb: i ? new S(cl, 'sf-dim', false) : null,
+        t: [new S(cl, 'sf-bart', false), new S(cl, 'sf-bart', false)],
+        dots: [0, 1, 2].map(() => F(cl, 'circle', { r: 4 }, 'sf-dot')),
+        bl: [0, 1, 2].map(() => new S(cl, 'sf-bar', false)),
+        ds: [0, 1, 2, 3].map(() => new S(cl, 'sf-bar', false)),
+      };
+      PG[i] = pg;
+    }
+
+    /* L2 frames → cells → rows → tiles */
+    const FR = [];
+    const frameRoot = mk('g', root);
+    for (let k = 0; k < 5; k++) {
+      const cl = CL(frameRoot);
+      FR[k] = {
+        cl,
+        bg: F(cl, 'path', null, 'sf-page-fill'),
+        tint: F(cl, 'path', { fill: url('t' + TINT[k]) }),
+        light: F(cl, 'circle', { fill: url('lt') }),
+        border: new S(cl, '', true, SH),
+        lit: new S(cl, 'sf-lit', 'sf-g-lit', null),
+        litFill: F(cl, 'path', { fill: url('lq') }),
+        mb: new S(cl, '', false, SH),
+        pod: new S(cl, 'sf-hair', false),
+        sw: F(cl, 'rect', { fill: SW[TINT[k]] }, 'sf-sw-mini'),
+        h1: new S(cl, 'sf-bart', false), h2: new S(cl, 'sf-bar', false), cta: new S(cl, 'sf-dim', false),
+        cap: (() => { const n = T(cl, '', 'sf-cap', 'cap'); n.e.textContent = ''; const a = mk('tspan', n.e, null, 'sf-cap-g'); a.textContent = RLAB[k][0]; const b = mk('tspan', n.e, null, 'sf-long'); b.textContent = '  ' + RLAB[k][1]; return n; })(),
+      };
+    }
+    // campaign set: frame 4 at the back, a middle copy, frame 3 in front
+    const GH = CL(frameRoot);
+    frameRoot.insertBefore(FR[4].cl.g, FR[3].cl.g);
+    frameRoot.insertBefore(GH.g, FR[3].cl.g);
+    const gh = {
+      bg: F(GH, 'path', null, 'sf-page-fill'), tint: F(GH, 'path', { fill: url('t' + TINT[1]) }),
+      border: new S(GH, '', true, SH), mb: new S(GH, '', false, SH), h1: new S(GH, 'sf-bart', false), h2: new S(GH, 'sf-bar', false), cta: new S(GH, 'sf-dim', false),
+    };
+    const TH2 = CL();
+    const th2 = [0, 1, 2, 3, 4].map(() => new S(TH2, 'sf-thread', true, SH));
+
+    /* L2b offer sheet → campaign set */
+    const CF = CL();
+    const cfFill = F(CF, 'path', null, 'sf-page-fill');
+    const cfBorder = new S(CF, '', true, SH);
+    const cfCap = T(CF, 'OFFER SHEET', 'sf-cap sf-cap-g', 'cap', { x: SHEET2.x + 24, y: SHEET2.y + 44 });
+    const cfDiv = new S(CF, 'sf-hair', false);
+    const cfRows = ['A', 'B', 'C'].map((l) => ({
+      l: T(CF, l, 'sf-code', 'code'), bar: new S(CF, 'sf-bar', false), bar2: new S(CF, 'sf-hair', false), sep: new S(CF, 'sf-hair', false),
+      th: new S(CF, 'sf-thread', true, SH), dot: F(CF, 'circle', { r: 5 }, 'sf-dot-hi'),
+    }));
+
+    /* L2c mini apps */
+    const MN = CL();
+    const mnCap1 = T(MN, 'PRODUCT SWAP', 'sf-cap sf-cap-g', 'cap', { x: 110, y: 164 });
+    const mnCap2 = T(MN, 'FEATURE CARDS', 'sf-cap sf-cap-g', 'cap', { x: 110, y: 524 });
+    const mnJar = F(MN, 'path', null, 'sf-dash');
+    const mnBtn = new S(MN, '', true, SH);
+    const mnBtnFill = F(MN, 'circle', { fill: url('lq') });
+    const mnArrow = new S(MN, 'sf-arrow', false);
+    const mnRing = new S(MN, 'sf-hair', false);
+    const mnCards = [0, 1, 2].map(() => ({
+      t: new S(MN, 'sf-bart', false), l: [0, 1, 2].map(() => new S(MN, 'sf-bar', false)),
+      sep: new S(MN, 'sf-hair', false), chk: new S(MN, 'sf-arrow', false), src: T(MN, 'SOURCE', 'sf-cap', 'capS'),
+    }));
+
+    /* L3 film strip + feeds */
+    const FM = CL();
+    const fmTop = new S(FM, 'sf-film', 'sf-g-film', url('fd'));
+    const fmBot = new S(FM, 'sf-film', 'sf-g-film', url('fd'));
+    const holes = [];
+    for (let i = 0; i < 25; i++) for (const y of [216, 392]) holes.push({ x: 13 + i * 40, y, n: F(FM, 'path', null, 'sf-hole') });
+    const FD = [0, 2, 1].map((j) => {
+      const outer = mk('g', root);
+      const cl = CL(outer);
+      const clip = mk('clipPath', defs, { id: gid('cf' + j) });
+      const clipR = new N(mk('path', clip));
+      const inner = mk('g', cl.main, { 'clip-path': `url(#${gid('cf' + j)})` });
+      return {
+        j, outer: new N(outer), cl, clipR,
+        fill: F(inner, 'path', null, 'sf-feed-fill'),
+        light: F(inner, 'circle', { fill: url('lt') }),
+        streak: F(inner, 'path', { fill: url('bd') }),
+        bokeh: [0, 1, 2, 3, 4].map(() => F(inner, 'circle', null, 'sf-bokeh')),
+        mb: j !== 1 ? new S(cl, '', false, SH) : null,
+        border: new S(cl, '', true, SH),
+        track: new S(cl, 'sf-hair', false),
+        prog: new S(cl, 'sf-prog', false, SH),
+        cap: T(cl, FCAP[j], 'sf-cap', 'cap', { 'text-anchor': 'middle' }),
+      };
+    });
+    FD.sort((a, b) => a.j - b.j);
+    const PHc = CL();
+    const phLine = new S(PHc, 'sf-ph', true, SH);
+    const phHead = F(PHc, 'path', null, 'sf-ph-head');
+
+    /* main bottle (drawn above pages, frames and feeds) */
+    const MB = CL();
+    const mbGlass = F(MB, 'path', null, 'sf-glass');
+    const mbCapFill = F(MB, 'path', { fill: url('lq') }, 'sf-capfill');
+    const mb = {
+      body: new S(MB, '', true, SH), collar: new S(MB, '', true, SH), cap: new S(MB, '', true, SH),
+      label: new S(MB, 'sf-dim', false), shine: new S(MB, 'sf-hair', false), grain: new S(MB, 'sf-hair', false),
+      mark: new S(MB, '', false, SH), l1: new S(MB, 'sf-dim', false), l2: new S(MB, 'sf-dim', false),
+    };
+
+    /* L4 rank */
+    const RK = CL();
+    const rkFill = F(RK, 'path', null, 'sf-page-fill');
+    const rkPill = new S(RK, '', true, SH);
+    const rkQ = T(RK, 'Best serum for humid weather?', 'sf-q', 'q', { 'text-anchor': 'middle' });
+    const rkWho = new S(RK, 'sf-dim', false);
+    const rkTrunk = new S(RK, 'sf-dim', false);
+    const rkGlint = new S(RK, 'sf-glint', true, null);
+    const rows = [0, 1, 2, 3, 4].map((j) => {
+      const h = HIT[j];
+      const r = {
+        br: new S(RK, 'sf-dim', false),
+        sym: new S(RK, '', true, SH),
+        name: T(RK, NAMES[j], 'sf-cap', 'cap'),
+        l1: new S(RK, 'sf-bar', false), l2: new S(RK, 'sf-bar', false),
+        res: T(RK, h && h.k === 'y' ? 'NAMED' : 'NOT NAMED', h && h.k === 'y' ? 'sf-cap sf-cap-g' : 'sf-cap', 'cap', { 'text-anchor': 'end' }),
+      };
+      if (h) {
+        r.pill = h.k === 'y' ? F(RK, 'path', { fill: url('lq') }, 'sf-hit') : F(RK, 'path', null, 'sf-comp');
+        r.pillG = h.k === 'y' ? new S(RK, 'sf-hitglow', false) : null;
+        r.ptxt = T(RK, h.k === 'y' ? 'YOUR BRAND' : 'OTHER BRAND', h.k === 'y' ? 'sf-cap sf-hit-t sf-long' : 'sf-cap sf-long', 'capS', { 'text-anchor': 'middle' });
+      }
+      return r;
+    });
+    const mCap = T(RK, 'NAMED IN 3 OF 5 ANSWERS', 'sf-cap sf-cap-g', 'cap', { x: 230, y: 806 });
+    const mTrack = new S(RK, 'sf-hair', false);
+    const mTicks = new S(RK, 'sf-hair', false);
+    const mFill = new S(RK, 'sf-meter', 'sf-g-meter', url('lqh'));
+    const mTag = new S(RK, 'sf-dim', false);
+    const mTagT = T(RK, 'ILLUSTRATION', 'sf-cap', 'capS', { 'text-anchor': 'end' });
+
+    /* L4b content engine */
+    const CE = CL();
+    const ceCaps = ['RESEARCH', 'WRITE', 'PUBLISH'].map((w) => T(CE, w, 'sf-cap sf-cap-g', 'cap', { x: 150 }));
+    const ceSpine = new S(CE, 'sf-dim', false);
+    const ceBack = new S(CE, 'sf-dim', false);
+    const ceGlint = new S(CE, 'sf-glint', true, null);
+    const ceChips = [0, 1, 2].map(() => ({ ic: new S(CE, '', false, SH), b1: new S(CE, 'sf-bar', false), b2: new S(CE, 'sf-hair', false) }));
+    const ceArt = { h: new S(CE, 'sf-bart', false), pic: new S(CE, 'sf-dim', false), mb: new S(CE, '', false, SH), l: [0, 1, 2, 3, 4].map(() => new S(CE, 'sf-bar', false)) };
+    const ceSite = T(CE, 'YOUR SITE', 'sf-cap sf-cap-g', 'cap');
+    const cePlat = PLAT.map((w) => T(CE, w, 'sf-cap', 'capS'));
+    const ceTick = new S(CE, 'sf-arrow', false);
+
+    /* L5 agent */
+    const AG = CL();
+    const agCapL = T(AG, 'YOUR TEAM', 'sf-cap sf-cap-g', 'cap');
+    const agCapR = T(AG, 'VIA CLAUDE', 'sf-cap', 'cap', { 'text-anchor': 'end' });
+    const agReq = new N(mk('text', AG.main, null, 'sf-req'));
+    const agLines = [0, 1, 2, 3, 4, 5].map(() => mk('tspan', agReq.e));
+    const agCaret = F(AG, 'rect', null, 'sf-caret');
+    const agSend = new S(AG, '', true, SH);
+    const agSendFill = F(AG, 'circle', { fill: url('lq') });
+    const agArrow = new S(AG, 'sf-arrow', false);
+    const agBus = new S(AG, 'sf-dim', false);
+    const agBusG = new S(AG, 'sf-glint', true, null);
+    const agLoop = new S(AG, 'sf-dim', false);
+    const agLoopG = new S(AG, 'sf-glint', true, null);
+    const agLoopCap = T(AG, 'FINISHED WORK, BACK TO YOUR TEAM', 'sf-cap', 'cap', { 'text-anchor': 'middle', x: 500, y: 822 });
+    const icons = [1, 2, 3, 4].map(() => new S(AG, '', false, SH));
+    const iconHi = new S(AG, 'sf-bart', false);
+    const tcap = TCAP.map((c) => T(AG, c, 'sf-cap', 'cap', { 'text-anchor': 'middle' }));
+
+    /* scale-dependent sizes */
+    let u = 2, fs = {}, reqWrap = [REQ], tagW = 0, reqLH = 40, boxH = 180, narrow = false;
+    function setScale(scale) {
+      u = 1 / Math.max(0.2, scale);
+      narrow = scale < 0.5;
+      svg.style.setProperty('--sf-u', u.toFixed(4));
+      svg.classList.toggle('sf-narrow', narrow);
+      fs = {
+        cap: Math.max(13 * u, 17), capS: Math.max(13 * u, 16), code: Math.max(15 * u, 24), tone: Math.max(13.5 * u, 26),
+        q: Math.max(13.5 * u, 21), req: Math.max(15.5 * u, 30), aa: 116, aaC: Math.max(15 * u, 24),
+      };
+      texts.forEach((n) => n.set('font-size', fs[n.size].toFixed(1)));
+      // the tool names sit under 140-wide tiles 160 apart; on the smallest stages IMAGE and VIDEO ran together,
+      // so close up their tracking until the widest fits in 148
+      const tcapW = Math.max(...TCAP.map((c) => tw(c, fs.cap, FONT.mono)));
+      const tcapLs = Math.max(0, Math.min(0.14, (148 - tcapW) / (fs.cap * 5)));
+      tcap.forEach((n) => { n.e.style.letterSpacing = tcapLs < 0.14 ? tcapLs.toFixed(3) + 'em' : ''; });
+      // wrap the request into lines that fit the prompt box; on the smallest stages (about 320px) it wraps
+      // to four lines, so step the type down until the box (96 + lines * 1.32 * size, from y 170) ends above
+      // the bus to the tools at y 485
+      const maxW = 620, words = REQ.split(' '), boxMax = 465 - 170;
+      const wrap = (size) => {
+        const out = [];
+        let line = '';
+        for (const w of words) {
+          const tryL = line ? line + ' ' + w : w;
+          if (tw(tryL, size, FONT.jost) > maxW && line) { out.push(line); line = w; } else line = tryL;
+        }
+        out.push(line);
+        return out;
+      };
+      reqWrap = wrap(fs.req);
+      while (96 + reqWrap.length * fs.req * 1.32 > boxMax && fs.req > 24) { fs.req *= 0.96; reqWrap = wrap(fs.req); }
+      agReq.set('font-size', fs.req.toFixed(1));
+      reqLH = fs.req * 1.32;
+      boxH = 96 + reqWrap.length * reqLH;
+      tagW = tw('ILLUSTRATION', fs.capS, FONT.mono, 0.14) + fs.capS * 1.1;
+      pillW = { y: tw('YOUR BRAND', fs.capS, FONT.mono, 0.1) + fs.capS * 1.6, c: tw('OTHER BRAND', fs.capS, FONT.mono, 0.14) + fs.capS * 1.6 };
+      reqW = reqWrap.map((l) => tw(l, fs.req, FONT.jost));
+      toneX = []; let x = 468;
+      TONES.forEach((w) => { toneX.push(x); x += tw(w, fs.tone, FONT.jost) + fs.tone * 0.9; });
+      vLineW = tw(VLINE, fs.q, FONT.inter);
+      verdW = tw('ON VOICE', fs.capS, FONT.mono, 0.1) + fs.capS * 1.6;
+      platX = []; x = 178;
+      PLAT.forEach((w) => { platX.push(x); x += tw(w, fs.capS, FONT.mono, 0.14) + fs.capS * 1.4; });
+    }
+    let reqW = [], pillW = { y: 150, c: 170 }, toneX = [468, 560, 660], vLineW = 300, verdW = 150, platX = [178, 420, 560];
+
+    const arrive = {};
+    let sweepK = null, sweepT = -10;
+
+    /* ───────────── render ───────────── */
+    function render(p, t, opts = {}) {
+      const still = !!opts.still;
+      // settle bookkeeping (arrival times for loops, sweep trigger)
+      for (let k = 0; k <= 8; k++) {
+        if (Math.abs(p - k) < 0.06) { if (arrive[k] == null) arrive[k] = t; }
+        else if (Math.abs(p - k) > 0.35) arrive[k] = null;
+      }
+      const local = (k) => (still ? 99 : arrive[k] == null ? -1 : t - arrive[k]);
+      if (opts.settled != null) {
+        if (opts.settled !== sweepK) { sweepK = opts.settled; sweepT = t; }
+      } else if (sweepK != null && Math.abs(p - sweepK) > 0.3) sweepK = null;
+
+      // light sweep
+      const sw = still ? -1 : (t - sweepT) / 1.7;
+      if (sw >= 0 && sw <= 1) {
+        const x = lerp(-0.2, 1.2, ease(sw));
+        shS[0].setAttribute('offset', clamp(x - 0.09).toFixed(3));
+        shS[1].setAttribute('offset', clamp(x).toFixed(3));
+        shS[2].setAttribute('offset', clamp(x + 0.09).toFixed(3));
+        fxBand.set('transform', `translate(${f(lerp(-200, 1400, ease(sw)))} 0) rotate(18 130 500)`);
+        fxBand.op(Math.sin(sw * Math.PI));
+      } else {
+        shS[0].setAttribute('offset', '0'); shS[1].setAttribute('offset', '0'); shS[2].setAttribute('offset', '0');
+        fxBand.op(0);
+      }
+
+      const E0 = seg(p, -1, -0.04);
+      // one transition per step boundary
+      const TA = seg(p, 0.1, 0.92); // brand book → brand voice
+      const TB = seg(p, 1.1, 1.92); // brand voice → AI PDP
+      const T2 = seg(p, 2.1, 2.92); // PDP → image studio
+      const TM = seg(p, 3.1, 3.92); // image studio → mini apps
+      const T3 = seg(p, 4.1, 4.92); // mini apps → video
+      const T4 = seg(p, 5.1, 5.92); // video → rank monitor
+      const TC = seg(p, 6.1, 6.92); // rank monitor → content engine
+      const T5 = seg(p, 7.1, 7.92); // content engine → agent
+      const a1 = seg(TA, 0, 0.6), vIn = seg(TA, 0.3, 1);
+      const vOut = seg(TB, 0, 0.45), b1 = seg(TB, 0.22, 0.66), c1 = seg(TB, 0.56, 1);
+      const mIn = seg(TM, 0, 0.55), mDraw = seg(TM, 0.45, 1);
+      const ceIn = seg(TC, 0.35, 1);
+      const a2 = seg(T2, 0, 0.32), b2 = seg(T2, 0.22, 0.5), c2 = seg(T2, 0.42, 1);
+      const a3 = seg(T3, 0, 0.5), b3 = seg(T3, 0.3, 0.72), c3 = seg(T3, 0.55, 1);
+      const a4 = seg(T4, 0, 0.42), b4 = seg(T4, 0.3, 0.58), c4 = seg(T4, 0.48, 0.86), d4 = seg(T4, 0.72, 1);
+      const a5 = seg(T5, 0, 0.5), b5 = seg(T5, 0.35, 0.75), c5 = seg(T5, 0.5, 0.95);
+
+      /* ── main bottle start geometry and label ── */
+      const g0 = bottle(B0.cx, B0.by, B0.h);
+
+      /* ── brand sheet / chip ── */
+      const eA = ease(a1);
+      const chipToTile = es(a5, 0.2, 0.85);
+      {
+        // the sheet frame stays for the voice card, then folds into the chip
+        const eV = es(vOut, 0, 1);
+        const rect = lr(SHEET, CHIP, eV);
+        const shown = es(E0, 0.36, 0.62);
+        bBorder.d(rrd(rect, lerp(10, 14, eV)));
+        bBorder.op(1 - seg(vOut, 0.75, 1), 0, shown);
+        // the chip: drawn as the look arrives in it, then it becomes the agent's brand tile
+        const chipR = lr(CHIP, TILE(0), chipToTile);
+        cBorder.d(rrd(chipR, lerp(14, 18, chipToTile)));
+        cBorder.op(seg(a1, 0.35, 0.6) * (1 - seg(a5, 0.6, 1)), 0, es(a1, 0.35, 1));
+        {
+          const tl = TILE(0);
+          const x0 = lerp(336, tl.x + 78, chipToTile), x1 = lerp(386, tl.x + 116, chipToTile), cy = lerp(70, tl.y + 40, chipToTile);
+          cWave.d(wave(x0, x1, cy, lerp(11, 9, chipToTile), 0.4, 20));
+          cWave.op(seg(vOut, 0.4, 0.7), 0, es(vOut, 0.4, 1));
+        }
+        bDiv.d(hl(468, 274, 912));
+        bDiv.op(1 - seg(vOut, 0, 0.25), 0, es(E0, 0.5, 0.7));
+        bCaps.forEach((c, i) => c.op(es(E0, 0.55 + i * 0.04, 0.8 + i * 0.03) * (1 - seg(a1, 0, 0.3))));
+        bVoiceCap.op(es(vIn, 0, 0.3) * (1 - seg(vOut, 0, 0.3)));
+
+        // threads: colour, type, logo, photo, tone
+        const lx = g0.label.x + g0.label.w / 2, ly = g0.label.y + g0.label.h * 0.4;
+        const tgt = [[468, 364], [468, 520], [754, 506], [468, 710], [754, 700]];
+        th0.forEach((s, i) => {
+          const w = seg(E0, 0.42 + i * 0.07, 0.72 + i * 0.07);
+          const [tx, ty] = tgt[i];
+          s.d(`M${f(lx)} ${f(ly)}C${f(lx + 120)} ${f(ly - 40)} ${f(tx - 140)} ${f(ty + (ty < ly ? -30 : 30))} ${f(tx)} ${f(ty)}`);
+          s.op(1, es(w, 0.42, 1), es(w, 0, 0.55));
+        });
+        const item = (i) => es(E0, 0.42 + i * 0.07 + 0.3 * 0.45, 0.42 + i * 0.07 + 0.3 * 0.85);
+
+        // swatches fly out of the label along the colour thread, then shrink into the chip
+        bSw.forEach((s, i) => {
+          const fl = es(E0, 0.47 + i * 0.03, 0.72 + i * 0.03);
+          const A = SWS(i);
+          const t1 = fl, it = 1 - t1;
+          const ctrl = { x: lx + 160, y: ly - 120 };
+          const px = it * it * lx + 2 * it * t1 * ctrl.x + t1 * t1 * (A.x + 32);
+          const py = it * it * ly + 2 * it * t1 * ctrl.y + t1 * t1 * (A.y + 32);
+          const sz = lerp(8, 64, t1);
+          let r = R(px - sz / 2, py - sz / 2, sz, sz);
+          r = lr(r, SWC(i), eA);
+          // into the brand tile: a 3 × 2 grid
+          const tl = TILE(0);
+          r = lr(r, R(tl.x + 34 + (i % 3) * 26, tl.y + 70 + Math.floor(i / 3) * 26, 20, 20), chipToTile);
+          if (s.g.op(seg(fl, 0, 0.15))) {
+            s.fill.set('x', f(r.x)).set('y', f(r.y)).set('width', f(r.w)).set('height', f(r.h)).set('rx', f(Math.min(4, r.w * 0.08)));
+            s.ol.set('x', f(r.x)).set('y', f(r.y)).set('width', f(r.w)).set('height', f(r.h)).set('rx', f(Math.min(4, r.w * 0.08)));
+          }
+          s.g.e.classList.toggle('sf-live', p > -0.2 && p < 0.25);
+        });
+        // Aa
+        {
+          const o = item(1);
+          const x = lerp(lerp(462, 56, eA), TILE(0).x + 30, chipToTile);
+          const y = lerp(lerp(552, 82, eA), TILE(0).y + 52, chipToTile);
+          const size = lerp(lerp(fs.aa, fs.aaC, eA), fs.aaC, chipToTile);
+          if (bAa.op(o)) bAa.set('x', f(x)).set('y', f(y)).set('font-size', f(size));
+        }
+        // logo mark
+        {
+          const o = item(2) * (1 - seg(a5, 0.1, 0.5));
+          const cx = lerp(RING0.cx, RINGC.cx, eA), cy = lerp(RING0.cy, RINGC.cy, eA), r = lerp(RING0.r, RINGC.r, eA);
+          bRing.d(circ(cx, cy, r)); bLeaf.d(leaf(cx, cy, r));
+          const dr = es(item(2), 0, 1);
+          bRing.op(o, 0, dr); bLeaf.op(o, 0, dr);
+        }
+        // photo style frames
+        bPh.forEach((ph, i) => {
+          const o = item(3) * (1 - seg(a1, 0, 0.5));
+          const r = lr(PHOTO(i), R(150, 70, 6, 8), eA);
+          if (!(o > 0.004)) { ph.fill.op(0); ph.light.op(0); ph.ol.op(0); ph.bt.op(0); return; }
+          ph.fill.op(o * es(item(3), 0.3, 1)); ph.fill.set('d', rrd(r, 3));
+          ph.light.op(o); ph.light.set('cx', f(r.x + r.w * [0.3, 0.7, 0.5][i])).set('cy', f(r.y + r.h * [0.3, 0.25, 0.4][i])).set('r', f(r.w * 0.55));
+          ph.ol.d(rrd(r, 3)); ph.ol.op(o, 0, es(item(3), 0, 0.7));
+          const bb = bottle(r.x + r.w * [0.5, 0.4, 0.6][i], r.y + r.h * 0.88, r.h * 0.6);
+          ph.bt.d(miniBottle(bb)); ph.bt.op(o, 0, es(item(3), 0.3, 1));
+        });
+        // layout: two small brand templates
+        {
+          const o = item(4) * (1 - seg(a1, 0, 0.35));
+          const x = 754, y = 672;
+          const d = rrd(R(x, y, 70, 92), 4) + rrd(R(x + 8, y + 8, 54, 40), 2) + hl(x + 8, y + 62, x + 50) + hl(x + 8, y + 76, x + 36)
+            + rrd(R(x + 84, y, 92, 70), 4) + rrd(R(x + 92, y + 8, 32, 54), 2) + hl(x + 134, y + 22, x + 166) + hl(x + 134, y + 36, x + 158) + rrd(R(x + 134, y + 48, 26, 12), 6);
+          bTpl.d(d); bTpl.op(o, 0, es(item(4), 0, 1));
+        }
+      }
+
+      /* ── brand voice: tone words, one voice in three strands, a new line checked ── */
+      {
+        const out = 1 - seg(vOut, 0, 0.7);
+        vTone.forEach((n, i) => { if (n.op(es(vIn, 0.22 + i * 0.08, 0.5 + i * 0.08) * out)) n.set('x', f(toneX[i])).set('y', 350); });
+        const NY = [404, 452, 500];
+        vStr.forEach((s, i) => {
+          s.d(wave(468, 724, 452, 46, i * 1.15, 56, NY[i]));
+          s.op(out * (i === 1 ? 1 : 0.85), 0, es(vIn, 0.3 + i * 0.05, 0.72 + i * 0.05));
+        });
+        vNode.forEach((s, i) => { s.d(circ(730, NY[i], 6)); s.op(out * seg(vIn, 0.66, 0.8), 0, es(vIn, 0.66, 0.86)); });
+        vSub.forEach((n, i) => { if (n.op(es(vIn, 0.7 + i * 0.04, 0.9 + i * 0.03) * out)) n.set('x', 750).set('y', f(NY[i] + fs.cap * 0.36)); });
+        const ck = es(vIn, 0.74, 1) * out;
+        vDiv.d(hl(468, 580, 912)); vDiv.op(ck, 0, es(vIn, 0.72, 0.95));
+        const ly = 650;
+        if (vLine.op(ck)) vLine.set('y', f(ly));
+        const uy = ly + fs.q * 0.5;
+        vUnder.d(hl(468, uy, 468 + vLineW)); vUnder.op(ck, 0, ck);
+        // the check: a glint runs under the line, then the verdict lights
+        const L1 = local(1);
+        let scan = -1, hot = 1;
+        if (!still && L1 >= 0) { const tau = L1 % 6; scan = es(tau, 0.3, 1.6); hot = 0.55 + 0.45 * seg(tau, 1.4, 1.9) * (1 - seg(tau, 5.2, 5.9)); }
+        if (scan > 0 && scan < 1) vScan.op(ck, Math.max(0, scan - 0.16), scan); else vScan.op(0);
+        vScan.d(hl(468, uy, 468 + vLineW));
+        const vy = uy + 30, ph = Math.max(26, fs.capS * 1.5);
+        const pr = R(468, vy, verdW, ph);
+        if (vPill.op(ck * hot)) vPill.set('d', rrd(pr, ph / 2));
+        vPillG.d(rrd(pr, ph / 2)); vPillG.op(ck * hot * 0.8);
+        if (vVerd.op(ck)) vVerd.set('x', f(pr.x + fs.capS * 0.8)).set('y', f(pr.y + ph / 2 + fs.capS * 0.36));
+      }
+
+      /* ── pages ── */
+      const eb = ease(b1);
+      let page0 = lr(lr(g0.label, PC, eb), PSLOT(0), es(c1, 0, 0.65));
+      PG.forEach((pg, i) => {
+        let r, o;
+        if (i === 0) {
+          r = page0;
+          o = seg(b1, 0, 0.25) * (1 - seg(a2, 0.35, 0.95));
+        } else {
+          const e = es(c1, 0.06 * i, 0.62 + 0.09 * i);
+          r = lr(lr(page0, PSLOT(i), e), PSLOT(0), es(a2, 0, 0.8));
+          o = seg(c1, 0.06 * i, 0.06 * i + 0.12) * (1 - seg(a2, 0.15, 0.7));
+          o *= 1 - i * 0.06;
+        }
+        pg.cl.g.classList.toggle('sf-live', p > 1.7 && p < 2.3);
+        if (!(o > 0.004)) {
+          pg.fill.op(0); pg.border.op(0); pg.div.op(0); pg.code.op(0); pg.chan.op(0);
+          if (pg.frame) { pg.frame.op(0); pg.mb.op(0); }
+          pg.t.forEach((s) => s.op(0)); pg.dots.forEach((s) => s.op(0)); pg.bl.forEach((s) => s.op(0)); pg.ds.forEach((s) => s.op(0));
+          return;
+        }
+        const X = (v) => r.x + r.w * v, Y = (v) => r.y + r.h * v;
+        pg.fill.op(o); pg.fill.set('d', rrd(r, 10 * (r.w / PW) + 2));
+        pg.border.d(rrd(r, 10 * (r.w / PW) + 2));
+        // page 0 retracts its lines in T2; its border fades
+        const retract = i === 0 ? es(a2, 0, 0.7) : 0;
+        pg.border.op(o, 0, i === 0 ? es(b1, 0, 0.55) : 1);
+        const hdr = i === 0 ? es(c1, 0.25, 0.6) * (1 - seg(a2, 0, 0.4)) : 1;
+        pg.div.d(hl(r.x, Y(0.139), r.x + r.w)); pg.div.op(o * hdr, 0, i === 0 ? es(c1, 0.2, 0.6) : 1);
+        if (pg.code.op(o * hdr)) pg.code.set('x', f(r.x + 24)).set('y', f(r.y + 44));
+        if (pg.chan.op(o * hdr * 0.95)) pg.chan.set('x', f(r.x + 24 + fs.code * 1.55)).set('y', f(r.y + 43));
+        if (pg.frame) {
+          const fr = pfr(r);
+          pg.frame.d(rrd(fr, 4)); pg.frame.op(o);
+          const bb = fit(fr); pg.mb.d(miniBottle(bottle(bb.cx, bb.by, bb.h))); pg.mb.op(o);
+        }
+        const ln = (n) => (i === 0 ? [es(b1, 0.35 + 0.05 * n, 0.8 + 0.05 * n), retract] : [1, 0]);
+        const [tA, tB] = TITLES[i];
+        [[0.243, tA], [0.304, tB]].forEach(([yv, len], n) => {
+          const [dr, rt] = ln(n);
+          pg.t[n].d(hl(X(0.514), Y(yv), X(0.514) + len * (r.w / PW)));
+          pg.t[n].op(o, rt, dr);
+        });
+        [0.404, 0.474, 0.543].forEach((yv, n) => {
+          const [dr, rt] = ln(2 + n);
+          if (pg.dots[n].op(o * seg(dr, 0, 0.3) * (1 - rt))) pg.dots[n].set('cx', f(X(0.524))).set('cy', f(Y(yv)));
+          pg.bl[n].d(hl(X(0.557), Y(yv), X(0.557) + [140, 120, 150][n] * (r.w / PW)));
+          pg.bl[n].op(o, rt, dr);
+        });
+        [[0.722, 0.886], [0.783, 0.833], [0.843, 0.857], [0.904, 0.524]].forEach(([yv, len], n) => {
+          const [dr, rt] = ln(5 + n);
+          pg.ds[n].d(hl(X(0.057), Y(yv), X(0.057 + len * (i === 0 ? 1 : 0.92 + 0.02 * i))));
+          pg.ds[n].op(o, rt, dr);
+        });
+      });
+
+      /* ── frames: page frame → formats and a campaign set → product swap and feature cards
+         → film cells → AI answers → sources, article, your site → tool tiles ── */
+      const eLift = ease(b2);
+      const frames = [];
+      const lit = [0, 0, 0, 0, 0];
+      const L8 = local(8);
+      let agTau = -1;
+      if (L8 >= 0) agTau = still ? 99 : L8 % 8.2;
+      const inside = 1 - seg(a4, 0, 0.35);
+      const setIn = es(c2, 0.8, 1) * (1 - seg(TM, 0, 0.4));
+      for (let k = 0; k < 5; k++) {
+        const fk = FR[k];
+        const j = CELLOF[k];
+        const card = k < 3; // these three become feature cards in mini apps
+        let r = pfr(page0);
+        r = lr(r, CR[0], eLift);
+        const [ws, we] = WIN(k);
+        const w = seg(c2, ws, we);
+        const stretch = es(w, 0, 0.4), move = es(w, 0.35, 1);
+        r = lr(lr(r, CR[k], stretch), SLOT[k], move);
+        const toMini = es(TM, 0.04 + MORD[k] * 0.07, 0.62 + MORD[k] * 0.07);
+        r = lr(r, MSLOT[k], toMini);
+        const toCell = es(a3, j * 0.07, 0.62 + j * 0.07);
+        r = lr(r, CELL(j), toCell);
+        const toRow = es(a4, 0.1 + j * 0.05, 0.7 + j * 0.05);
+        r = lr(r, ROW(j), toRow);
+        const toCE = es(TC, 0.05 + j * 0.06, 0.62 + j * 0.06);
+        r = lr(r, CSLOT(j), toCE);
+        const toTile = es(a5, 0.1 + j * 0.05, 0.7 + j * 0.05);
+        r = lr(r, TILE(j), toTile);
+        const rad = lerp(lerp(lerp(lerp(lerp(lerp(4, 6, eLift), card ? 10 : 6, toMini), 4, toCell), 14, toRow), 10, toCE), 18, toTile);
+        frames[k] = r;
+
+        let o;
+        if (k === 0) o = seg(b1, 0.3, 0.7);
+        else { const [ps] = WIN(k - 1); o = seg(c2, ps + 0.01, ps + 0.06); }
+        if (!(o > 0.004)) {
+          fk.bg.op(0); fk.tint.op(0); fk.light.op(0); fk.border.op(0); fk.lit.op(0); fk.litFill.op(0); fk.mb.op(0); fk.sw.op(0);
+          fk.h1.op(0); fk.h2.op(0); fk.cta.op(0); fk.cap.op(0); th2[k].op(0); fk.pod.op(0);
+          continue;
+        }
+        // border brightness: the playhead lights its cell; named answers stay bright
+        const inFilm = es(b3, 0.4, 1) * (1 - es(a4, 0, 0.3));
+        let bo = 1;
+        if (inFilm > 0) {
+          const px = phX(t, local(5), still);
+          const cc = CELL(j).x + 81;
+          const under = 1 - clamp(Math.abs(px - cc) / 110);
+          bo = lerp(1, 0.5 + 0.5 * under, inFilm);
+        }
+        const inRank = es(d4, 0, 0.6) * (1 - es(TC, 0, 0.3));
+        if (inRank > 0) bo = lerp(bo, HIT[j] && HIT[j].k === 'y' ? 1 : 0.55, inRank);
+        // the campaign set's back frame sits a little deeper
+        if (k === 4) bo *= 1 - 0.3 * setIn;
+        const inAgent = es(a5, 0.5, 1);
+        if (inAgent > 0) bo = lerp(bo, 0.7, inAgent);
+        // opaque backing (so the campaign set overlaps cleanly); the brand tile lets the chip show through
+        if (fk.bg.op(o * 0.96 * (j === 0 ? 1 - es(a5, 0.2, 0.7) : 1))) fk.bg.set('d', rrd(r, rad));
+        fk.border.d(rrd(r, rad));
+        fk.border.op(o * bo, 0, k === 0 ? es(b1, 0.3, 0.75) : 1);
+
+        // tile lighting (agent loop)
+        let lv = 0;
+        if (agTau >= 0) {
+          if (still) lv = 1;
+          else {
+            const st = 0.8 + j * 0.7;
+            lv = seg(agTau, st + 0.35, st + 0.6) * (1 - seg(agTau, 6.9, 7.8));
+          }
+          lv *= inAgent;
+        }
+        lit[j] = lv;
+        fk.lit.d(rrd(r, rad)); fk.lit.op(lv);
+        if (fk.litFill.op(lv * 0.1)) fk.litFill.set('d', rrd(r, rad));
+
+        // format content: tint, light, bottle, headline bars, ratio caption.
+        // In mini apps the two banners keep it; the cards drop it.
+        const keep = card ? 1 - mIn : 1;
+        const tintO = es(w, 0.55, 1) * (1 - es(a3, 0, 0.45)) * o * keep;
+        if (fk.tint.op(tintO)) fk.tint.set('d', rrd(r, rad));
+        const bb = fit(r);
+        // cells vary slightly, like frames of one shot
+        const cellish = toCell * (1 - toRow);
+        bb.cx += (j - 2) * 7 * cellish;
+        const hero = k === 0 ? seg(b2, 0, 1) * (1 - mIn) : k === HK ? mIn * (1 - seg(a4, 0, 0.3)) : 0;
+        const lightO = o * inside * Math.max(tintO, cellish * 0.8, hero);
+        if (fk.light.op(lightO)) {
+          const lx = lerp(bb.cx, r.x + r.w * (0.22 + 0.14 * j), cellish);
+          fk.light.set('cx', f(lx)).set('cy', f(bb.by - bb.h * 0.55)).set('r', f(Math.max(10, bb.h * 0.62)));
+        }
+        // each frame's own bottle. Frame 0 holds your product until mini apps, then frame HK
+        // holds it until it leaves for the feed; in mini apps the left banner shows another product.
+        const imgPart = k === 0 ? 0 : seg(c2, WIN(k - 1)[0] + 0.01, WIN(k - 1)[0] + 0.08);
+        const cellPart = k === HK ? seg(c3, 0.05, 0.35) : es(a3, 0.3 + j * 0.05, 0.75 + j * 0.05);
+        const mbO = Math.max(imgPart * (1 - mIn), cellPart) * inside;
+        if (fk.mb.op(o * mbO)) fk.mb.d(miniBottle(bottle(bb.cx, bb.by, bb.h)));
+        {
+          const rx = bb.h * 0.44 * 0.95, ry = Math.max(3, rx * 0.14);
+          fk.pod.d(`M${f(bb.cx - rx)} ${f(bb.by)}A${f(rx)} ${f(ry)} 0 1 0 ${f(bb.cx + rx)} ${f(bb.by)}A${f(rx)} ${f(ry)} 0 1 0 ${f(bb.cx - rx)} ${f(bb.by)}`);
+          fk.pod.op(tintO);
+        }
+        if (fk.sw.op(tintO)) fk.sw.set('x', f(r.x + r.w - 26)).set('y', f(r.y + 12)).set('width', 14).set('height', 14);
+        // headline bars by format
+        const barO = es(w, 0.3, 0.8) * (1 - es(a3, 0, 0.35)) * o * keep;
+        if (barO > 0.004 && k > 0) {
+          const bars = frameBars(k, r);
+          fk.h1.d(bars[0]); fk.h1.op(barO, 0, es(w, 0.3, 0.8));
+          fk.h2.d(bars[1]); fk.h2.op(barO, 0, es(w, 0.35, 0.85));
+          if (bars[2]) { fk.cta.d(bars[2]); fk.cta.op(barO); } else fk.cta.op(0);
+        } else { fk.h1.op(0); fk.h2.op(0); fk.cta.op(0); }
+        const capO = k === 4 ? 0 : es(w, 0.75, 1) * (1 - seg(a3, 0, 0.25)) * (1 - seg(TM, 0, 0.3)) * o;
+        if (fk.cap.op(capO)) fk.cap.set('x', f(r.x)).set('y', f(r.y + r.h + fs.cap * 1.5));
+
+        // swatch thread from the chip to each format as it settles
+        const tt = seg(w, 0.5, 1) * (1 - seg(a3, 0, 0.01));
+        if (tt > 0.001 && tt < 0.999) {
+          const s = SWC(TINT[k]);
+          const sx = s.x + 11, sy = s.y + 22, ex = r.x + r.w - 19, ey = r.y + 12;
+          th2[k].d(`M${f(sx)} ${f(sy)}C${f(sx)} ${f(sy + 140)} ${f(ex)} ${f(ey - 160)} ${f(ex)} ${f(ey)}`);
+          th2[k].op(1, es(tt, 0.45, 1), es(tt, 0, 0.6));
+        } else th2[k].op(0);
+      }
+
+      /* ── campaign set: the middle frame and the offer sheet ── */
+      {
+        const gr = lr(GHOST, frames[3] || GHOST, es(TM, 0, 0.45));
+        const go = setIn;
+        if (gh.bg.op(go * 0.96)) gh.bg.set('d', rrd(gr, 6));
+        if (gh.tint.op(go)) gh.tint.set('d', rrd(gr, 6));
+        gh.border.d(rrd(gr, 6)); gh.border.op(go * 0.85, 0, es(c2, 0.8, 1));
+        const gb = fit(gr);
+        gh.mb.d(miniBottle(bottle(gb.cx, gb.by, gb.h))); gh.mb.op(go);
+        const bars = frameBars(3, gr);
+        gh.h1.d(bars[0]); gh.h1.op(go); gh.h2.d(bars[1]); gh.h2.op(go); gh.cta.d(bars[2]); gh.cta.op(go);
+
+        const so = setIn;
+        const sr = SHEET2;
+        if (cfFill.op(so * 0.96)) cfFill.set('d', rrd(sr, 8));
+        cfBorder.d(rrd(sr, 8)); cfBorder.op(so, 0, es(c2, 0.78, 0.95));
+        cfCap.op(so * es(c2, 0.84, 0.95));
+        cfDiv.d(hl(sr.x, sr.y + 66, sr.x + sr.w)); cfDiv.op(so, 0, es(c2, 0.84, 0.95));
+        cfRows.forEach((rw, i) => {
+          const y = OFFY(i), ro = so * es(c2, 0.86 + i * 0.03, 0.94 + i * 0.03);
+          if (rw.l.op(ro)) rw.l.set('x', f(sr.x + 24)).set('y', f(y + fs.code * 0.36));
+          rw.bar.d(hl(sr.x + 24 + fs.code * 1.4, y - 6, sr.x + 24 + fs.code * 1.4 + [150, 118, 170][i])); rw.bar.op(ro, 0, ro);
+          rw.bar2.d(hl(sr.x + 24 + fs.code * 1.4, y + 10, sr.x + 24 + fs.code * 1.4 + [90, 120, 70][i])); rw.bar2.op(ro, 0, ro);
+          rw.sep.d(hl(sr.x + 16, y + 25, sr.x + sr.w - 16)); rw.sep.op(i < 2 ? ro : 0);
+          // each row threads into one frame of the set
+          const [tx, ty] = OFFTO[i];
+          rw.th.d(`M${f(sr.x)} ${f(y)}C${f(sr.x - 26)} ${f(y)} ${f(tx + 26)} ${f(ty)} ${f(tx)} ${f(ty)}`);
+          const tw_ = es(c2, 0.9 + i * 0.03, 1);
+          rw.th.op(so, 0, tw_);
+          if (rw.dot.op(so * seg(tw_, 0.9, 1))) rw.dot.set('cx', f(tx)).set('cy', f(ty));
+        });
+      }
+
+      /* ── mini apps: product swap, feature cards ── */
+      {
+        const mo = mDraw * (1 - seg(a3, 0, 0.3));
+        mnCap1.op(es(mDraw, 0, 0.4) * (1 - seg(a3, 0, 0.2)));
+        mnCap2.op(es(mDraw, 0.3, 0.7) * (1 - seg(a3, 0, 0.2)));
+        // any product in the left banner, drawn dashed
+        const lb_ = frames[4];
+        if (lb_) {
+          const jb = fit(lb_);
+          const jw = jb.h * 0.62, jh = jb.h * 0.5, jx = jb.cx - jw / 2, jy = jb.by - jh;
+          const jar = rrd(R(jx, jy + jh * 0.22, jw, jh * 0.78), jh * 0.12) + rrd(R(jx + jw * 0.06, jy, jw * 0.88, jh * 0.2), jh * 0.06) + hl(jx + jw * 0.2, jy + jh * 0.6, jx + jw * 0.8);
+          if (mnJar.op(es(mDraw, 0.05, 0.5) * (1 - seg(a3, 0, 0.2)))) mnJar.set('d', jar);
+        }
+        // the swap: an arrow between the banners
+        const L4 = local(4);
+        let pulse = 0;
+        if (!still && L4 >= 0) { const tau = L4 % 5.5; pulse = seg(tau, 0.4, 0.8) * (1 - seg(tau, 1.4, 2.4)); }
+        const bx = 500, by = 291;
+        mnBtn.d(circ(bx, by, 22)); mnBtn.op(mo, 0, es(mDraw, 0.15, 0.6));
+        if (mnBtnFill.op(mo * pulse * 0.9)) mnBtnFill.set('cx', bx).set('cy', by).set('r', 21);
+        mnArrow.d(`M${bx - 8} ${by}H${bx + 8}M${bx + 2} ${by - 6}L${bx + 8} ${by}L${bx + 2} ${by + 6}`); mnArrow.op(mo * es(mDraw, 0.3, 0.6));
+        mnRing.d(circ(bx, by, 22 + 16 * pulse)); mnRing.op(mo * pulse * (1 - pulse * 0.4));
+        // feature cards: a title, three lines, and a checked source
+        mnCards.forEach((c, n) => {
+          const k = 2 - n, r = frames[k];
+          const co = es(mDraw, 0.35 + n * 0.12, 0.75 + n * 0.08) * (1 - seg(a3, 0, 0.25));
+          if (!r || !(co > 0.004)) { c.t.op(0); c.l.forEach((s) => s.op(0)); c.sep.op(0); c.chk.op(0); c.src.op(0); return; }
+          const x = r.x + 20, y = r.y;
+          c.t.d(hl(x, y + 44, x + [130, 104, 148][n])); c.t.op(co, 0, co);
+          c.l.forEach((s, i) => { s.d(hl(x, y + 82 + i * 26, r.x + r.w - 22 - [0, 36, 70][i])); s.op(co, 0, es(co, 0.2 + i * 0.15, 1)); });
+          const sy = r.y + r.h - 46;
+          c.sep.d(hl(r.x + 14, sy - 22, r.x + r.w - 14)); c.sep.op(co);
+          const cs = Math.max(14, fs.capS * 0.8);
+          c.chk.d(`M${f(x)} ${f(sy)}l${f(cs * 0.35)} ${f(cs * 0.35)}l${f(cs * 0.7)} ${f(-cs * 0.75)}`); c.chk.op(co, 0, es(co, 0.6, 1));
+          if (c.src.op(co)) c.src.set('x', f(x + cs * 1.2)).set('y', f(sy + fs.capS * 0.36));
+        });
+      }
+
+      /* ── film strip, playhead ── */
+      {
+        const on = es(b3, 0, 0.8), off = es(a4, 0, 0.6);
+        fmTop.d(hl(0, 200, 1000)); fmBot.d(hl(0, 420, 1000));
+        fmTop.op(1, off, on); fmBot.op(1, off, on);
+        holes.forEach((h, i) => {
+          const ix = Math.floor(i / 2);
+          const o = seg(b3, (ix / 25) * 0.7, (ix / 25) * 0.7 + 0.25) * (1 - seg(a4, 0, 0.4)) * clamp(Math.min(h.x, 1000 - h.x) / 110 + 0.1);
+          if (h.n.op(o)) h.n.set('d', rrd(R(h.x, h.y, 14, 12), 3));
+        });
+        const po = es(b3, 0.65, 1) * (1 - seg(a4, 0, 0.3));
+        const px = phX(t, local(5), still);
+        phLine.d(`M${f(px)} 192V428`); phLine.op(po);
+        if (phHead.op(po)) phHead.set('d', `M${f(px - 9)} 180H${f(px + 9)}L${f(px)} 193Z`);
+      }
+
+      /* ── feeds ── */
+      const L3 = local(5);
+      let mbRect = null, mbRot = 0;
+      FD.forEach((fd) => {
+        const j = fd.j;
+        const e = es(c3, j === 1 ? 0 : 0.1 + (j === 2 ? 0.06 : 0), 0.7 + (j === 1 ? 0 : 0.12));
+        const fold = es(a4, 0, 0.7);
+        let r = lr(CELL(j + 1), FEED[j], e);
+        r = lr(r, ROW(j + 1), fold);
+        const rot = FROT[j] * e * (1 - fold);
+        const o = seg(c3, j === 1 ? 0 : 0.1, (j === 1 ? 0 : 0.1) + 0.1) * (1 - seg(a4, 0.2, 0.7)) * (j === 1 ? 1 : 0.8);
+        if (j === 1) { mbRect = r; }
+        const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+        if (!fd.outer.op(o)) return;
+        fd.outer.set('transform', `rotate(${f(rot)} ${f(cx)} ${f(cy)})`);
+        const d = rrd(r, 10);
+        fd.clipR.set('d', d);
+        fd.fill.set('d', d);
+        fd.border.d(d); fd.border.op(1);
+        fd.fill.op(1);
+        // drawn motion: light streak, rising bokeh, push-in, progress
+        const live = L3 >= 0 ? (still ? 3.1 : L3) : 0;
+        const tm = live + j * 1.3;
+        const bb = fit(r);
+        bb.h *= 1 + 0.035 * (0.5 - 0.5 * Math.cos(tm * 0.7));
+        if (fd.light.op(0.9)) fd.light.set('cx', f(cx + Math.sin(tm * 0.5) * r.w * 0.15)).set('cy', f(r.y + r.h * 0.42)).set('r', f(r.w * 0.6));
+        const sp = ((tm * 0.24) % 1.4) - 0.2;
+        if (fd.streak.op(L3 >= 0 || still ? 1 : 0)) {
+          const sx = r.x - r.w * 0.6 + sp * r.w * 2.2;
+          fd.streak.set('d', `M${f(sx)} ${f(r.y)}h${f(r.w * 0.35)}l${f(-r.w * 0.5)} ${f(r.h)}h${f(-r.w * 0.35)}Z`);
+        }
+        fd.bokeh.forEach((n, i) => {
+          const ph = (tm * 0.06 + i * 0.23) % 1;
+          if (n.op(Math.sin(ph * Math.PI) * 0.8)) n.set('cx', f(r.x + r.w * (0.14 + 0.18 * i))).set('cy', f(r.y + r.h * (0.95 - 0.8 * ph))).set('r', f(2.5 + (i % 3) * 1.6));
+        });
+        if (fd.mb) { fd.mb.d(miniBottle(bottle(bb.cx, bb.by, bb.h))); fd.mb.op(1); }
+        fd.mbb = bb;
+        const ty = r.y + r.h - 18;
+        fd.track.d(hl(r.x + 16, ty, r.x + r.w - 16)); fd.track.op(1);
+        const pr = still ? 0.42 : ((tm * 0.11) % 1);
+        fd.prog.d(hl(r.x + 16, ty, r.x + 16 + (r.w - 32) * Math.max(0.01, pr))); fd.prog.op(1);
+        if (fd.cap.op(1 - fold)) fd.cap.set('x', f(cx)).set('y', f(r.y + r.h + fs.cap * 1.6));
+        if (j === 1) mbRot = bb;
+      });
+
+      /* ── main bottle ── */
+      {
+        let bb = B0;
+        const e2 = es(TB, 0.3, 0.66);
+        bb = lb(bb, fit(pfr(page0)), e2);
+        if (TB >= 1) bb = fit(pfr(page0));
+        if (b2 > 0 || c2 > 0) bb = fit(frames[0]);
+        // mini apps: your product is the one swapped into the banner
+        if (TM > 0) bb = lb(fit(frames[0]), fit(frames[HK]), es(TM, 0.1, 0.75));
+        if (TM >= 1 || T3 > 0) bb = fit(frames[HK]);
+        if (c3 > 0 && mbRot) bb = mbRot;
+        const o = 1 - seg(a4, 0.15, 0.6);
+        const g = bottle(bb.cx, bb.by, bb.h);
+        const big = 1 - seg(e2, 0, 0.6);
+        const dBody = es(E0, 0, 0.3), dCol = es(E0, 0.08, 0.32), dCap = es(E0, 0.12, 0.38), dDet = es(E0, 0.3, 0.46), dLab = es(E0, 0.26, 0.48), dLn = es(E0, 0.36, 0.52);
+        mb.body.d(g.body); mb.body.op(o, 0, dBody);
+        mb.collar.d(g.collar); mb.collar.op(o, 0, dCol);
+        mb.cap.d(g.cap); mb.cap.op(o, 0, dCap);
+        mb.label.d(g.labelD); mb.label.op(o * (0.5 + 0.5 * big), 0, dLab);
+        mb.shine.d(g.shine); mb.shine.op(o, 0, dDet);
+        mb.grain.d(g.grain); mb.grain.op(o * big, 0, dDet);
+        mb.mark.d(leaf(g.mark.cx, g.mark.cy, g.mark.r * 1.6) + circ(g.mark.cx, g.mark.cy, g.mark.r * 1.6)); mb.mark.op(o * big, 0, dLn);
+        mb.l1.d(g.l1); mb.l1.op(o * big, 0, dLn);
+        mb.l2.d(g.l2); mb.l2.op(o * big, 0, dLn);
+        if (mbGlass.op(o * es(E0, 0.2, 0.5))) mbGlass.set('d', g.body);
+        if (mbCapFill.op(o * es(E0, 0.3, 0.6) * 0.22)) mbCapFill.set('d', g.cap);
+      }
+
+      /* ── rank monitor ── */
+      {
+        const pillR = lr(PILL, R(110, 170, 780, boxH), es(a5, 0.1, 0.8));
+        const pO = seg(b4, 0, 0.3);
+        rkPill.d(rrd(pillR, lerp(36, 26, es(a5, 0.1, 0.8))));
+        rkPill.op(pO, 0, es(b4, 0, 0.7));
+        if (rkFill.op(pO)) rkFill.set('d', rrd(pillR, lerp(36, 26, es(a5, 0.1, 0.8))));
+        if (rkQ.op(es(b4, 0.45, 1) * (1 - seg(a5, 0, 0.25)))) rkQ.set('x', 520).set('y', f(176 + fs.q * 0.36));
+        rkWho.d(circ(196, 168, 7) + `M183 194Q183 180 196 180Q209 180 209 194`);
+        rkWho.op((1 - seg(a5, 0, 0.25)) * seg(b4, 0.3, 0.6), 0, es(b4, 0.3, 0.8));
+        const rowsOut = 1 - seg(TC, 0, 0.3);
+        const trunkD = `M190 212V${f(ROW(4).y + 46)}`;
+        rkTrunk.d(trunkD); rkTrunk.op(rowsOut, es(TC, 0, 0.3), es(b4, 0.3, 1));
+        // question goes out, answers come back: a glint down the trunk
+        const L6 = local(6);
+        if (L6 >= 0 && !still) {
+          const tau = L6 % 4.6;
+          const ph = es(tau, 0.2, 1.8);
+          rkGlint.d(trunkD); rkGlint.op(rowsOut * (ph > 0 && ph < 1 ? 1 : 0), Math.max(0, ph - 0.12), ph);
+        } else rkGlint.op(0);
+        rows.forEach((rw, j) => {
+          const R0 = ROW(j);
+          const st = es(c4, j * 0.08, 0.45 + j * 0.08);
+          const y = R0.y;
+          rw.br.d(hl(190, y + 46, 230)); rw.br.op(rowsOut, 0, es(b4, 0.5 + j * 0.08, 0.8 + j * 0.04));
+          rw.sym.d(symbol(j, 270, y + 46, 17)); rw.sym.op(rowsOut * seg(b4, 0.5, 0.8), 0, es(b4, 0.5 + j * 0.06, 0.9 + j * 0.02));
+          if (rw.name.op(rowsOut * seg(st, 0, 0.5))) rw.name.set('x', 308).set('y', f(y + 36));
+          const [L1, L2] = LINES[j];
+          rw.l1.d(hl(308, y + 60, 308 + L1 - 78)); rw.l1.op(rowsOut, 0, es(st, 0.1, 0.8));
+          rw.l2.d(hl(308, y + 80, 308 + L2 - 78)); rw.l2.op(rowsOut, 0, es(st, 0.3, 1));
+          const ho = es(d4, 0.05 + j * 0.06, 0.5 + j * 0.06) * rowsOut;
+          if (rw.res.op(ho)) rw.res.set('x', 850).set('y', f(y + 36));
+          if (rw.pill) {
+            const h = HIT[j];
+            const pw = narrow ? 104 : pillW[h.k], ph = narrow ? 14 : Math.max(24, fs.capS * 1.45);
+            const pr = R(308 + h.a, y + 60 - ph / 2, pw, ph);
+            if (rw.pill.op(ho)) rw.pill.set('d', rrd(pr, ph / 2));
+            if (rw.pillG) { rw.pillG.d(rrd(pr, ph / 2)); rw.pillG.op(ho); }
+            if (rw.ptxt.op(ho)) rw.ptxt.set('x', f(pr.x + pw / 2)).set('y', f(pr.y + ph / 2 + fs.capS * 0.36));
+          }
+        });
+        const mo = es(d4, 0.2, 0.7) * rowsOut;
+        mCap.op(mo);
+        mTrack.d(hl(230, 832, 870)); mTrack.op(mo);
+        mTicks.d([0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => `M${f(230 + 640 * v)} 826V838`).join('')); mTicks.op(mo);
+        const fill = es(d4, 0.3, 1) * 0.6;
+        mFill.d(hl(230, 832, 230 + 640 * Math.max(0.001, fill))); mFill.op(mo);
+        const tagR = R(870 - tagW, 852, tagW, fs.capS * 1.7);
+        mTag.d(rrd(tagR, 4)); mTag.op(mo);
+        if (mTagT.op(mo)) mTagT.set('x', f(870 - fs.capS * 0.55)).set('y', f(tagR.y + tagR.h / 2 + fs.capS * 0.36));
+      }
+
+      /* ── content engine: research → write → publish, and AI assistants read it ── */
+      {
+        const out = 1 - seg(a5, 0, 0.3);
+        const co = (a, b) => es(ceIn, a, b) * out;
+        const fj = []; frames.forEach((r, k) => { fj[CELLOF[k]] = r; });
+        const CY = [272, 434, 712];
+        ceCaps.forEach((n, i) => { if (n.op(co(0.1 + i * 0.2, 0.4 + i * 0.2))) n.set('y', CY[i]); });
+        const spine = 'M150 176H134Q118 176 118 192V790H150M118 338H150M118 556H150';
+        ceSpine.d(spine); ceSpine.op(out * seg(ceIn, 0, 0.2), 0, es(ceIn, 0, 0.8));
+        const back = 'M870 790H888Q904 790 904 774V192Q904 176 888 176H850';
+        ceBack.d(back); ceBack.op(out * seg(ceIn, 0.6, 0.75), 0, es(ceIn, 0.6, 1));
+        // one glint: down the spine, then back up to the question
+        const L7 = local(7);
+        if (!still && L7 >= 0) {
+          const tau = L7 % 6.4;
+          const g1 = es(tau, 0.3, 2.2), g2 = es(tau, 2.4, 3.9);
+          if (g1 > 0 && g1 < 1) { ceGlint.d('M150 176H134Q118 176 118 192V790H150'); ceGlint.op(out, Math.max(0, g1 - 0.12), g1); }
+          else if (g2 > 0 && g2 < 1) { ceGlint.d(back); ceGlint.op(out, Math.max(0, g2 - 0.14), g2); }
+          else ceGlint.op(0);
+        } else ceGlint.op(0);
+        ceChips.forEach((c, j) => {
+          const r = fj[j], o = co(0.15 + j * 0.08, 0.5 + j * 0.08);
+          if (!r || !(o > 0.004)) { c.ic.op(0); c.b1.op(0); c.b2.op(0); return; }
+          const ix = r.x + 30, iy = r.y + r.h / 2;
+          c.ic.d(rrd(R(ix - 10, iy - 9, 24, 18), 9) + rrd(R(ix + 4, iy - 9, 24, 18), 9));
+          c.ic.op(o, 0, o);
+          c.b1.d(hl(r.x + 78, iy - 10, r.x + r.w - 24)); c.b1.op(o, 0, o);
+          c.b2.d(hl(r.x + 78, iy + 14, r.x + r.w - 64)); c.b2.op(o, 0, o);
+        });
+        {
+          const r = fj[3], o = co(0.35, 0.75);
+          if (r && o > 0.004) {
+            ceArt.h.d(hl(r.x + 28, r.y + 42, r.x + 28 + 340 * (r.w / 720))); ceArt.h.op(o, 0, o);
+            const pic = R(r.x + 28, r.y + 70, r.w * 0.27, r.h - 98);
+            ceArt.pic.d(rrd(pic, 4)); ceArt.pic.op(o, 0, o);
+            const bb = fit(pic, 0.95);
+            ceArt.mb.d(miniBottle(bottle(bb.cx, bb.by, bb.h))); ceArt.mb.op(o, 0, es(o, 0.3, 1));
+            const tx = pic.x + pic.w + 28;
+            ceArt.l.forEach((s, i) => { s.d(hl(tx, r.y + 82 + i * 26, r.x + r.w - 28 - [0, 30, 0, 60, 140][i] * (r.w / 720))); s.op(o, 0, es(o, 0.1 + i * 0.12, 1)); });
+          } else { ceArt.h.op(0); ceArt.pic.op(0); ceArt.mb.op(0); ceArt.l.forEach((s) => s.op(0)); }
+        }
+        {
+          const r = fj[4], o = co(0.6, 0.95);
+          if (r && o > 0.004) {
+            ceSite.op(o); ceSite.set('x', f(r.x + 28)).set('y', f(r.y + 46));
+            cePlat.forEach((n, i) => { if (n.op(o * es(o, 0.2 + i * 0.2, 0.6 + i * 0.2))) n.set('x', f(platX[i])).set('y', f(r.y + 92)); });
+            const cs = 16, tx = r.x + r.w - 52, ty = r.y + 40;
+            ceTick.d(`M${f(tx)} ${f(ty)}l${f(cs * 0.4)} ${f(cs * 0.4)}l${f(cs * 0.8)} ${f(-cs * 0.85)}`); ceTick.op(o, 0, es(o, 0.6, 1));
+          } else { ceSite.op(0); cePlat.forEach((n) => n.op(0)); ceTick.op(0); }
+        }
+      }
+
+      /* ── agent ── */
+      {
+        const box = R(110, 170, 780, boxH);
+        const on = es(b5, 0, 0.6);
+        if (agCapL.op(on)) agCapL.set('x', 150).set('y', f(box.y + 50));
+        if (agCapR.op(on * 0.9)) agCapR.set('x', 850).set('y', f(box.y + 50));
+        const typed = Math.round(es(c5, 0, 1) * REQ.length);
+        let left = typed, lastLine = 0, lastW = 0;
+        const shown = typed > 0 && agReq.op(1);
+        if (!shown) agReq.op(0);
+        reqWrap.forEach((ln, i) => {
+          const sp = agLines[i];
+          const n = Math.max(0, Math.min(ln.length, left));
+          const txt = ln.slice(0, n);
+          if (sp.textContent !== txt) sp.textContent = txt;
+          sp.setAttribute('x', 150); sp.setAttribute('y', f(box.y + 100 + i * reqLH));
+          if (n > 0) { lastLine = i; lastW = n === ln.length ? reqW[i] : tw(txt, fs.req, FONT.jost); }
+          left -= ln.length + 1;
+        });
+        for (let i = reqWrap.length; i < agLines.length; i++) if (agLines[i].textContent) agLines[i].textContent = '';
+        const blink = still ? 0 : 0.5 + 0.5 * Math.cos(t * 5.5);
+        const caretO = seg(c5, 0, 0.05) * (c5 < 1 ? 1 : blink);
+        if (agCaret.op(caretO)) agCaret.set('x', f(150 + lastW + 4)).set('y', f(box.y + 100 + lastLine * reqLH - fs.req * 0.78)).set('width', f(Math.max(2.2, 1.6 * u))).set('height', f(fs.req * 0.95));
+        // send button
+        const sc = { x: 846, y: box.y + box.h - 44 };
+        agSend.d(circ(sc.x, sc.y, 22)); agSend.op(on, 0, on);
+        agArrow.d(`M${sc.x - 8} ${f(sc.y)}H${sc.x + 8}M${sc.x + 2} ${f(sc.y - 6)}L${sc.x + 8} ${f(sc.y)}L${sc.x + 2} ${f(sc.y + 6)}`);
+        agArrow.op(on);
+        let sendLit = 0;
+        if (agTau >= 0) sendLit = still ? 0 : seg(agTau, 0, 0.3) * (1 - seg(agTau, 0.9, 1.4));
+        if (agSendFill.op(sendLit * on * 0.9)) agSendFill.set('cx', sc.x).set('cy', f(sc.y)).set('r', 21);
+        // bus from the prompt to each tool
+        const bb = box.y + box.h;
+        const busD = `M500 ${f(bb)}V485M180 485H820` + [0, 1, 2, 3, 4].map((j) => `M${180 + j * 160} 485V530`).join('');
+        agBus.d(busD); agBus.op(on, 0, es(b5, 0, 0.7));
+        // loop: finished work comes back round to the team
+        const my = box.y + box.h * 0.5;
+        const loopD = `M890 600H928Q950 600 950 622V758Q950 780 928 780H72Q50 780 50 758V${f(my + 22)}Q50 ${f(my)} 72 ${f(my)}H110`;
+        agLoop.d(loopD); agLoop.op(on, 0, es(b5, 0.3, 1));
+        agLoopCap.op(es(b5, 0.6, 1));
+        // glints
+        if (agTau >= 0 && !still) {
+          let busG = 0, gj = -1, gph = 0;
+          for (let j = 0; j < 5; j++) { const st = 0.8 + j * 0.7; const ph = seg(agTau, st, st + 0.5); if (ph > 0 && ph < 1) { gj = j; gph = ph; } }
+          if (gj >= 0) {
+            agBusG.d(`M500 ${f(bb)}V485H${180 + gj * 160}V530`);
+            busG = 1;
+            agBusG.op(busG, Math.max(0, gph - 0.18), gph);
+          } else agBusG.op(0);
+          const lp = seg(agTau, 4.4, 6.0);
+          agLoopG.d(loopD); agLoopG.op(lp > 0 && lp < 1 ? 1 : 0, Math.max(0, lp - 0.1), lp);
+        } else { agBusG.op(0); agLoopG.op(0); }
+        // tool icons
+        [1, 2, 3, 4].forEach((j, n) => {
+          const tl = TILE(j);
+          const x = tl.x, y = tl.y;
+          let d = '';
+          if (j === 1) d = rrd(R(x + 40, y + 28, 60, 84), 4) + rrd(R(x + 48, y + 38, 20, 25), 2) + hl(x + 74, y + 44, x + 92) + hl(x + 74, y + 54, x + 88) + hl(x + 48, y + 78, x + 92) + hl(x + 48, y + 88, x + 88) + hl(x + 48, y + 98, x + 80);
+          if (j === 2) d = rrd(R(x + 28, y + 34, 38, 68), 3) + rrd(R(x + 74, y + 34, 40, 40), 3) + rrd(R(x + 74, y + 82, 40, 22), 3);
+          if (j === 3) { d = hl(x + 22, y + 46, x + 118) + hl(x + 22, y + 96, x + 118) + rrd(R(x + 36, y + 56, 30, 30), 2) + rrd(R(x + 74, y + 56, 30, 30), 2) + `M${x + 64} ${y + 120}l14 -8 -14 -8Z`; for (let i = 0; i < 6; i++) d += hl(x + 28 + i * 16, y + 39, x + 34 + i * 16) + hl(x + 28 + i * 16, y + 103, x + 34 + i * 16); }
+          if (j === 4) d = rrd(R(x + 26, y + 30, 72, 32), 12) + `M${x + 40} ${y + 62}l-6 10 14 -10` + rrd(R(x + 42, y + 78, 72, 32), 12) + hl(x + 54, y + 94, x + 70);
+          icons[n].d(d);
+          icons[n].op(1, 0, es(b5, 0.05 + n * 0.08, 0.6 + n * 0.08));
+          icons[n].m.set('opacity', icons[n].m.v ? (0.75 + 0.25 * lit[j]).toFixed(3) : 0);
+        });
+        iconHi.d(hl(TILE(4).x + 74, TILE(4).y + 94, TILE(4).x + 102)); iconHi.op(1, 0, es(b5, 0.4, 0.9));
+        tcap.forEach((n, j) => {
+          const tl = TILE(j);
+          if (n.op(es(b5, 0.3 + j * 0.05, 0.7 + j * 0.05) * (0.7 + 0.3 * lit[j]))) n.set('x', tl.x + 70).set('y', f(tl.y + tl.h + fs.cap * 1.6));
+          n.e.classList.toggle('sf-cap-g', lit[j] > 0.5);
+        });
+      }
+    }
+
+    // headline bars and button for a format frame (k: 1 feed, 2 story, 3–4 banner)
+    function frameBars(k, r) {
+      if (k === 1) return [hl(r.x + 18, r.y + 24, r.x + r.w * 0.55), hl(r.x + 18, r.y + 42, r.x + r.w * 0.38), null];
+      if (k === 2) return [hl(r.x + r.w * 0.2, r.y + r.h * 0.09, r.x + r.w * 0.8), hl(r.x + r.w * 0.3, r.y + r.h * 0.09 + 18, r.x + r.w * 0.7), rrd(R(r.x + r.w * 0.3, r.y + r.h - 34, r.w * 0.4, 18), 9)];
+      const bx = lerp(r.x + r.w * 0.44, r.x + r.w * 0.3, seg(r.w / r.h, 1.8, 4));
+      const ex = r.x + r.w - 22, cy = r.y + r.h * 0.36;
+      return [hl(bx, cy, ex), hl(bx, cy + Math.min(22, r.h * 0.2), lerp(bx, ex, 0.62)), rrd(R(bx, r.y + r.h * 0.62, Math.min(90, r.w * 0.24), 20), 10)];
+    }
+
+    // playhead x position (loops while the video step is held)
+    function phX(t, L, still) {
+      if (still) return CELL(2).x + 81;
+      const x0 = 63, x1 = 937;
+      if (L < 0) return x0;
+      return x0 + ((L * 0.2) % 1) * (x1 - x0);
+    }
+
+    return { render, setScale };
+  }
+
+  /* ───────────────────────── F: the real outputs ─────────────────────────
+     Five steps carry a card with something our tools really made for Nara. Each card sits in
+     the stage over its drawing. When the stage is big enough it takes the drawing's own frame
+     (L, in viewBox units); smaller, it takes the whole stage (S, capped at maxS px wide).
+     Between two steps the scroll is shared: the outgoing card fades (x 0.08 to 0.14), the
+     drawing transforms (0.14 to 0.72), then the new card develops (from 0.74). The develop
+     runs on its own clock once the gate opens, so a quick scroll never strobes. */
+  const REAL = {
+    0: { L: R(426, 190, 528, 626), minW: 340, minH: 390, maxS: 520 },
+    1: { L: R(426, 190, 528, 626), minW: 330, minH: 340, maxS: 520 },
+    2: { L: R(320, 292, 600, 600), minW: 380, minH: 380, maxS: 560 },
+    3: { L: R(70, 110, 860, 780), minW: 440, minH: 420, maxS: 780 },
+    5: { L: R(296, 286, 408, 680), minW: 230, minH: 400, maxS: 440 },
+  };
+  /* drawing progress from scroll progress: each drawing finishes before its card develops */
+  function drawP(p) {
+    if (p <= -1) return -1;
+    if (p < 0) return -1 + clamp((p + 1) / 0.72);
+    const k = Math.floor(p), x = p - k;
+    return k + clamp((x - 0.14) / 0.58);
+  }
+  const GATE = [-0.26, 0.08];
+
+  function Real(sec, steps) {
+    const D = window.WORK_DATA;
+    const layer = sec.querySelector('.sf-real');
+    const svg = sec.querySelector('.sf-svg');
+    if (!layer) return null;
+    const item = (key) => (D && D.items ? D.items.find((it) => it.key === key) : null);
+    const nb = (s) => String(s).replace(/ /g, '&nbsp;');
+    // the dot stays with the words before it, so a line never starts with one
+    const stampTxt = (by, date) => `Real output&nbsp;· Nara&nbsp;· ${by}&nbsp;· ${nb(date)}&nbsp;· unedited`;
+    const pic = (im, sizes, alt, cls = '') => `<picture><source type="image/webp" data-srcset="${im.webp}"${sizes ? ` sizes="${sizes}"` : ''}><img class="${cls}" data-src="${im.jpg}" alt="${alt}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async"></picture>`;
+    const cards = [];
+
+    [...layer.querySelectorAll('.sf-card')].forEach((el) => {
+      const k = +el.dataset.k;
+      const c = { el, k, cfg: REAL[k], d: 0, o: -1, t: -1, s: -1, sc: -1, loaded: false, ok: true,
+        media: el.querySelector('.sf-media'), tint: el.querySelector('.sf-tint'), stamp: el.querySelector('.sf-stamp') };
+      const it = el.dataset.item ? item(el.dataset.item) : null;
+      const f = (n) => el.querySelector(`[data-f="${n}"]`);
+      if (el.classList.contains('sf-c-voice')) {
+        // copy written in the Brand Voice: the opening sentences of a generated page, as stored
+        const pg = it && it.pdp.find((x) => x.lang === el.dataset.lang);
+        if (!pg) c.ok = false;
+        else {
+          const sent = pg.para.match(/[^.!?]+[.!?]+(\s|$)/g) || [pg.para];
+          f('text').innerHTML = sent.slice(0, +el.dataset.sentences || 2).join('').trim();
+          f('meta').innerHTML = `${it.name} · ${pg.label.replace(/ EN$/, '')} · ${pg.langName}`;
+          f('stamp').innerHTML = stampTxt(`Written by ${D.tool.pdp}`, pg.date);
+        }
+      } else if (el.classList.contains('sf-c-pdp')) {
+        const order = ['th', 'id', 'en'];
+        const pgs = it ? order.map((l) => it.pdp.find((x) => x.lang === l)).filter(Boolean) : [];
+        if (!pgs.length) c.ok = false;
+        else {
+          const LANG = { th: 'Thai', id: 'Bahasa', en: 'English' };
+          f('stamp').innerHTML = stampTxt('Made by AI PDP', pgs[0].date);
+          el.querySelector('.sf-mk').innerHTML = pgs.map((pg, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}">${LANG[pg.lang]}</button>`).join('');
+          el.querySelector('.sf-pages').innerHTML = pgs.map((pg, i) => {
+            const bl = pg.bullets.slice(0, 3).map(([a, b]) => `<li>${b ? `<b>${a}</b> ${b}` : a}</li>`).join('');
+            return `<article class="sf-pdp${i === 0 ? ' is-on' : ''}" lang="${pg.lang}"><p class="sf-k" lang="en">${pg.label.replace(/ EN$/, '')} · excerpt</p><h5>${pg.title}</h5><ul>${bl}</ul></article>`;
+          }).join('');
+          c.pdp = { i: 0, t: 0, user: false, btns: [...el.querySelectorAll('.sf-mk button')], pages: [...el.querySelectorAll('.sf-pdp')] };
+          c.pdp.btns.forEach((b) => b.addEventListener('click', () => { c.pdp.user = true; pdpShow(c, +b.dataset.i); }));
+        }
+      } else if (el.classList.contains('sf-c-img')) {
+        // the serum: one lifestyle image and its campaign frames for three markets
+        const life = it && it.images.find((x) => x.kind === 'Lifestyle');
+        const frs = it ? it.frames.slice(0, 3) : [];
+        if (!life || frs.length < 3) c.ok = false;
+        else {
+          const SH = { 'shopee-th': 'Shopee TH', 'lazada-th': 'Lazada TH', 'tokopedia-id': 'Tokopedia ID' };
+          el.querySelector('.sf-is').innerHTML =
+            `<div class="sf-ph sf-is-hero">${pic(life.l, '', life.alt)}<span class="sf-tag">Lifestyle</span></div>`
+            + `<div class="sf-is-col">${frs.map((fr) => `<div class="sf-ph sf-sq">${pic(fr.img, '', `Nara campaign frame for ${fr.label}`)}<span class="sf-tag">${SH[fr.market] || fr.label}</span></div>`).join('')}</div>`;
+          f('stamp').innerHTML = stampTxt(`Made by ${D.tool.image}`, life.date);
+        }
+      } else if (el.classList.contains('sf-c-vid')) {
+        const v = it && it.video;
+        if (!v) c.ok = false;
+        else {
+          c.video = el.querySelector('video');
+          c.video.dataset.poster = v.posterJpg;
+          c.video.dataset.src = v.mp4;
+          c.vbtn = el.querySelector('.sf-vbtn');
+          c.vstate = { want: false, user: null, src: false };
+          c.vbtn.addEventListener('click', () => {
+            const playing = !c.video.paused;
+            c.vstate.user = playing ? 'pause' : 'play';
+            if (playing) c.video.pause(); else { loadVideo(c); c.video.play().catch(() => {}); }
+          });
+          const sync = () => { const on = !c.video.paused; el.classList.toggle('is-playing', on); c.vbtn.setAttribute('aria-label', on ? 'Pause video' : 'Play video'); };
+          c.video.addEventListener('play', sync); c.video.addEventListener('pause', sync);
+          f('stamp').innerHTML = stampTxt(`Made by ${D.tool.video}`, v.date);
+        }
+      }
+      if (!c.ok) { el.remove(); return; }
+      cards.push(c);
+    });
+    // each step with a card: its still host knows, for the reduced-motion view
+    cards.forEach((c) => { const s = steps[c.k]; if (s) s.classList.add('sf-has-real'); });
+
+    function pdpShow(c, i) {
+      const P = c.pdp;
+      P.i = i; P.t = 0;
+      P.btns.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+      P.pages.forEach((pg, n) => pg.classList.toggle('is-on', n === i));
+    }
+    function load(c) {
+      if (c.loaded) return;
+      c.loaded = true;
+      c.el.querySelectorAll('[data-srcset]').forEach((e) => { e.srcset = e.dataset.srcset; e.removeAttribute('data-srcset'); });
+      c.el.querySelectorAll('img[data-src]').forEach((e) => { e.src = e.dataset.src; e.removeAttribute('data-src'); });
+      if (c.video && c.video.dataset.poster) { c.video.poster = c.video.dataset.poster; delete c.video.dataset.poster; }
+    }
+    function loadVideo(c) {
+      if (!c.video || c.vstate.src) return;
+      c.vstate.src = true;
+      load(c);
+      const s = document.createElement('source');
+      s.src = c.video.dataset.src; s.type = 'video/mp4';
+      c.video.appendChild(s);
+      c.video.load();
+    }
+
+    /* place each card in a box (the live stage, or a still host) */
+    function place(c, W, H) {
+      const { L, minW, minH, maxS } = c.cfg;
+      const sq = Math.min(W, H), ox = (W - sq) / 2, oy = (H - sq) / 2, u = sq / 1000;
+      let r = R(ox + L.x * u, oy + L.y * u, L.w * u, L.h * u);
+      const big = r.w >= minW && r.h >= minH;
+      if (!big) {
+        const w = Math.min(W - 4, maxS), h = H - 4;
+        r = R((W - w) / 2, 2, w, h);
+      }
+      const st = c.el.style;
+      st.left = r.x.toFixed(1) + 'px'; st.top = r.y.toFixed(1) + 'px';
+      st.width = r.w.toFixed(1) + 'px'; st.height = r.h.toFixed(1) + 'px';
+      c.el.classList.toggle('sf-fit', big);
+    }
+    function layout() {
+      const W = layer.clientWidth, H = layer.clientHeight;
+      if (!W || !H) return;
+      cards.forEach((c) => { if (c.el.parentNode === layer) place(c, W, H); });
+    }
+
+    const set = (e, k, v, c, key) => { if (c[key] !== v) { c[key] = v; e.style[k] = v; } };
+    function paint(c, d) {
+      const o = ease(clamp(d / 0.6));
+      const vis = o > 0.002;
+      const op = vis ? (Math.round(o * 500) / 500).toString() : '0';
+      set(c.el, 'opacity', op, c, 'o');
+      set(c.el, 'visibility', vis ? 'visible' : 'hidden', c, 'v');
+      // a darkroom develop: the picture comes up gold-toned, then clears to its own colours
+      const t = 1 - ease(clamp((d - 0.22) / 0.68));
+      if (c.tint) set(c.tint, 'opacity', (Math.round(t * 500) / 500).toString(), c, 't');
+      if (c.stamp) set(c.stamp, 'opacity', (Math.round(ease(clamp((d - 0.72) / 0.28)) * 500) / 500).toString(), c, 's');
+      const sc = 0.986 + 0.014 * ease(clamp(d / 0.85));
+      set(c.el, 'transform', sc >= 0.9999 ? '' : `scale(${sc.toFixed(4)})`, c, 'sc');
+    }
+
+    let svgO = -1;
+    function update(p, dt, visible) {
+      let dim = 0;
+      cards.forEach((c) => {
+        const x = p - c.k;
+        const gate = x > GATE[0] && x < GATE[1] ? 1 : 0;
+        const rate = gate > c.d ? 2.3 : 7;
+        c.d += (gate - c.d) * (1 - Math.exp(-dt * rate));
+        if (Math.abs(gate - c.d) < 0.002) c.d = gate;
+        if (p > c.k - 1.6) load(c);
+        paint(c, c.d);
+        dim = Math.max(dim, c.d);
+        if (c.pdp) {
+          // a slow swap through the three languages while the page is held, until a visitor picks one
+          if (c.d > 0.98 && visible && !c.pdp.user) { c.pdp.t += dt; if (c.pdp.t > 5.5) pdpShow(c, (c.pdp.i + 1) % c.pdp.pages.length); }
+          else if (c.d === 0 && !c.pdp.user && c.pdp.i !== 0) pdpShow(c, 0);
+        }
+        if (c.video) {
+          if (visible && p > c.k - 1.4) loadVideo(c);
+          const want = visible && c.d > 0.45;
+          if (!want) c.vstate.user = null;
+          if (want && c.vstate.user !== 'pause' && c.video.paused) { loadVideo(c); c.video.play().catch(() => {}); }
+          if (!want && !c.video.paused) c.video.pause();
+        }
+      });
+      // the drawing steps back while a real output is up
+      const so = Math.round((1 - 0.64 * ease(dim)) * 500) / 500;
+      if (so !== svgO) { svgO = so; svg.style.opacity = so; sec.classList.toggle('sf-real-up', dim > 0.3); }
+      return cards.some((c) => c.d !== 0 && c.d !== 1);
+    }
+    function pause() { cards.forEach((c) => { if (c.video && !c.video.paused) c.video.pause(); }); }
+
+    /* reduced motion: each card sits finished over its own still drawing; nothing plays by itself */
+    function toStills(on) {
+      cards.forEach((c) => {
+        const host = on ? steps[c.k] && steps[c.k].querySelector('.sf-still') : layer;
+        if (host && c.el.parentNode !== host) host.appendChild(c.el);
+        if (on) { load(c); c.d = 1; paint(c, 1); } else { c.d = 0; paint(c, 0); }
+        if (c.video && on && !c.video.paused) c.video.pause();
+      });
+      if (!on) layout();
+    }
+    function layoutStills() {
+      cards.forEach((c) => { const h = c.el.parentNode; if (h !== layer && h.clientWidth) place(c, h.clientWidth, h.clientHeight); });
+    }
+
+    return { layout, update, pause, toStills, layoutStills };
+  }
+
+  /* ───────────────────────── controller ───────────────────────── */
+  function init(sec) {
+    const rmQ = matchMedia('(prefers-reduced-motion: reduce)');
+    const deskQ = matchMedia('(min-width: 900px)');
+    const steps = [...sec.querySelectorAll('.sf-step')];
+    const copies = steps.map((s) => s.querySelector('.sf-copy'));
+    const last = steps.length - 1;
+    // groups: each step names its group (data-g); a group button jumps to its first step
+    const grpOf = steps.map((s) => +s.dataset.g || 0);
+    const gBtns = [...sec.querySelectorAll('.sf-grp')];
+    const groups = gBtns.map((b, g) => {
+      const first = grpOf.indexOf(g);
+      const count = grpOf.filter((v) => v === g).length;
+      const ticks = [...b.querySelectorAll('.sf-tick')];
+      return { b, first, count, ticks, fill: b.querySelector('.sf-grp-fill'), fv: -1 };
+    });
+    const hint = sec.querySelector('.sf-hint');
+    const stage = sec.querySelector('.sf-stage');
+    const svg = sec.querySelector('.sf-svg');
+    let scene = null, stills = [];
+    const real = Real(sec, steps);
+    let centers = [], focus = 0, pT = -1, pS = -1, active = -1, raf = 0, lastTs = 0, visible = false, mode = '';
+    const t0 = performance.now();
+    const now = () => (performance.now() - t0) / 1000;
+
+    function navH() { return parseFloat(getComputedStyle(sec).getPropertyValue('--nav-h')) || 56; }
+    function measure() {
+      if (sec.hidden || !sec.offsetParent) return;
+      const vh = window.innerHeight, nh = navH();
+      const sy = window.scrollY;
+      centers = copies.map((c) => { const r = c.getBoundingClientRect(); return r.top + sy + r.height / 2; });
+      if (mode === 'still') {
+        // the sticky group rail is the only pinned thing: focus on the middle of the rest
+        const sb = nh + stage.getBoundingClientRect().height;
+        focus = sb + (vh - sb) / 2;
+        stills.forEach(({ sc, el, k }) => { const r = el.getBoundingClientRect(); if (r.width) { sc.setScale(Math.min(r.width, r.height) / 1000); sc.render(k, 0, { still: true }); } });
+        if (real) real.layoutStills();
+        stillActive();
+        return;
+      }
+      if (deskQ.matches) focus = nh + (vh - nh) / 2;
+      else { const sb = nh + stage.getBoundingClientRect().height; focus = sb + (vh - sb) / 2; }
+      const r = svg.getBoundingClientRect();
+      if (r.width && scene) scene.setScale(Math.min(r.width, r.height) / 1000);
+      if (real) real.layout();
+      target();
+      kick();
+    }
+    function target() {
+      if (!centers.length) return;
+      const y = window.scrollY + focus, c = centers, n = c.length;
+      let p;
+      if (y <= c[0]) p = Math.max(-1, (y - c[0]) / (c[1] - c[0]));
+      else if (y >= c[n - 1]) p = n - 1;
+      else { let k = 0; while (k < n - 2 && y >= c[k + 1]) k++; p = k + (y - c[k]) / (c[k + 1] - c[k]); }
+      pT = p;
+    }
+    function setActive(k) {
+      if (k === active) return;
+      active = k;
+      const g = grpOf[k];
+      steps.forEach((s, i) => s.classList.toggle('is-active', i === k));
+      groups.forEach((G, i) => {
+        G.b.classList.toggle('is-active', i === g);
+        if (i === g) G.b.setAttribute('aria-current', 'true'); else G.b.removeAttribute('aria-current');
+        G.ticks.forEach((t, n) => t.classList.toggle('is-on', G.first + n === k));
+      });
+      if (g > 0 && hint) hint.classList.add('is-gone');
+    }
+    // the fill in each group's track reaches a product's tick when that product is centred
+    function setFill(p) {
+      groups.forEach((G) => {
+        const v = clamp((p - G.first + 0.5) / G.count);
+        const q = Math.round(v * 1000) / 1000;
+        if (q !== G.fv) { G.fv = q; G.fill.style.setProperty('--sf-fill', q); }
+      });
+    }
+    function stillActive() {
+      if (!centers.length) return;
+      const y = window.scrollY + focus;
+      let k = 0;
+      for (let i = 1; i < centers.length; i++) if (y >= (centers[i - 1] + centers[i]) / 2) k = i;
+      setActive(k);
+      setFill(k);
+    }
+    function frame(ts) {
+      raf = 0;
+      const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+      lastTs = ts;
+      const k = 1 - Math.exp(-dt * 7.5);
+      pS += (pT - pS) * k;
+      if (Math.abs(pT - pS) < 0.0004) pS = pT;
+      const near = Math.round(pS);
+      const settled = Math.abs(pS - near) < 0.02 && Math.abs(pT - pS) < 0.01 && near >= 0 ? near : null;
+      scene.render(drawP(pS), now(), { settled });
+      if (real) real.update(pS, dt, visible);
+      setActive(clamp(Math.round(pS), 0, last));
+      setFill(pS);
+      if (visible) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && visible && mode === 'live') { lastTs = 0; raf = requestAnimationFrame(frame); } }
+
+    function build() {
+      cancelAnimationFrame(raf); raf = 0;
+      stills.forEach(({ el }) => el.remove());
+      stills = [];
+      active = -1;
+      if (rmQ.matches) {
+        mode = 'still';
+        scene = null;
+        svg.textContent = '';
+        steps.forEach((s, k) => {
+          const host = s.querySelector('.sf-still');
+          const el = document.createElementNS(NS, 'svg');
+          el.setAttribute('viewBox', '0 0 1000 1000');
+          el.setAttribute('class', 'sf-svg-still');
+          el.setAttribute('aria-hidden', 'true');
+          host.appendChild(el);
+          stills.push({ sc: Scene(el), el, k });
+        });
+        steps.forEach((s) => s.classList.add('is-lit'));
+        if (real) real.toStills(true);
+      } else {
+        mode = 'live';
+        scene = Scene(svg);
+        steps.forEach((s) => s.classList.remove('is-lit'));
+        if (real) real.toStills(false);
+      }
+      measure();
+    }
+
+    groups.forEach((G) => G.b.addEventListener('click', () => {
+      if (!centers.length) measure();
+      if (hint) hint.classList.add('is-gone');
+      const top = centers[G.first] - focus;
+      window.scrollTo({ top, behavior: rmQ.matches ? 'auto' : 'smooth' });
+    }));
+    const io = new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+      if (visible) { measure(); kick(); } else if (real) real.pause();
+    }, { rootMargin: '200px 0px' });
+    io.observe(sec);
+    window.addEventListener('scroll', () => {
+      if (mode === 'live') { target(); kick(); } else if (mode === 'still') stillActive();
+    }, { passive: true });
+    let rt = 0;
+    const onResize = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(measure); };
+    window.addEventListener('resize', onResize);
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe(sec);
+    sec.addEventListener('sc:show', () => { measure(); kick(); });
+    (rmQ.addEventListener ? rmQ.addEventListener('change', build) : rmQ.addListener(build));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('load', measure);
+    sec.classList.add('sf-js');
+    build();
+    pS = pT;
+
+    window.SC_F = {
+      get progress() { return pS; },
+      measure,
+      // scroll position at which step k is centred (k may be fractional)
+      top(k) { if (!centers.length) measure(); const i = Math.floor(clamp(k, 0, last - 0.001)), fr = k - i; return lerp(centers[i], centers[Math.min(last, i + 1)], fr) - focus; },
+    };
+  }
+
+  const sec = document.getElementById('slow-motion-real');
+  if (sec) init(sec);
+}
