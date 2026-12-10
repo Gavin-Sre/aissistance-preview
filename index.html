@@ -7,6 +7,8 @@
 <title>Ai-ssistance Site Hi-Fi</title>
 <meta name="claude:search" content="High-fidelity design of the Ai-ssistance company website in black and gold: a hero film, a compact funded-by card with the USTDA and Microsoft logos and links to the press coverage, a moving ticker of customer brands, and an interactive product showcase with five designs to compare. One long page that scrolls, built for phones first, like a premium B2B launch site.">
 <link rel="stylesheet" href="tokens.css">
+<!-- Thai for the product page excerpts in #work; only fetched when Thai text is on screen (unicode-range) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="showcase-a.css">
 <link rel="stylesheet" href="showcase-b.css">
 <link rel="stylesheet" href="showcase-c.css">
@@ -263,6 +265,193 @@
 .tm-anim .tm-ph.now::before, .tm-anim .tm-ph.now * { transition: none !important; }
 @media (min-width: 1220px) { .tm-anim .tm-ph::before { transform: scale(0, 1); } }
 
+/* The work: Nara, our demo brand, shown as a brand's own range page on the dark gold stage.
+   Head and true counts, then what Brand Book learned, then the shelf of 12 cream packshots.
+   A tile opens a dialog (a full-screen sheet on phones) with everything our tools made for it,
+   each piece stamped with the tool and date. Data and media come from tools/work-data.py. */
+.wk-head { display: grid; gap: clamp(32px, 5vw, 56px); }
+.wk-scale { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.wk-scale li { display: grid; gap: 6px; align-content: start; padding: 14px 0 18px; border-top: 1px solid var(--line-gold); }
+.wk-scale b { font: 300 clamp(34px, 4vw, 48px)/1 var(--f-display); letter-spacing: -.02em; color: var(--ink); }
+.wk-scale span { font-size: 14px; line-height: 1.4; color: var(--dim); }
+@media (min-width: 720px) { .wk-scale { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; } }
+@media (min-width: 1100px) { .wk-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 64px; } .wk-scale { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.wk-k { margin: 0; font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.wk-stamp { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 500 12px/1.5 var(--f-mono); letter-spacing: .04em; color: var(--gold-mid); }
+.wk-stamp::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(224, 198, 118, .5); transform: translateY(-1px); }
+
+/* Brand strip: what Brand Book learned (logo, palette, type) */
+.wk-brand { margin: clamp(48px, 7vw, 80px) 0 0; padding: 22px 20px 18px; display: grid; gap: 28px; border: 1px solid var(--line-gold); border-radius: 14px; background: linear-gradient(160deg, rgba(224, 198, 118, .06), rgba(224, 198, 118, 0) 55%); }
+.wk-brand-id { display: grid; gap: 18px; align-content: start; }
+.wk-logo { display: block; width: 150px; height: auto; }
+.wk-brand-pal, .wk-brand-type { display: grid; gap: 14px; align-content: start; }
+.wk-sw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 12px; }
+.wk-sw li:nth-child(n+4) { margin-top: 14px; }
+.wk-sw li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 2px; }
+.wk-sw i { display: block; height: 44px; margin-bottom: 8px; border-radius: 6px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(244, 239, 228, .14); }
+.wk-sw b { font-weight: 400; font-size: 14px; line-height: 1.3; color: var(--ink); }
+.wk-sw code { font: 400 12px/1.4 var(--f-mono); letter-spacing: .04em; color: var(--dim); }
+.wk-aa { margin: 0; display: flex; gap: 18px; font: 300 64px/1 var(--f-display); color: var(--ink); }
+.wk-aa span + span { font-weight: 400; }
+.wk-tn { margin: 0; font: 400 18px/1.3 var(--f-display); color: var(--ink); }
+.wk-tn span { display: block; margin-top: 4px; font: 400 14px/1.4 var(--f-text); color: var(--dim); }
+.wk-brand > .wk-stamp { padding-top: 14px; border-top: 1px solid var(--line); }
+@media (min-width: 720px) {
+  .wk-brand { padding: 26px 28px 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); column-gap: 40px; }
+  .wk-brand-pal { grid-column: 2; grid-row: 1 / 3; }
+  .wk-brand > .wk-stamp { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .wk-brand { grid-template-columns: minmax(0, .8fr) minmax(0, 2.4fr) minmax(0, .9fr); column-gap: 48px; }
+  .wk-brand-pal { grid-row: 1; }
+  .wk-sw { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .wk-sw li:nth-child(n+4) { margin-top: 0; }
+  .wk-logo { width: 170px; }
+}
+
+/* Filter bar */
+.wk-bar { margin: clamp(56px, 8vw, 96px) 0 clamp(20px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid var(--line); }
+.wk-filter { display: flex; gap: 4px; margin-left: -12px; }
+.wk-filter button { position: relative; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--dim); transition: color .3s; }
+.wk-filter button span { font: 500 12px/1 var(--f-mono); color: var(--dim); margin-left: 2px; }
+.wk-filter button:hover, .wk-filter button[aria-pressed=true] { color: var(--ink); }
+.wk-filter button[aria-pressed=true]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 1px; background: var(--gold); box-shadow: var(--glow); }
+.wk-note { margin: 0 0 10px; font-size: 13px; color: var(--dim); }
+@media (min-width: 720px) { .wk-note { margin: 0; } }
+
+/* The shelf */
+.wk-shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 14px; }
+@media (min-width: 720px) { .wk-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; } }
+@media (min-width: 1100px) { .wk-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px 28px; } }
+.wk-tile { position: relative; display: flex; flex-direction: column; }
+.wk-tile[hidden] { display: none; }
+.wk-pic { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: #efe7da; }
+.wk-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--ease-out), opacity .35s var(--ease); }
+.wk-pic img.swap { opacity: .2; }
+.wk-tag { position: absolute; left: 10px; top: 10px; padding: 4px 8px 3px; border-radius: 3px; background: rgb(43 39 34 / .82); font: 500 12px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #f4eee4; }
+.wk-info { display: flex; flex-direction: column; flex: 1; padding-top: 14px; container-type: inline-size; }
+.wk-name { margin: 0; font: 300 19px/1.2 var(--f-display); letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
+.wk-open { display: inline-block; margin: -11px 0; padding: 11px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.wk-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 4px; }
+.wk-open:focus-visible { outline: none; }
+.wk-tile:has(.wk-open:focus-visible) { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 4px; }
+.wk-line { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
+.wk-buy { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; }
+.wk-sizes { position: relative; z-index: 2; display: flex; margin-left: -7px; }
+.wk-sizes button { position: relative; min-width: 44px; min-height: 44px; padding: 0 7px; border: 0; background: none; cursor: pointer; font-size: 13px; color: var(--dim); white-space: nowrap; transition: color .3s; }
+.wk-sizes button:hover, .wk-sizes button[aria-pressed=true] { color: var(--ink); }
+.wk-sizes button[aria-pressed=true]::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 10px; height: 1px; background: var(--gold); }
+.wk-size { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--dim); }
+.wk-price { margin: 0; display: inline-flex; align-items: center; min-height: 44px; font: 400 16px/1 var(--f-text); font-variant-numeric: tabular-nums; color: var(--cream); }
+/* narrow tiles (phones, the 4-up grid near 1100px): size on one line, price under it, the same in every tile */
+@container (max-width: 250px) {
+  .wk-buy { flex-direction: column; align-items: flex-start; }
+  .wk-size { min-height: 0; padding: 12px 0 10px; }
+  .wk-price { min-height: 0; padding-top: 2px; }
+}
+@media (hover: hover) {
+  .wk-tile:hover .wk-pic img { transform: scale(1.025); }
+  .wk-tile:hover .wk-name { color: var(--gold-hi); }
+}
+@media (min-width: 720px) { .wk-name { font-size: 21px; } .wk-info { padding-top: 18px; } }
+/* Reveal once: the script adds .wk-rv only when motion is allowed */
+.wk-rv { opacity: 0; transform: translateY(14px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+.wk-rv.in { opacity: 1; transform: none; }
+
+/* Dialog: centred on wide screens, a full-screen sheet on phones */
+.wk-dlg { width: min(1080px, calc(100% - 64px)); max-width: none; height: min(880px, calc(100svh - 64px)); max-height: none; margin: auto; padding: 0; border: 1px solid var(--line-gold); border-radius: 16px; background: var(--bg-2); color: var(--cream); box-shadow: 0 30px 90px rgba(0, 0, 0, .6), 0 0 60px rgba(224, 198, 118, .06); overflow: hidden; opacity: 0; transform: scale(.975); transition: opacity .28s var(--ease), transform .32s var(--ease-out); }
+.wk-dlg[open] { display: flex; }
+.wk-dlg.on { opacity: 1; transform: none; }
+.wk-dlg::backdrop { background: rgb(4 3 2 / .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .28s var(--ease); }
+.wk-dlg.on::backdrop { opacity: 1; }
+.wk-dlg-in { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.wk-dlg-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; padding: 22px 28px 0; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.wk-dlg-tt { display: grid; gap: 6px; }
+.wk-dlg-head h3 { margin: 0; font: 300 clamp(26px, 3vw, 36px)/1.1 var(--f-display); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.wk-dlg-line { margin: 0; font-size: 15px; color: var(--dim); }
+.wk-x { width: 44px; height: 44px; margin: -6px -10px 0 0; display: grid; place-items: center; border: 1px solid var(--line-gold); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; transition: border-color .3s, background .3s; }
+.wk-x:hover { border-color: var(--gold); background: var(--gold-wash); }
+.wk-tabs { grid-column: 1 / -1; display: flex; gap: 2px; margin: 14px 0 0 -12px; overflow-x: auto; scrollbar-width: none; }
+.wk-tabs button { position: relative; flex: none; min-height: 48px; padding: 0 12px; border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--dim); transition: color .3s; }
+.wk-tabs button .n { font: 500 12px/1 var(--f-mono); color: var(--dim); }
+.wk-tabs button:hover, .wk-tabs button[aria-selected=true] { color: var(--ink); }
+.wk-tabs button[aria-selected=true]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 1px; background: var(--gold); box-shadow: var(--glow); }
+.wk-tabs button:focus-visible { outline-offset: -4px; }
+.wk-tabs .s { display: none; }
+.wk-dlg-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 28px 32px; }
+.wk-pane { display: grid; gap: 22px; }
+.wk-pane[hidden] { display: none; }
+.wk-pane > .wk-intro { margin: 0; font-size: 16px; color: var(--cream); max-width: 60ch; }
+@media (max-width: 719px) {
+  .wk-dlg { width: 100%; height: 100%; max-height: none; max-width: none; margin: 0; border: 0; border-radius: 0; transform: translateY(16px); }
+  .wk-dlg-in { height: 100%; }
+  .wk-dlg-head { padding: max(14px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
+  .wk-x { margin: 0 -8px 0 0; }
+  .wk-dlg-body { padding: 22px max(var(--gutter), env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
+  .wk-tabs { margin-top: 8px; }
+  .wk-tabs .l { display: none; } .wk-tabs .s { display: inline; }
+}
+/* the smallest phones: four short tab labels without their counts, so all four fit */
+@media (max-width: 389px) { .wk-tabs button { padding: 0 10px; } .wk-tabs { margin-left: -10px; } .wk-tabs .n { display: none; } }
+
+/* Images, frames: figures with a caption and a stamp */
+.wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+@media (min-width: 720px) { .wk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; } }
+.wk-fig { margin: 0; display: grid; gap: 10px; align-content: start; }
+.wk-fig .ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: #efe7da; }
+.wk-fig.sq .ph { aspect-ratio: 1; }
+@media (min-width: 720px) { .wk-grid.few { grid-template-columns: repeat(2, minmax(0, 340px)); } }
+.wk-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.wk-fig figcaption { display: grid; gap: 4px; }
+.wk-fig figcaption > b { font-weight: 400; font-size: 15px; color: var(--ink); }
+.wk-frames { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 520px; }
+@media (min-width: 640px) { .wk-frames { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: none; } }
+
+/* Product page excerpt: a plain card in Nara's own colours, drawn here, not a marketplace's layout */
+.wk-mk { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -12px; }
+.wk-mk button { position: relative; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--dim); transition: color .3s; }
+.wk-mk button[aria-pressed=true], .wk-mk button:hover { color: var(--ink); }
+.wk-mk button[aria-pressed=true]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 1px; background: var(--gold); }
+.wk-card-wrap { display: grid; gap: 14px; max-width: 760px; }
+.wk-card { padding: 24px 20px 26px; border-radius: 10px; background: #f4eee4; color: #2b2722; font-family: "Inter", "IBM Plex Sans Thai", "Noto Sans Thai", "Thonburi", system-ui, sans-serif; }
+.wk-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid #ddd0bc; }
+.wk-card-mk { font: 500 12px/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #2b2722; }
+.wk-card-ex { font: 500 12px/1.3 var(--f-mono); letter-spacing: .06em; color: #5e554a; }
+.wk-card h4 { margin: 18px 0 0; font-size: 19px; font-weight: 500; line-height: 1.4; color: #2b2722; }
+.wk-card ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.wk-card li { position: relative; padding-left: 20px; font-size: 16px; line-height: 1.6; }
+.wk-card li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 7px; height: 7px; border-radius: 50%; background: #b9c2ae; box-shadow: inset 0 0 0 1px #8f9b82; }
+.wk-card li small { display: block; font-size: 16px; color: #5e554a; }
+.wk-card p.wk-para { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #ddd0bc; font-size: 16px; line-height: 1.7; color: #3a342d; }
+.wk-card:lang(th) h4, .wk-card:lang(th) li, .wk-card:lang(th) p { line-height: 1.75; }
+@media (min-width: 720px) { .wk-card { padding: 30px 34px 32px; } .wk-card h4 { font-size: 21px; } }
+/* wide dialogs: the intro and the market switch become a rail beside the card */
+@media (min-width: 1000px) {
+  .wk-pane--pdp { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 48px; align-items: start; }
+  .wk-pane--pdp > .wk-intro { grid-column: 1; grid-row: 1; }
+  .wk-pane--pdp > .wk-mk { grid-column: 1; grid-row: 2; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; border-left: 1px solid var(--line); }
+  .wk-pane--pdp > .wk-mk button { padding: 0 16px; text-align: left; }
+  .wk-pane--pdp > .wk-mk button[aria-pressed=true]::after { left: -1px; right: auto; top: 10px; bottom: 10px; width: 1px; height: auto; box-shadow: var(--glow); }
+  .wk-pane--pdp > .wk-card-wrap { grid-column: 2; grid-row: 1 / 3; }
+}
+
+/* Video */
+.wk-vid { display: grid; gap: 12px; justify-items: start; }
+.wk-vid .ph { position: relative; width: min(100%, 320px, max(200px, calc((100svh - 440px) * 9 / 16))); aspect-ratio: 9 / 16; overflow: hidden; border-radius: 8px; background: #1a1712; }
+.wk-vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.wk-vplay { position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(244, 238, 228, .5); background: rgb(8 7 6 / .55); color: #f4eee4; cursor: pointer; display: grid; place-items: center; }
+.wk-vplay:hover { background: rgb(8 7 6 / .8); }
+.wk-vplay svg { width: 14px; height: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-rv { opacity: 1; transform: none; transition: none; }
+  .wk-dlg, .wk-dlg::backdrop { transition: none; transform: none; }
+  .wk-pic img { transition: none; }
+  .wk-tile:hover .wk-pic img { transform: none; }
+}
+.wk-vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
 /* Footer */
 .foot { border-top: 1px solid var(--line); padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
 .foot .wrap { display: grid; gap: 28px; }
@@ -290,6 +479,7 @@
     <nav class="links" aria-label="Sections">
       <a href="#customers">Customers</a>
       <a href="#products">Products</a>
+      <a href="#work">The work</a>
       <a href="#team">Our team</a>
     </nav>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><span></span></button>
@@ -298,6 +488,7 @@
 <nav class="sheet" id="sheet" hidden aria-label="Sections">
   <a href="#customers">Customers</a>
   <a href="#products">Products</a>
+  <a href="#work">The work</a>
   <a href="#team">Our team</a>
 </nav>
 
@@ -2012,6 +2203,69 @@
 </section>
 </section>
 
+<section class="sec" id="work" aria-labelledby="work-t">
+  <div class="wrap">
+    <div class="wk-head">
+      <div class="head">
+        <h2 class="t-title" id="work-t">What our tools made for one&nbsp;brand.</h2>
+        <p class="t-lead">Nara is our demo brand. Every picture, page and frame below came straight out of our tools, unedited. Pick a product to see everything made for it.</p>
+      </div>
+      <ul class="wk-scale" id="wk-scale" aria-label="The Nara catalogue in numbers"></ul>
+    </div>
+
+    <figure class="wk-brand" aria-labelledby="wk-brand-t">
+      <div class="wk-brand-id">
+        <p class="wk-k" id="wk-brand-t">Nara, as Brand Book learned it</p>
+        <img class="wk-logo" src="media/work/brand/nara-logo-cream.png" alt="Nara Skincare logo" width="560" height="283" loading="lazy" decoding="async">
+      </div>
+      <div class="wk-brand-pal">
+        <p class="wk-k">Palette</p>
+        <ul class="wk-sw">
+          <li><i style="--c:#F4EEE4"></i><b>Warm Cream</b><code>#F4EEE4</code></li>
+          <li><i style="--c:#2B2722"></i><b>Warm Charcoal</b><code>#2B2722</code></li>
+          <li><i style="--c:#E4D8C6"></i><b>Sand</b><code>#E4D8C6</code></li>
+          <li><i style="--c:#C9B29A"></i><b>Soft Clay</b><code>#C9B29A</code></li>
+          <li><i style="--c:#B9C2AE"></i><b>Sage</b><code>#B9C2AE</code></li>
+          <li><i style="--c:#B39363"></i><b>Muted Gold</b><code>#B39363</code></li>
+        </ul>
+      </div>
+      <div class="wk-brand-type">
+        <p class="wk-k">Type</p>
+        <p class="wk-aa" aria-hidden="true"><span>Aa</span><span>Aa</span></p>
+        <p class="wk-tn">Jost <span>Light 300 · Regular 400</span></p>
+      </div>
+      <figcaption class="wk-stamp">Made by Brand Book · from Nara’s logo, guidelines and photos · unedited</figcaption>
+    </figure>
+
+    <div class="wk-bar">
+      <div class="wk-filter" role="group" aria-label="Show on the shelf">
+        <button type="button" data-f="all" aria-pressed="true">All <span id="wk-n-all"></span></button>
+        <button type="button" data-f="product" aria-pressed="false">Skincare <span id="wk-n-product"></span></button>
+        <button type="button" data-f="set" aria-pressed="false">Sets <span id="wk-n-set"></span></button>
+      </div>
+      <p class="wk-note">Prices in Thai baht, invented for the demo.</p>
+    </div>
+    <ul class="wk-shelf" id="wk-shelf" aria-label="Nara products and sets"></ul>
+  </div>
+
+  <dialog class="wk-dlg" id="wk-dlg" aria-modal="true" aria-labelledby="wk-dlg-t">
+    <div class="wk-dlg-in">
+      <header class="wk-dlg-head">
+        <div class="wk-dlg-tt">
+          <p class="wk-k" id="wk-dlg-k">Nara</p>
+          <h3 id="wk-dlg-t">Product</h3>
+          <p class="wk-dlg-line" id="wk-dlg-line"></p>
+        </div>
+        <button class="wk-x" id="wk-x" type="button" aria-label="Close">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </button>
+        <div class="wk-tabs" id="wk-tabs" role="tablist" aria-label="What our tools made"></div>
+      </header>
+      <div class="wk-dlg-body" id="wk-dlg-body"></div>
+    </div>
+  </dialog>
+</section>
+
 <section class="sec" id="team" aria-labelledby="team-t">
   <div class="wrap">
     <div class="review" id="team-review" role="group" aria-label="Review: choose a team section design">
@@ -2192,7 +2446,7 @@
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
     <nav aria-label="Footer">
-      <a href="#customers">Customers</a><a href="#products">Products</a><a href="#team">Our team</a>
+      <a href="#customers">Customers</a><a href="#products">Products</a><a href="#work">The work</a><a href="#team">Our team</a>
     </nav>
     <p>AI tools for commerce. © 2026 Ai-ssistance LLC</p>
   </div>
@@ -2217,7 +2471,7 @@
   const secObs = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'customers', 'products', 'team'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+  ['top', 'customers', 'products', 'work', 'team'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
 
   /* Hero film: chapters, play/pause, full screen, pause off screen */
   const v = $('#film'), playBtn = $('#play'), ico = $('#play-ico'), chaps = $$('.chap');
@@ -2345,6 +2599,198 @@
       step();
     }, { rootMargin: '0px 0px -12% 0px' });
     phs.forEach(ph => io.observe(ph));
+  }
+}
+</script>
+<script src="work-data.js"></script>
+<script>
+/* The work (#work): counts, the shelf (filters, size chips), and the product dialog with a deep link (#work-<key>).
+   window.WORK_DATA comes from tools/work-data.py; its strings are already HTML-escaped. Scoped to #work. */
+{
+  const D = window.WORK_DATA, sec = document.getElementById('work');
+  if (D && sec) {
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const baht = n => '฿' + Number(n).toLocaleString('en-US');
+    const T = D.tool, C = D.counts;
+    const PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2l10 5.8-10 5.8z" fill="currentColor"/></svg>';
+    const PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h2.6v11H3zM8.4 1.5H11v11H8.4z" fill="currentColor"/></svg>';
+    const stamp = (tool, date) => `<p class="wk-stamp">Made by ${tool} · ${date.replace(/ /g, '&nbsp;')} · unedited</p>`;
+
+    /* True counts from the catalogue */
+    $('#wk-scale').innerHTML = [
+      [C.items, 'products and sets'], [C.images, 'images'],
+      [C.pdp, `product pages in ${C.languages} languages`], [C.frames, 'campaign frames from one template'],
+    ].map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('');
+
+    /* The shelf */
+    const shelf = $('#wk-shelf');
+    shelf.innerHTML = D.items.map((it, n) => {
+      const z = it.sizes[it.first], many = it.sizes.length > 1;
+      const sizes = many
+        ? `<div class="wk-sizes" role="group" aria-label="Size, ${it.name}">${it.sizes.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="${i === it.first}">${s.label}</button>`).join('')}</div>`
+        : `<span class="wk-size">${z.label}</span>`;
+      return `<li class="wk-tile" id="work-${it.key}" data-type="${it.type}" data-n="${n}">
+        <div class="wk-pic"><picture><source type="image/webp" srcset="${z.img.webp}"><img src="${z.img.jpg}" alt="Nara ${it.name}${many ? ' ' + z.label : ''}" width="${z.img.w}" height="${z.img.h}" loading="lazy" decoding="async"></picture>${it.set ? '<span class="wk-tag" aria-hidden="true">Set</span>' : ''}</div>
+        <div class="wk-info">
+          <h3 class="wk-name"><button class="wk-open" type="button" aria-haspopup="dialog">${it.name}<span class="wk-vh">, see what our tools made for it</span></button></h3>
+          <p class="wk-line">${it.line}</p>
+          <div class="wk-buy">${sizes}<p class="wk-price"><span class="wk-vh">Demo price </span><span class="v">${baht(z.price)}</span></p></div>
+        </div>
+      </li>`;
+    }).join('');
+
+    /* Filters: All / Skincare / Sets */
+    const fBtns = $$('.wk-filter button', sec);
+    $('#wk-n-all').textContent = C.items; $('#wk-n-product').textContent = C.products; $('#wk-n-set').textContent = C.sets;
+    fBtns.forEach(b => b.addEventListener('click', () => {
+      fBtns.forEach(x => x.setAttribute('aria-pressed', x === b));
+      $$('.wk-tile', shelf).forEach(li => { li.hidden = b.dataset.f !== 'all' && li.dataset.type !== b.dataset.f; });
+    }));
+
+    /* Tiles reveal once as they come into view */
+    if (!RM && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => {
+        let k = 0;
+        for (const e of es) if (e.isIntersecting) { e.target.style.setProperty('--i', k++); e.target.classList.add('in'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -6% 0px' });
+      $$('.wk-tile', shelf).forEach(li => { li.classList.add('wk-rv'); io.observe(li); });
+    }
+
+    /* Size chips switch the packshot and the price; the title button opens the dialog */
+    shelf.addEventListener('click', e => {
+      const o = e.target.closest('.wk-open');
+      if (o) { open(o.closest('.wk-tile').id.slice(5), o); return; }
+      const b = e.target.closest('.wk-sizes button');
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      const li = b.closest('.wk-tile'), it = D.items[+li.dataset.n], z = it.sizes[+b.dataset.i];
+      $$('.wk-sizes button', li).forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('.wk-price .v', li).textContent = baht(z.price);
+      const img = $('img', li), src = $('source', li);
+      const swap = () => { src.srcset = z.img.webp; img.src = z.img.jpg; img.alt = `Nara ${it.name} ${z.label}`; };
+      if (RM) { swap(); return; }
+      img.classList.add('swap');
+      setTimeout(() => { swap(); const done = () => img.classList.remove('swap'); img.decode ? img.decode().then(done, done) : done(); }, 200);
+    });
+
+    /* The dialog */
+    const dlg = $('#wk-dlg'), body = $('#wk-dlg-body'), tabs = $('#wk-tabs');
+    let cur = null, opener = null, vPaused = RM;
+    const SZ = '(min-width: 1100px) 240px, (min-width: 720px) 22vw, 45vw', SZF = '(min-width: 720px) 340px, 45vw';
+    const fig = (im, few) => `<figure class="wk-fig"><div class="ph"><picture><source type="image/webp" srcset="${im.s.webp} 640w, ${im.l.webp} 1200w" sizes="${few ? SZF : SZ}"><img src="${im.s.jpg}" srcset="${im.s.jpg} 640w, ${im.l.jpg} 1200w" sizes="${few ? SZF : SZ}" alt="${im.alt}" width="${im.l.w}" height="${im.l.h}" loading="lazy" decoding="async"></picture></div><figcaption><b>${im.kind}${im.kind === 'Packshot' ? ' · ' + im.label : ''}</b>${stamp(T.image, im.date)}</figcaption></figure>`;
+    const card = p => `<article class="wk-card" lang="${p.lang}" aria-label="Product page excerpt, ${p.label}">
+        <div class="wk-card-top" lang="en"><span class="wk-card-mk">${p.label} · ${p.langName}</span><span class="wk-card-ex">Excerpt · unedited</span></div>
+        <h4>${p.title}</h4>
+        <ul>${p.bullets.map(([b, d]) => `<li>${b}${d ? `<small>${d}</small>` : ''}</li>`).join('')}</ul>
+        <p class="wk-para">${p.para}</p>
+      </article>${stamp(T.pdp, p.date)}`;
+    const frame = f => `<figure class="wk-fig sq"><div class="ph"><picture><source type="image/webp" srcset="${f.img.webp}"><img src="${f.img.jpg}" alt="Nara campaign frame for ${f.label}" width="${f.img.w}" height="${f.img.h}" loading="lazy" decoding="async"></picture></div><figcaption><b>${f.label}</b>${stamp(T.frame, f.date)}</figcaption></figure>`;
+
+    const render = it => {
+      $('#wk-dlg-k').textContent = it.set ? 'Nara · Set' : 'Nara · Skincare';
+      $('#wk-dlg-t').innerHTML = it.name;
+      const lo = Math.min(...it.sizes.map(s => s.price)), many = it.sizes.length > 1;
+      $('#wk-dlg-line').innerHTML = `${it.line} · ${it.sizes.map(s => s.label.replace(/ ml$/, '&nbsp;ml')).join(', ')} · ${many ? 'from ' : ''}${baht(lo)}<span class="wk-vh"> (demo price)</span>`;
+      const packs = it.images.filter(i => i.kind === 'Packshot').length;
+      const what = [packs > 1 ? 'Studio packshots for each size' : packs ? 'A studio packshot' : '', 'a lifestyle shot'].filter(Boolean).join(' and ');
+      const panes = [
+        { id: 'img', l: 'Images', s: 'Images', n: it.images.length,
+          html: `<p class="wk-intro">${what[0].toUpperCase() + what.slice(1)}, made in Nara’s look from its Brand Book.</p><div class="wk-grid${it.images.length < 3 ? ' few' : ''}">${it.images.map(im => fig(im, it.images.length < 3)).join('')}</div>` },
+        { id: 'pdp', l: 'Product pages', s: 'Pages', n: it.pdp.length,
+          html: `<p class="wk-intro">One product, written for each market in Nara’s Brand Voice. Below is the opening of each page as it was generated.</p><div class="wk-mk" role="group" aria-label="Market">${it.pdp.map((p, i) => `<button type="button" data-m="${i}" aria-pressed="${i === 0}">${p.label}</button>`).join('')}</div><div class="wk-card-wrap">${card(it.pdp[0])}</div>` },
+      ];
+      if (it.frames.length) panes.push({ id: 'frm', l: 'Campaign frames', s: 'Frames', n: it.frames.length,
+        html: `<p class="wk-intro">One template, one run: ${C.frames} frames for Shopee, Lazada and Tokopedia across the whole range.</p><div class="wk-frames">${it.frames.map(frame).join('')}</div>` });
+      if (it.video) panes.push({ id: 'vid', l: 'Video', s: 'Video', n: 1,
+        html: `<p class="wk-intro">A five-second push-in on the gift set, made from one still image.</p><div class="wk-vid"><div class="ph"><video muted loop playsinline preload="none" poster="${it.video.posterJpg}" aria-label="Video: a slow push-in on the Nara Christmas Gift Set"><source src="${it.video.mp4}" type="video/mp4"></video><button class="wk-vplay" type="button" aria-label="Play video">${PLAY}</button></div>${stamp(T.video, it.video.date)}</div>` });
+      tabs.innerHTML = panes.map((p, i) => `<button type="button" role="tab" id="wk-tab-${p.id}" aria-controls="wk-pane-${p.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="l">${p.l}</span><span class="s">${p.s}</span> <span class="n" aria-hidden="true">${p.n}</span></button>`).join('');
+      body.innerHTML = panes.map((p, i) => `<div class="wk-pane wk-pane--${p.id}" role="tabpanel" id="wk-pane-${p.id}" aria-labelledby="wk-tab-${p.id}" tabindex="0"${i ? ' hidden' : ''}>${p.html}</div>`).join('');
+      const v = $('video', body);
+      if (v) {
+        const btn = $('.wk-vplay', body);
+        const sync = () => { btn.innerHTML = v.paused ? PLAY : PAUSE; btn.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video'); };
+        v.addEventListener('play', sync); v.addEventListener('pause', sync);
+      }
+    };
+    const syncVideo = () => {
+      const v = $('video', body); if (!v) return;
+      if (dlg.open && !v.closest('.wk-pane').hidden && !vPaused) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+    };
+    const selTab = (btn, focus) => {
+      $$('[role=tab]', tabs).forEach(t => {
+        const on = t === btn;
+        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      body.scrollTop = 0;
+      if (focus) btn.focus();
+      syncVideo();
+    };
+    tabs.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) selTab(b); });
+    tabs.addEventListener('keydown', e => {
+      const ts = $$('[role=tab]', tabs), i = ts.indexOf(document.activeElement);
+      if (i < 0) return;
+      const j = { ArrowRight: (i + 1) % ts.length, ArrowLeft: (i - 1 + ts.length) % ts.length, Home: 0, End: ts.length - 1 }[e.key];
+      if (j != null) { e.preventDefault(); selTab(ts[j], true); }
+    });
+    body.addEventListener('click', e => {
+      const m = e.target.closest('.wk-mk button');
+      if (m) {
+        $$('.wk-mk button', body).forEach(x => x.setAttribute('aria-pressed', x === m));
+        $('.wk-card-wrap', body).innerHTML = card(cur.pdp[+m.dataset.m]);
+        return;
+      }
+      if (e.target.closest('.wk-vplay')) {
+        const v = $('video', body);
+        if (v.paused) { vPaused = false; const p = v.play(); if (p) p.catch(() => {}); } else { vPaused = true; v.pause(); }
+      }
+    });
+
+    /* Open and close: native modal dialog (the rest of the page goes inert), plus a Tab wrap, Esc, the close
+       button, a backdrop click, body scroll lock, focus back to the tile, and the #work-<key> deep link */
+    const open = (key, from) => {
+      const it = D.items.find(x => x.key === key);
+      if (!it) return;
+      if (dlg.open) dlg.close();
+      cur = it; opener = from || $(`#work-${key} .wk-open`);
+      render(it);
+      const sbw = innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.overflow = 'hidden';
+      if (sbw > 0) document.body.style.paddingRight = sbw + 'px';
+      dlg.showModal();
+      body.scrollTop = 0;
+      $('[role=tab]', tabs).focus();
+      if (RM) dlg.classList.add('on'); else requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('on')));
+      history.replaceState(null, '', '#work-' + key);
+    };
+    const close = () => {
+      if (!dlg.open) return;
+      dlg.classList.remove('on');
+      const v = $('video', body); if (v) v.pause();
+      if (RM) dlg.close(); else setTimeout(() => { if (dlg.open) dlg.close(); }, 220);
+    };
+    dlg.addEventListener('close', () => {
+      dlg.classList.remove('on');
+      document.documentElement.style.overflow = ''; document.body.style.paddingRight = '';
+      const v = $('video', body); if (v) v.pause();
+      if (/^#work-/.test(location.hash)) history.replaceState(null, '', '#work');
+      if (opener && opener.isConnected) opener.focus();
+    });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    $('#wk-x').addEventListener('click', close);
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const f = $$('button, [href], [tabindex]', dlg).filter(x => x.tabIndex >= 0 && !x.closest('[hidden]') && x.getClientRects().length);
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    const fromHash = () => { const m = location.hash.match(/^#work-([a-z0-9-]+)$/); return m && D.items.some(x => x.key === m[1]) ? m[1] : null; };
+    if (fromHash()) addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => { const k = fromHash(); if (k) open(k); }));
+    addEventListener('hashchange', () => { const k = fromHash(); if (k && !(dlg.open && cur && cur.key === k)) open(k); });
   }
 }
 </script>
