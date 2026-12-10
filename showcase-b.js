@@ -309,6 +309,9 @@
         setRoving(gc, gc.filter(function (b) { return b.dataset.sbId === id; })[0] || gc[0]);
         grpEl[g].classList.toggle('is-active', g === gid);
       });
+      /* Narrow phones: the tab row scrolls, so bring the chosen tab into view (sideways only) */
+      var tb = tab[gid], row = tb.parentNode;
+      if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, tb.offsetLeft - (row.clientWidth - tb.offsetWidth) / 2);
       ORDER.forEach(function (key) { entry[key].classList.toggle('is-active', key === id); });
 
       /* The map */

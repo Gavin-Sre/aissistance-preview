@@ -19,7 +19,7 @@
   --sd-d: min(90vw, 440px);       /* dial diameter */
   --sd-tpx: 13.5px;               /* text size inside the window drawings */
   --sd-mpx: 13px;                 /* engraved product name size on the dial */
-  --sd-gpx: 13px;                 /* engraved group name size on the dial */
+  --sd-gpx: clamp(11px, 3.4vw, 13px); /* engraved group name size on the dial; smaller on narrow phones so neighbours clear */
   --sd-m0: color-mix(in srgb, var(--gold-deep) 16%, #000);
   --sd-m1: color-mix(in srgb, var(--gold-deep) 52%, #000);
   --sd-m2: var(--gold-deep);
@@ -267,7 +267,7 @@
 .sd-used .sd-count { opacity: 1; }
 
 /* ── groups: four buttons, then the group line ── */
-.sd-info { display: grid; width: 100%; max-width: 36rem; min-width: 0; }
+.sd-info { display: grid; width: 100%; max-width: 36rem; min-width: 0; container-type: inline-size; }
 .sd-gnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sd-gbtn {
   position: relative; display: grid; align-content: space-between; gap: 8px;
@@ -336,10 +336,16 @@
 
 /* ── desktop: dial left, text right ── */
 @media (min-width: 1000px) {
-  .sc-d { --sd-d: clamp(440px, calc(100svh - var(--nav-h) - 272px), 580px); --sd-tpx: 14px; --sd-mpx: 13px; }
+  /* sized by height, then capped by width so the text column keeps about 420px on 1000-1200px laptops */
+  .sc-d { --sd-d: min(clamp(440px, calc(100svh - var(--nav-h) - 272px), 580px), max(400px, calc(83.5vw - 420px))); --sd-tpx: 14px; --sd-mpx: 13px; }
   .sd-body { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: clamp(56px, 6.5vw, 112px); }
   .sc-d { --sd-gpx: 15px; }
   .sd-info { max-width: 36rem; }
+}
+
+/* a narrow text column takes the group buttons two by two, so no name breaks onto a third line */
+@container (max-width: 479px) {
+  .sd-gnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

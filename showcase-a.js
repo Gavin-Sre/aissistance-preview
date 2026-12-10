@@ -464,7 +464,7 @@
     const agCapL = T(AG, 'YOUR TEAM', 'sa-cap sa-cap-g', 'cap');
     const agCapR = T(AG, 'VIA CLAUDE', 'sa-cap', 'cap', { 'text-anchor': 'end' });
     const agReq = new N(mk('text', AG.main, null, 'sa-req'));
-    const agLines = [0, 1, 2].map(() => mk('tspan', agReq.e));
+    const agLines = [0, 1, 2, 3, 4, 5].map(() => mk('tspan', agReq.e));
     const agCaret = F(AG, 'rect', null, 'sa-caret');
     const agSend = new S(AG, '', true, SH);
     const agSendFill = F(AG, 'circle', { fill: url('lq') });
@@ -490,16 +490,28 @@
         q: Math.max(13.5 * u, 21), req: Math.max(15.5 * u, 30), aa: 116, aaC: Math.max(15 * u, 24),
       };
       texts.forEach((n) => n.set('font-size', fs[n.size].toFixed(1)));
+      // the tool names sit under 140-wide tiles 160 apart; on the smallest stages IMAGE and VIDEO ran together,
+      // so close up their tracking until the widest fits in 148
+      const tcapW = Math.max(...TCAP.map((c) => tw(c, fs.cap, FONT.mono)));
+      const tcapLs = Math.max(0, Math.min(0.14, (148 - tcapW) / (fs.cap * 5)));
+      tcap.forEach((n) => { n.e.style.letterSpacing = tcapLs < 0.14 ? tcapLs.toFixed(3) + 'em' : ''; });
+      // wrap the request into lines that fit the prompt box; on the smallest stages (about 320px) it wraps
+      // to four lines, so step the type down until the box (96 + lines * 1.32 * size, from y 170) ends above
+      // the bus to the tools at y 485
+      const maxW = 620, words = REQ.split(' '), boxMax = 465 - 170;
+      const wrap = (size) => {
+        const out = [];
+        let line = '';
+        for (const w of words) {
+          const tryL = line ? line + ' ' + w : w;
+          if (tw(tryL, size, FONT.jost) > maxW && line) { out.push(line); line = w; } else line = tryL;
+        }
+        out.push(line);
+        return out;
+      };
+      reqWrap = wrap(fs.req);
+      while (96 + reqWrap.length * fs.req * 1.32 > boxMax && fs.req > 24) { fs.req *= 0.96; reqWrap = wrap(fs.req); }
       agReq.set('font-size', fs.req.toFixed(1));
-      // wrap the request into lines that fit the prompt box
-      const maxW = 620, words = REQ.split(' ');
-      reqWrap = [];
-      let line = '';
-      for (const w of words) {
-        const tryL = line ? line + ' ' + w : w;
-        if (tw(tryL, fs.req, FONT.jost) > maxW && line) { reqWrap.push(line); line = w; } else line = tryL;
-      }
-      reqWrap.push(line);
       reqLH = fs.req * 1.32;
       boxH = 96 + reqWrap.length * reqLH;
       tagW = tw('ILLUSTRATION', fs.capS, FONT.mono, 0.14) + fs.capS * 1.1;
@@ -1151,7 +1163,7 @@
           if (n > 0) { lastLine = i; lastW = n === ln.length ? reqW[i] : tw(txt, fs.req, FONT.jost); }
           left -= ln.length + 1;
         });
-        for (let i = reqWrap.length; i < 3; i++) if (agLines[i].textContent) agLines[i].textContent = '';
+        for (let i = reqWrap.length; i < agLines.length; i++) if (agLines[i].textContent) agLines[i].textContent = '';
         const blink = still ? 0 : 0.5 + 0.5 * Math.cos(t * 5.5);
         const caretO = seg(c5, 0, 0.05) * (c5 < 1 ? 1 : blink);
         if (agCaret.op(caretO)) agCaret.set('x', f(150 + lastW + 4)).set('y', f(box.y + 100 + lastLine * reqLH - fs.req * 0.78)).set('width', f(Math.max(2.2, 1.6 * u))).set('height', f(fs.req * 0.95));

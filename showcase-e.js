@@ -93,7 +93,7 @@
         P(sv, rr(128, 8, 164, 154, 7), { dl: 0.35, du: 0.9, glow: true, glint: 2.9, gd: 1.5 });
         P(sv, 'M140 56H280M140 106H280', { c: 'se-ln se-dm', dl: 0.9, du: 0.6 });
         const lb = fade(G(sv), 0.9, 0.5);
-        T(lb, 140, 24, 'COLOURS', 'se-tx', 9);
+        T(lb, 140, 24, 'COLOURS', 'se-tx se-tx-x', 9);
         const sx = [151, 178, 205, 232, 259];
         SW.forEach((col, k) => {
           const g = move(G(sv), 1.0 + k * 0.08, 0.9, 52 - sx[k], 104 - 38, 0.3);
@@ -107,7 +107,7 @@
         P(lg, ring(256, 81, 14.5), { draw: false, c: 'se-ln se-hi' });
         P(lg, 'M256 72C262 77 262 86 256 91C250 86 250 77 256 72ZM256 78V91', { draw: false });
         /* the sheet becomes templates the other tools use */
-        T(fade(G(sv), 2.05, 0.4), 140, 122, 'TEMPLATES', 'se-tx', 9);
+        T(fade(G(sv), 2.05, 0.4), 140, 122, 'TEMPLATES', 'se-tx se-tx-x', 9);
         [[140, 40], [188, 40], [236, 44]].forEach(([x, w], k) => {
           const g = fade(G(sv), 2.2 + k * 0.16, 0.5);
           P(g, rr(x, 129, w, 25, 3), { draw: false, c: 'se-ln se-hi' });
@@ -125,7 +125,7 @@
           P(sv, `M78 ${y + 14}C96 ${y + 14} 94 56 112 56`, { c: 'se-ln se-dm', dl: 0.6 + k * 0.08, du: 0.5, glint: 1.05 + k * 0.08, gd: 0.8 });
         });
         P(sv, rr(112, 8, 88, 96, 8), { dl: 0.85, du: 0.8, glow: true });
-        T(fade(G(sv), 1.2, 0.4), 122, 25, 'YOUR VOICE', 'se-tx se-tx-g', 9);
+        T(fade(G(sv), 1.2, 0.4), 122, 25, 'YOUR VOICE', 'se-tx se-tx-g se-tx-x', 9);
         ['calm', 'clear', 'warm'].forEach((w, k) => {
           const g = fade(G(sv), 1.35 + k * 0.12, 0.45);
           P(g, rr(122, 34 + k * 22, 54, 16, 8), { draw: false, c: 'se-ln se-dm' });
@@ -137,11 +137,11 @@
           P(g, rr(216, yc - 11, 76, 22, 11), { draw: false, c: 'se-ln se-hi' });
           T(g, 254, yc + 4, w, 'se-tx-i', 11, { 'text-anchor': 'middle' });
         });
-        T(fade(G(sv), 2.2, 0.4), 254, 103, 'SUB-VOICES', 'se-tx', 9, { 'text-anchor': 'middle' });
+        T(fade(G(sv), 2.2, 0.4), 254, 103, 'SUB-VOICES', 'se-tx se-tx-x', 9, { 'text-anchor': 'middle' });
         /* a new line of text, checked against the voice */
         P(sv, rr(8, 124, 182, 40, 6), { dl: 2.35, du: 0.6 });
         P(sv, 'M18 138H150M18 149H118', { c: 'se-ln se-dm', dl: 2.55, du: 0.5, glint: 3.0, gd: 1.0 });
-        T(fade(G(sv), 2.5, 0.4), 204, 134, 'SCORE', 'se-tx', 9);
+        T(fade(G(sv), 2.5, 0.4), 204, 134, 'SCORE', 'se-tx se-tx-x', 9);
         P(sv, 'M204 144H292', { c: 'se-ln se-dm', dl: 2.6, du: 0.4 });
         P(sv, 'M204 144H280', { c: 'se-ln se-hi', dl: 3.15, du: 0.8, glow: true });
         const ok = fade(G(sv), 3.85, 0.45);
@@ -175,17 +175,17 @@
       /* the real photo and a sheet of offers become a set of frames: three sizes, one row per offer */
       image(sv) {
         P(sv, rr(8, 8, 84, 88, 4), { dl: 0, du: 0.7, glow: true });
-        T(fade(G(sv), 0.3, 0.4), 15, 21, 'PHOTO', 'se-tx', 9);
+        T(fade(G(sv), 0.3, 0.4), 15, 21, 'PHOTO', 'se-tx se-tx-x', 9);
         bottle(G(sv), 50, 88, 58, { dl: 0.2, du: 0.6 });
         P(sv, rr(8, 106, 84, 58, 4), { dl: 0.5, du: 0.6 });
-        T(fade(G(sv), 0.7, 0.4), 15, 119, 'OFFERS', 'se-tx', 9);
+        T(fade(G(sv), 0.7, 0.4), 15, 119, 'OFFERS', 'se-tx se-tx-x', 9);
         [130, 141, 152].forEach((y, k) => {
           P(sv, `M15 ${y}H58`, { c: 'se-ln se-dm', dl: 0.8 + k * 0.1, du: 0.4 });
           P(sv, rr(64, y - 4, 21, 8, 4), { c: 'se-ln se-hi', dl: 0.9 + k * 0.1, du: 0.4 });
         });
         const COL = [[112, 36, 64, '9:16'], [158, 64, 64, '1:1'], [232, 62, 36, '16:9']];
         const lab = fade(G(sv), 1.25, 0.5);
-        COL.forEach(([x, w, , l]) => T(lab, x + w / 2, 11, l, 'se-tx', 9, { 'text-anchor': 'middle' }));
+        COL.forEach(([x, w, , l]) => T(lab, x + w / 2, 11, l, 'se-tx se-tx-x', 9, { 'text-anchor': 'middle' }));
         [16, 98].forEach((y0, row) => {
           COL.forEach(([x, w, h], c) => {
             const k = row * 3 + c;
@@ -210,7 +210,7 @@
 
       /* Product Swap: your product goes into any banner. Feature Cards: each claim checked against a source */
       apps(sv) {
-        T(fade(G(sv), 0, 0.4), 8, 12, 'PRODUCT SWAP', 'se-tx', 9);
+        T(fade(G(sv), 0, 0.4), 8, 12, 'PRODUCT SWAP', 'se-tx se-tx-x', 9);
         P(sv, rr(8, 20, 136, 92, 5), { dl: 0, du: 0.7, glow: true });
         P(sv, 'M78 46H132M78 56H120', { c: 'se-ln se-dm', dl: 0.3, du: 0.5 });
         P(sv, rr(78, 72, 40, 14, 7), { c: 'se-ln se-dm', dl: 0.45, du: 0.4 });
@@ -218,11 +218,11 @@
         time(old, 1.05, 0.45);
         bottle(old, 40, 102, 66, { dl: 0.3, du: 0.6, c: 'se-ln se-dm' });
         P(sv, rr(8, 122, 136, 42, 5), { c: 'se-ln se-dm', dl: 0.2, du: 0.6 });
-        T(fade(G(sv), 0.45, 0.4), 52, 146.5, 'YOUR PRODUCT', 'se-tx', 9);
+        T(fade(G(sv), 0.45, 0.4), 52, 146.5, 'YOUR PRODUCT', 'se-tx se-tx-x', 9);
         const mine = move(G(fade(G(sv), 0.5, 0.4)), 1.15, 1.0, 30 - 40, 143 - 69, 0.42, 1);
         bottle(mine, 40, 102, 66, { draw: false, c: 'se-ln se-hi', glow: true });
-        T(fade(G(sv), 1.85, 0.4), 160, 12, 'FEATURE CARDS', 'se-tx', 9);
-        T(fade(G(sv), 1.95, 0.4), 292, 12, 'SOURCE', 'se-tx', 9, { 'text-anchor': 'end' });
+        T(fade(G(sv), 1.85, 0.4), 160, 12, 'FEATURE CARDS', 'se-tx se-tx-x', 9);
+        T(fade(G(sv), 1.95, 0.4), 292, 12, 'SOURCE', 'se-tx se-tx-x', 9, { 'text-anchor': 'end' });
         P(sv, rr(264, 20, 28, 144, 3), { c: 'se-ln se-dm', dl: 1.95, du: 0.6 });
         P(sv, 'M270 32H286M270 39H284M270 46H286M270 80H286M270 87H282M270 128H286M270 135H283', { c: 'se-ln se-dm', dl: 2.2, du: 0.5 });
         [20, 68, 116].forEach((y, k) => {
@@ -271,7 +271,7 @@
       },
 
       /* a question to three assistants; your brand lights up in some answers; the cited sources show */
-      rank(sv) {
+      rank(sv, host) {
         P(sv, 'M18 10H114A10 10 0 0 1 124 20V50A10 10 0 0 1 114 60H44L32 72V60H18A10 10 0 0 1 8 50V20A10 10 0 0 1 18 10Z', { dl: 0, du: 0.65, glow: true });
         const q = fade(G(sv), 0.3, 0.5);
         T(q, 19, 31, 'Best serum for', 'se-tx-i', 13);
@@ -298,7 +298,7 @@
           }
         });
         /* which sources the answers cite */
-        T(fade(G(sv), 2.5, 0.4), 146, 134, 'SOURCES CITED', 'se-tx', 9);
+        T(fade(G(sv), 2.5, 0.4), 146, 134, 'SOURCES CITED', 'se-tx se-tx-x', 9);
         [146, 174, 202, 230].forEach((x, k) => {
           P(sv, rr(x, 141, 20, 24, 2.5), { c: 'se-ln se-dm', dl: 2.55 + k * 0.08, du: 0.4 });
           P(sv, `M${x + 4} ${149}H${x + 16}M${x + 4} ${155}H${x + 13}`, { c: 'se-ln se-dm', dl: 2.65 + k * 0.08, du: 0.3 });
@@ -308,12 +308,18 @@
         const tl = fade(G(sv), 3.2, 0.6);
         T(tl, 8, 110, '2 of 3', 'se-tx-d', 30);
         T(tl, 8, 129, 'answers name you', 'se-tx', 10);
-        P(tl, rr(8, 141, 84, 18, 9), { draw: false, c: 'se-ln se-dm' });
-        T(tl, 50, 153.5, 'ILLUSTRATION', 'se-tx', 8.5, { 'text-anchor': 'middle' });
+        const pill = P(tl, rr(8, 141, 84, 18, 9), { draw: false, c: 'se-ln se-dm' });
+        const il = T(tl, 50, 153.5, 'ILLUSTRATION', 'se-tx', 8.5, { 'text-anchor': 'middle' });
+        /* text grown for a small screen: the pill grows with it, from its left end */
+        host._fit = () => {
+          const w = Math.max(84, Math.ceil(il.getComputedTextLength()) + 18);
+          pill.setAttribute('d', rr(8, 141, w, 18, 9));
+          il.setAttribute('x', f1(8 + w / 2));
+        };
       },
 
       /* research, plan, write, publish, then an AI answer reads the article */
-      engine(sv) {
+      engine(sv, host) {
         const L = fade(G(sv), 0.1, 0.5);
         [['RESEARCH', 36], ['PLAN', 112], ['WRITE', 188], ['PUBLISH', 264]].forEach(([w, x]) => T(L, x, 80, w, 'se-tx', 9, { 'text-anchor': 'middle' }));
         /* research: a source, under a lens */
@@ -350,11 +356,20 @@
         P(sv, 'M52 154L46 166L64 154', { dl: 3.6, du: 0.3 });
         const ans = fade(G(sv), 3.5, 0.45);
         S('path', { d: star(56, 113, 7.5), class: 'se-fill' }, ans);
-        T(ans, 72, 112, 'AI ANSWER', 'se-tx', 9);
-        P(ans, 'M72 126H252M72 140H160', { draw: false, c: 'se-ln se-dm' });
+        T(ans, 72, 112, 'AI ANSWER', 'se-tx se-tx-x', 9);
+        const tx = P(ans, 'M72 126H252M72 140H160', { draw: false, c: 'se-ln se-dm' });
         const cite = fade(G(sv), 3.95, 0.45);
-        P(cite, rr(168, 132, 86, 16, 8), { draw: false, c: 'se-ln se-hi', glow: true });
-        T(cite, 211, 143.5, 'your article', 'se-tx-g', 10, { 'text-anchor': 'middle' });
+        const pill = P(cite, rr(168, 132, 86, 16, 8), { draw: false, c: 'se-ln se-hi', glow: true });
+        const pg = cite.querySelector('.se-gl');
+        const ct = T(cite, 211, 143.5, 'your article', 'se-tx-g', 10, { 'text-anchor': 'middle' });
+        /* text grown for a small screen: the pill widens about its centre, the text line before it shortens */
+        host._fit = () => {
+          const w = Math.max(86, Math.ceil(ct.getComputedTextLength()) + 14);
+          const d = rr(f1(211 - w / 2), 132, w, 16, 8);
+          pill.setAttribute('d', d);
+          if (pg) pg.setAttribute('d', d);
+          tx.setAttribute('d', `M72 126H252M72 140H${Math.min(160, Math.floor(211 - w / 2 - 6))}`);
+        };
       },
 
       /* a request types itself; the three other suits light in turn */
@@ -378,15 +393,38 @@
         const CX = [52, 150, 248];
         P(sv, `M150 68V78M${CX[0]} 78H${CX[2]}${CX.map((x) => `M${x} 78V88`).join('')}`, { c: 'se-ln se-dm', dl: TYE + 0.1, du: 0.6, glint: TYE + 2.0, gd: 1.2 });
         const LIT = TYE + 0.55;
+        const nmT = [], pips = [];
         SU.forEach(([g, nm], j) => {
           const cx = CX[j];
           P(sv, rr(cx - 46, 88, 92, 54, 9), { c: 'se-ln se-dm', dl: TYE + 0.2 + j * 0.05, du: 0.5 });
-          S('use', { href: `#se-s-${g}`, x: cx - 11, y: 95, width: 22, height: 22, class: 'se-u se-f', style: `--dl:${f1(TYE + 0.3)}s;--du:.5s` }, sv);
-          T(fade(G(sv), TYE + 0.35, 0.5), cx, 133, nm, 'se-tx se-tx-i', 10.5, { 'text-anchor': 'middle', opacity: 0.86 });
+          pips.push(S('use', { href: `#se-s-${g}`, x: cx - 11, y: 95, width: 22, height: 22, class: 'se-u se-f', style: `--dl:${f1(TYE + 0.3)}s;--du:.5s` }, sv));
+          nmT.push(T(fade(G(sv), TYE + 0.35, 0.5), cx, 133, nm, 'se-tx se-tx-i', 10.5, { 'text-anchor': 'middle', opacity: 0.86 }));
           const on = fade(G(sv), LIT + j * 0.4, 0.4);
           P(on, rr(cx - 46, 88, 92, 54, 9), { draw: false, c: 'se-ln se-hi', glow: true });
-          S('use', { href: `#se-s-${g}`, x: cx - 11, y: 95, width: 22, height: 22, class: 'se-u se-u-hi' }, on);
+          pips.push(S('use', { href: `#se-s-${g}`, x: cx - 11, y: 95, width: 22, height: 22, class: 'se-u se-u-hi' }, on));
         });
+        /* text grown for a small screen: a name too wide for its box goes onto two lines under a smaller mark */
+        host._fit = () => {
+          nmT.forEach((t, j) => { t.textContent = SU[j][1]; t.setAttribute('y', 133); });
+          const two = nmT.some((t) => t.getComputedTextLength() > 84);
+          pips.forEach((u, k) => {
+            const cx = CX[k >> 1], z = two ? 16 : 22;
+            u.setAttribute('x', cx - z / 2); u.setAttribute('y', two ? 91 : 95);
+            u.setAttribute('width', z); u.setAttribute('height', z);
+          });
+          if (!two) return;
+          nmT.forEach((t, j) => {
+            const nm = SU[j][1], cx = CX[j];
+            const sp = [...nm].map((c, k) => (c === ' ' ? k : -1)).filter((k) => k > 0);
+            const cut = sp.reduce((b, k) => (Math.abs(k - nm.length / 2) < Math.abs(b - nm.length / 2) ? k : b), sp[0]);
+            const fs = parseFloat(t.getAttribute('font-size'));
+            t.textContent = '';
+            [nm.slice(0, cut), nm.slice(cut + 1)].forEach((line, li) => {
+              const ts = S('tspan', { x: cx, y: f1(121 + li * fs * 1.08) }, t);
+              ts.textContent = line;
+            });
+          });
+        };
         T(fade(G(sv), LIT + 3 * 0.4 + 0.15, 0.6), 150, 162, 'Finished work, back to your team.', 'se-tx se-tx-i', 11.5, { 'text-anchor': 'middle', opacity: 0.8 });
       },
     };
@@ -459,6 +497,7 @@
     const cards = slots.map((s) => $('.se-card', s));
     const backs = slots.map((s) => $('.se-back', s));
     const arts = slots.map((s) => $('.se-art', s));
+    const bins = slots.map((s) => $('.se-bin', s));
     const sheens = slots.map((s) => $('.se-sheen', s));
     const turnbacks = slots.map((s) => $('.se-turnback', s));
     const names = slots.map((s) => $('.se-name', s).textContent.trim());
@@ -529,6 +568,25 @@
       if (a._type) a._type(later);
     };
     const resetArt = (i) => { arts[i].classList.remove('se-arm', 'se-play'); };
+    /* Drawing text never shows under 10 px. Where the drawing is scaled down (phones, short
+       screens) a label grows back to 10 px with its tracking dropped; a mono caption (se-tx-x)
+       that would have to grow by more than 15% is hidden instead, as the drawing reads without it. */
+    const TXMIN = 10;
+    const fitArt = (i) => {
+      const a = arts[i], sv = a && a.firstElementChild;
+      if (!sv) return;
+      const s = Math.min(sv.clientWidth / 300, sv.clientHeight / 170);
+      if (!s) return;
+      sv.querySelectorAll('text').forEach((t) => {
+        const b = +(t.dataset.fs || (t.dataset.fs = t.getAttribute('font-size')));
+        const f = TXMIN / (b * s);
+        const off = f > 1.15 && t.classList.contains('se-tx-x');
+        t.classList.toggle('se-tx-off', off);
+        t.classList.toggle('se-tx-z', f > 1 && !off);
+        t.setAttribute('font-size', f > 1 && !off ? Math.ceil((TXMIN / s) * 10) / 10 : b);
+      });
+      if (a._fit) a._fit(s);
+    };
 
     const setTabs = () => {
       slots.forEach((s, i) => {
@@ -582,6 +640,20 @@
       cur.forEach((i) => place(i));
     };
 
+    /* how much taller the cards must be for the fullest back (all suits, so the height holds) */
+    const backNeed = () => {
+      const was = slots.map((s) => s.hidden);
+      slots.forEach((s) => { s.hidden = false; });
+      let need = 0;
+      bins.forEach((b, i) => {
+        const a = arts[i];
+        const over = b.scrollHeight - b.clientHeight;
+        const short = (a.clientWidth * 170) / 300 - a.offsetHeight;
+        need = Math.max(need, over + Math.max(0, short));
+      });
+      slots.forEach((s, i) => { s.hidden = was[i]; });
+      return Math.ceil(need);
+    };
     const layoutRow = (vw, vh) => {
       const dw = deck.clientWidth || vw;
       const phone = vw < 600;
@@ -602,6 +674,11 @@
       const st = root.style;
       st.setProperty('--se-ow', `${Math.round(w)}px`);
       st.setProperty('--se-oh', `${Math.round(h)}px`);
+      /* then taller if any back needs it, so its text and its full-width drawing all show */
+      for (let k = 0, more = backNeed(); k < 2 && more > 0; k++, more = backNeed()) {
+        h += more;
+        st.setProperty('--se-oh', `${Math.round(h)}px`);
+      }
       st.setProperty('--se-gap', `${gap}px`);
       st.setProperty('--se-pad', `${Math.max(0, Math.round((dw - w) / 2))}px`);
       slots.forEach((s) => { s.style.transform = ''; });
@@ -633,6 +710,7 @@
         setTabs();
       }
       if (m === 'fan') layoutFan(vw, vh); else { layoutRow(vw, vh); setActive(active, true); }
+      cur.forEach(fitArt);
       stuck();
       void root.offsetWidth;
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('se-nt')));

@@ -600,7 +600,7 @@
     /* ───────── sizing, label fitting, visibility, intro ───────── */
     // Product names: use the longest set of names that fits every 40° arc at the current size.
     // Group names: tighten the tracking if a name runs past its arc.
-    let tier = -1;
+    let tier = -1, gBase = R_G;
     const fitLabels = () => {
       const fs = parseFloat(getComputedStyle(labelEls[0].base).fontSize) || 0;
       if (!fs || !labelEls[0].base.getComputedTextLength) return;
@@ -617,10 +617,19 @@
       }
       tier = pick;
       root.dataset.sdTier = pick;
+      // The lettering keeps its pixel size, so on a small dial it is tall against the ring:
+      // drop the group-name baseline until the capitals (Jost, about .7em) clear the arc by ~3px.
+      const gfs = parseFloat(getComputedStyle(groupEls[0].base).fontSize) || 0;
+      const rG = f1(Math.min(R_G, R_A - gfs * .7 - 3.5 * 600 / dial.offsetWidth));
+      if (rG !== gBase) {
+        gBase = rG;
+        marks.querySelector('#sd-garc-p').setAttribute('d', arcD(rG, -90, 90));
+        marks.querySelector('#sd-garc-cut').setAttribute('d', arcD(f1(rG + 1.4), -90, 90));
+      }
       groupEls.forEach(({ g, base }, gi) => {
         g.classList.remove('sd-gtight');
         const span = Math.max(GROUPS[gi].p.length * STEP - 2 * GAP, 60);   // a one-product group may run into the gaps
-        if (base.getComputedTextLength() > span * Math.PI / 180 * R_G - 12) g.classList.add('sd-gtight');
+        if (base.getComputedTextLength() > span * Math.PI / 180 * gBase - 12) g.classList.add('sd-gtight');
       });
     };
     const measure = () => {

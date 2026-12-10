@@ -27,7 +27,7 @@
 .logo { display: flex; align-items: center; height: 44px; }
 .logo img { width: 104px; height: auto; display: block; }
 .links { display: none; gap: 4px; align-items: center; }
-.links a { position: relative; padding: 10px 14px; font-size: 14px; color: var(--dim); text-decoration: none; transition: color .3s; }
+.links a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; font-size: 14px; color: var(--dim); text-decoration: none; transition: color .3s; }
 .links a:hover, .links a.on { color: var(--ink); }
 .links a.on::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: var(--gold); box-shadow: var(--glow); }
 .menu-btn { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
@@ -43,34 +43,40 @@
 .hero { position: relative; padding-bottom: 28px; }
 .film { position: relative; width: min(100%, max(640px, calc((100svh - var(--nav-h) - 300px) * 16 / 9))); aspect-ratio: 16 / 9; margin: 0 auto; background: var(--bg); }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* Which cut plays is decided by the screen's shape, not its width (the script below uses the same query):
-   taller than wide (phones and tablets held upright) -> the 4:5 cut, full width on phones, capped on tablets
-   so the chapter bar stays on screen; wider than tall (desktops, laptops, anything held sideways) -> the 16:9 film.
+/* Which cut plays is decided by width and shape (the script below uses the same query):
+   narrower than 900px and taller than wide (phones and tablets held upright) -> the 4:5 cut, full width on phones,
+   capped on tablets so the chapter bar stays on screen; anything 900px or wider, or held sideways -> the 16:9 film,
+   so a square or tall desktop window still shows the headline in the first screen.
    Both cuts run on one 64 s timeline, so the chapter bar works with either. */
-@media (orientation: portrait) {
+@media (max-width: 899px) and (orientation: portrait) {
   .film { aspect-ratio: 4 / 5; width: min(100%, max(480px, calc((100svh - var(--nav-h) - 220px) * 4 / 5))); }
 }
 @media (min-width: 900px) {
   .film { -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 48%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 50% 48%, #000 62%, transparent 100%); }
 }
-.chapters { display: flex; align-items: stretch; gap: 10px; width: min(100%, 1100px); margin: 6px auto 0; padding: 0 var(--gutter); }
+/* .chapters and .band share the .wrap box, so their left edge lines up with every section below */
+.chapters { display: flex; align-items: stretch; gap: 10px; width: 100%; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 6px auto 0; padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)); }
 .play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); background: none; cursor: pointer; display: grid; place-items: center; color: var(--gold); transition: border-color .3s, background .3s; }
 .play:hover { border-color: var(--gold); background: var(--gold-wash); }
 .play svg { width: 14px; height: 14px; }
 .chaps { flex: 1; display: flex; gap: 4px; }
 .chap { flex: var(--w) 1 auto; min-width: max-content; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 7px; text-align: left; }
-.chap b { font: 500 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .4s; }
+/* inactive labels in --dim (6.3:1 on the page black); the playing one turns gold */
+.chap b { font: 500 12px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .4s; }
 .chap.on b { color: var(--gold); }
 .chap i { position: relative; display: block; height: 2px; background: var(--line); overflow: hidden; border-radius: 1px; }
 .chap i::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(var(--p, 0)); box-shadow: var(--glow); }
 .chap .s { display: inline; } .chap .l { display: none; }
-@media (min-width: 720px) { .chap .s { display: none; } .chap .l { display: inline; } }
-@media (max-width: 719px) { .chap { flex: 1 1 auto; } }
+/* short labels below 900px, each button at least 44px wide from 360px; the long labels need 900px to keep 16px between them */
+@media (max-width: 899px) { .chap { flex: 1 1 auto; } }
+@media (min-width: 360px) and (max-width: 899px) { .chap b { min-width: 44px; } }
+@media (max-width: 359px) { .chap b { letter-spacing: .08em; } }
+@media (min-width: 900px) { .chap .s { display: none; } .chap .l { display: inline; } .chap b { padding-right: 12px; } }
 .full { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--dim); cursor: pointer; display: none; place-items: center; }
 .full:hover { color: var(--gold); }
 @media (min-width: 720px) { .full { display: grid; } }
 
-.band { width: min(100%, 1100px); margin: 22px auto 0; padding: 0 var(--gutter); display: grid; gap: 22px; }
+.band { width: 100%; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 22px auto 0; padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)); display: grid; gap: 22px; }
 .band h1 { font: 300 clamp(38px, 5.4vw, 68px)/1.02 var(--f-display); letter-spacing: -.025em; color: var(--ink); margin: 0; text-wrap: balance; }
 .band p { margin: 12px 0 0; font-size: clamp(16px, 1.3vw, 18px); color: var(--cream); max-width: 46ch; }
 .funders { position: relative; align-self: end; display: grid; gap: 12px; padding: 16px 18px 4px; border: 1px solid var(--line-gold); border-radius: 14px; background: linear-gradient(160deg, rgba(224, 198, 118, .07), rgba(224, 198, 118, 0) 60%); overflow: hidden; }
@@ -79,7 +85,7 @@
 @media (prefers-reduced-motion: reduce) { .funders::before { animation: none; display: none; } }
 .funders .fund-k { margin: 0; font-size: 13px; color: var(--dim); }
 .fund-logos { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 28px); }
-.fund-logos img { display: block; width: auto; height: auto; }
+.fund-logos img { display: block; flex: none; width: auto; height: auto; }
 .fund-logos .l-ustda { height: clamp(34px, 3.2vw, 40px); }
 .fund-logos .l-ms { height: clamp(22px, 2.1vw, 26px); }
 .fund-logos i { flex: none; width: 1px; height: 32px; background: var(--line-gold); }
@@ -93,6 +99,8 @@
 .sec { position: relative; padding: clamp(72px, 10vw, 140px) 0; scroll-margin-top: var(--nav-h); }
 .sec + .sec { border-top: 1px solid var(--line); }
 .head { display: grid; gap: 16px; max-width: 760px; }
+/* no one-word last lines in page copy (the showcases set their own) */
+.hero p, #customers p, #team p, #team dd { text-wrap: pretty; }
 
 /* Customers */
 .cust-head { display: grid; gap: 10px; }
@@ -113,11 +121,14 @@
 /* Showcase switch (review only, not part of the site) */
 .review { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 12px; border: 1px dashed rgba(224, 198, 118, .45); border-radius: 14px; width: fit-content; max-width: 100%; margin-bottom: clamp(32px, 5vw, 56px); }
 .review > span { font: 500 12px/1.3 var(--f-mono); letter-spacing: .08em; color: var(--gold); }
-.seg { display: flex; gap: 4px; padding: 3px; border-radius: 24px; background: var(--panel); flex-wrap: wrap; }
-.seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: none; color: var(--dim); font-size: 14px; cursor: pointer; transition: background .3s, color .3s; }
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 25px; background: var(--panel); flex-wrap: wrap; }
+.seg button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: none; color: var(--dim); font-size: 14px; cursor: pointer; transition: background .3s, color .3s; }
 .seg button[aria-pressed=true] { background: var(--gold); color: #17140c; font-weight: 500; }
 #products { scroll-margin-top: var(--nav-h); }
 #products .sc[hidden] { display: none !important; }
+/* .sec already gives the space above and below; drop each showcase's own outer padding so it is not doubled */
+#products > .sc { padding-top: 0; padding-bottom: 0; }
+#slow-motion .sa-head { padding-top: 0; }
 
 /* Team switch (review only): same look as the showcase switch */
 .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -128,38 +139,38 @@
    then a left rail of mono labels ("Leadership", "The company") beside a row of three and a row of facts.
    Silhouettes stand in for photos, lit the way the photos should be: dark figure, gold rim light from the left. */
 .tm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.tm-k { display: flex; align-items: center; gap: 10px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line-gold); font: 500 11px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.tm-k { display: flex; align-items: center; gap: 10px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line-gold); font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 .tm-a > .tm-k { margin: clamp(48px, 7vw, 72px) 0 24px; }
 .tm-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; }
 .tm-p--lead { grid-column: 1 / -1; margin-bottom: 8px; }
 .tm-photo { position: relative; aspect-ratio: 4 / 5; background: #0b0a08; border: 1px solid var(--line); overflow: hidden; }
 .tm-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.tm-photo span { position: absolute; right: 9px; bottom: 8px; font: 500 9px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+.tm-photo span { position: absolute; right: 9px; bottom: 8px; font: 500 12px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
 .tm-sil .glow { fill: none; stroke: url(#tm-g-rim); stroke-width: 7; opacity: .6; }
 .tm-sil .rim { fill: none; stroke: url(#tm-g-rim); stroke-width: 5; }
 .tm-sil .fig { fill: url(#tm-g-fig); stroke: none; }
 .tm-p--lead .tm-sil .rim { stroke-width: 3; }
 .tm-cap { position: relative; margin-top: 16px; }
 .tm-name { margin: 0; padding-right: 34px; font: 300 21px/1.15 var(--f-display); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
-.tm-role { margin: 8px 0 0; font: 500 10.5px/1.45 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.tm-role { margin: 8px 0 0; font: 500 12px/1.45 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
 .tm-bg { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--dim); }
 .tm-p--lead .tm-cap { margin-top: 22px; }
 .tm-p--lead .tm-name { font-size: 32px; line-height: 1.08; }
-.tm-p--lead .tm-role { margin-top: 10px; font-size: 11.5px; color: var(--gold); }
+.tm-p--lead .tm-role { margin-top: 10px; font-size: 12px; color: var(--gold); }
 .tm-p--lead .tm-bg { margin-top: 16px; padding-top: 16px; font-size: 15px; max-width: 44ch; }
 /* placeholder text: dimmer than real copy, with a dashed mono tag */
 .tm-name.tbd { color: var(--dim); }
 .tm-role.tbd { color: var(--faint); }
-.tm-tbd { display: inline-block; margin: 0 8px 4px 0; padding: 2px 6px 2px 7px; border: 1px dashed rgba(224, 198, 118, .4); border-radius: 3px; font: 500 9px/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); vertical-align: 1px; }
+.tm-tbd { display: inline-block; margin: 0 8px 4px 0; padding: 2px 6px 2px 7px; border: 1px dashed rgba(224, 198, 118, .4); border-radius: 3px; font: 500 12px/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-mid); vertical-align: 1px; }
 .tm-k .tm-tbd { margin: 0; }
 .tm-p:not(.tm-p--lead) .tm-tbd { display: table; margin-bottom: 8px; }
 /* LinkedIn, to come: a quiet dashed "in" in the caption's top corner, 44px to tap */
-.tm-in { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 22px; height: 22px; border: 1px dashed rgba(224, 198, 118, .3); border-radius: 3px; font: 600 11px/1 var(--f-text); color: var(--faint); text-decoration: none; cursor: default; }
+.tm-in { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 22px; height: 22px; border: 1px dashed rgba(224, 198, 118, .3); border-radius: 3px; font: 600 12px/1 var(--f-text); color: var(--faint); text-decoration: none; cursor: default; }
 .tm-in::after { content: ""; position: absolute; inset: -11px; }
 .tm-co { margin-top: clamp(56px, 8vw, 80px); }
 .tm-facts { margin: 8px 0 0; display: grid; }
 .tm-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.tm-facts dt { font: 500 11px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.tm-facts dt { font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
 .tm-facts dd { margin: 0; font: 300 22px/1.2 var(--f-display); color: var(--dim); text-align: right; }
 @media (min-width: 900px) {
   .tm-a { --g: clamp(20px, 2.4vw, 32px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); }
@@ -173,7 +184,7 @@
   .tm-p--lead .tm-name { font-size: clamp(34px, 3.3vw, 46px); }
   .tm-p--lead .tm-role { font-size: 12px; margin-top: 12px; }
   .tm-p--lead .tm-bg { font-size: 15.5px; margin-top: 22px; padding-top: 0; border-top: 0; }
-  .tm-p--lead .tm-photo span { right: 14px; bottom: 12px; font-size: 10px; }
+  .tm-p--lead .tm-photo span { right: 14px; bottom: 12px; }
   .tm-a > .tm-k { grid-column: 1 / 4; grid-row: 3; align-self: start; margin: clamp(72px, 8vw, 112px) 0 0; }
   .tm-p:not(.tm-p--lead) { grid-row: 3; margin-top: clamp(72px, 8vw, 112px); padding-top: 28px; border-top: 1px solid var(--line); }
   .tm-p:nth-child(2) { grid-column: 4 / 7; }
@@ -204,9 +215,9 @@
 .tm-ph h3 { margin: 10px 0 0; font: 300 30px/1.12 var(--f-display); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
 .tm-rows { margin: 22px 0 0; display: grid; }
 .tm-rows > div { display: grid; gap: 5px; align-content: start; padding: 14px 0 16px; border-top: 1px solid var(--line); }
-.tm-rows dt { font: 500 11px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.tm-rows dt { font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
 .tm-rows dd { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--cream); }
-.tm-ok { position: relative; display: flex; align-items: center; min-height: 20px; margin: 0; padding: 22px 0 44px; font: 500 10.5px/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.tm-ok { position: relative; display: flex; align-items: center; min-height: 20px; margin: 0; padding: 22px 0 44px; font: 500 12px/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 .tm-ok svg { position: absolute; left: calc(var(--rx) - var(--pad) - 10px); top: 50%; margin-top: -21px; width: 20px; height: 20px; max-width: none; overflow: visible; filter: drop-shadow(0 0 6px rgba(224, 198, 118, .35)); }
 .tm-ok svg circle { fill: var(--bg); stroke: var(--gold); stroke-width: 1; }
 .tm-ok svg path { fill: none; stroke: var(--gold-hi); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -216,7 +227,11 @@
 .tm-ways > div + div { border-top: 1px solid var(--line); }
 .tm-ways h3 { margin: 0; font: 300 24px/1.2 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
 .tm-ways p { margin: 8px 0 0; font-size: 15.5px; color: var(--cream); max-width: 48ch; }
-@media (min-width: 900px) {
+/* five columns only once each is about 190px wide (1220px); below that the phases stay on the left rail,
+   kept to a readable measure, and from 900px each phase's three rows sit side by side */
+@media (min-width: 600px) and (max-width: 899px) { .tm-track { max-width: 720px; } }
+@media (min-width: 900px) and (max-width: 1219px) { .tm-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
+@media (min-width: 1220px) {
   .tm-track { --g: clamp(36px, 3vw, 44px); --d: 620ms; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--g); margin-top: 112px; }
   .tm-ph { grid-row: span 5; display: grid; grid-template-rows: subgrid; padding: 30px 0 0; }
   .tm-ph::before { left: 0; right: calc(-1 * var(--g)); top: 0; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, var(--gold), var(--gold-mid)); transform-origin: 0 50%; }
@@ -230,6 +245,8 @@
   .tm-ok svg { left: -10px; top: -10px; margin: 0; }
   .tm-ok span { position: absolute; bottom: 22px; left: 0; width: 9em; transform: translateX(-50%); text-align: center; color: var(--gold-mid); }
   .tm-ph:last-child { padding-bottom: 0; }
+}
+@media (min-width: 900px) {
   .tm-ways { grid-template-columns: 1fr 1fr; margin-top: clamp(72px, 7vw, 104px); }
   .tm-ways > div { padding: 30px 48px 0 0; }
   .tm-ways > div + div { border-top: 0; border-left: 1px solid var(--line); padding-left: 48px; }
@@ -244,7 +261,7 @@
 .tm-anim .tm-ph.in::before { transform: none; }
 .tm-anim .tm-ph.in .tm-node, .tm-anim .tm-ph.in .tm-n, .tm-anim .tm-ph.in h3, .tm-anim .tm-ph.in .tm-rows, .tm-anim .tm-ph.in .tm-ok { opacity: 1; transform: none; }
 .tm-anim .tm-ph.now::before, .tm-anim .tm-ph.now * { transition: none !important; }
-@media (min-width: 900px) { .tm-anim .tm-ph::before { transform: scale(0, 1); } }
+@media (min-width: 1220px) { .tm-anim .tm-ph::before { transform: scale(0, 1); } }
 
 /* Footer */
 .foot { border-top: 1px solid var(--line); padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
@@ -306,7 +323,7 @@
   </div>
   <div class="band">
     <div>
-      <h1>AI tools for commerce.</h1>
+      <h1>AI tools for&nbsp;commerce.</h1>
       <p>For brands and retailers, wherever they sell: marketplaces, their own sites, social feeds and AI search.</p>
     </div>
     <div class="funders">
@@ -2047,7 +2064,7 @@
             <span>Photo to come</span>
           </div>
           <div class="tm-cap">
-            <h3 class="tm-name">Jeffrey Logan Carroll</h3>
+            <h3 class="tm-name">Jeffrey Logan&nbsp;Carroll</h3>
             <p class="tm-role">Chief Executive Officer</p>
             <p class="tm-bg"><span class="tm-tbd">Placeholder</span>One line of background: past companies, years in e-commerce or AI.</p>
             <a class="tm-in" href="#" aria-disabled="true" aria-label="LinkedIn profile, to come">in</a>
@@ -2154,7 +2171,7 @@
       <li class="tm-ph">
         <span class="tm-node" aria-hidden="true"></span>
         <p class="tm-n" aria-hidden="true">05</p>
-        <h3>Launch and measure</h3>
+        <h3>Launch and&nbsp;measure</h3>
         <dl class="tm-rows">
           <div><dt>We</dt><dd>Put the work live on your marketplaces and track sales and AI visibility.</dd></div>
           <div><dt>You get</dt><dd>A regular readout of what moved.</dd></div>
@@ -2211,9 +2228,9 @@
   const syncBtn = () => { const p = v.paused; ico.innerHTML = p ? PLAY : PAUSE; playBtn.setAttribute('aria-label', p ? 'Play film' : 'Pause film'); };
   const tryPlay = () => { const p = v.play(); if (p) p.catch(() => {}); };
   v.addEventListener('play', syncBtn); v.addEventListener('pause', syncBtn);
-  /* screens taller than wide play the 4:5 cut (same query as the .film CSS); both cuts share one timeline,
+  /* narrow screens held upright play the 4:5 cut (same query as the .film CSS); both cuts share one timeline,
      so the place and the chapter bar carry over when a device is turned and the cut switches */
-  const narrow = matchMedia('(orientation: portrait)');
+  const narrow = matchMedia('(max-width: 899px) and (orientation: portrait)');
   const pickCut = () => {
     const src = narrow.matches ? 'media/hero-film-mobile.mp4' : 'media/hero-film.mp4';
     if (v.getAttribute('src') === src) return;

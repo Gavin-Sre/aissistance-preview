@@ -1619,7 +1619,9 @@
       if (root.hidden) return;
       const nh = navH(), rh = runH(), line = nh + rh + 48;
       const gr = groupsEl.getBoundingClientRect();
-      root.classList.toggle('si-stuck', gr.top < nh + rh + 6 && gr.bottom > nh + rh + 160);
+      /* pinned = the list's top has reached the head's computed sticky `top` (it is the head's own natural position) */
+      const st = run ? parseFloat(getComputedStyle(run).top) : NaN, pin = isNaN(st) ? nh : st;
+      root.classList.toggle('si-stuck', gr.top <= pin + 0.5 && gr.bottom > pin + rh + 160);
       let c = 0;
       groups.forEach((G, i) => { if (G.el.getBoundingClientRect().top <= line) c = i; });
       if (c !== curG) { curG = c; syncTabs(); }

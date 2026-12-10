@@ -403,6 +403,12 @@
 .sb-js .sb-entry { opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s; }
 .sb-js .sb-entry.is-active { opacity: 1; visibility: visible; transition: opacity .6s var(--ease) .1s, visibility 0s; }
 .sb-ghead + .sb-entries { border-top: 0; padding-top: 4px; }
+/* Phones and tablets: the panel is one column, so only the chosen group and product take up room
+   (stacked + hidden they would keep the tallest one's height as a dead band under the content) */
+@media (max-width: 899.98px) {
+  .sb-wrap { padding-bottom: 32px; }  /* the page rule zeroes the section's own padding; this keeps the end gap in line with the other sections */
+  .sb-js .sb-grp:not(.is-active), .sb-js .sb-entry:not(.is-active) { display: none; }
+}
 
 .sb-entry .t-product { margin: 0 0 10px; font-size: 13px; }
 .sb-line { font: 300 clamp(22px, 1.9vw, 26px)/1.25 var(--f-display); letter-spacing: -.01em; color: var(--dim); margin: 0 0 clamp(14px, 2vw, 22px); text-wrap: balance; }
@@ -483,6 +489,13 @@
   .sb-step { grid-template-columns: 112px minmax(0, 1fr); column-gap: 22px; padding: 14px 0; }
   .sb-art { width: 112px; height: 75px; }
   .sb-step::before { left: 56px; height: 14px; }
+}
+/* Narrowest phones: the four tabs become one row that scrolls sideways, each cell a full-height tap target */
+@media (max-width: 359.98px) {
+  .sb-tabs { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .sb-tabs::-webkit-scrollbar { display: none; }
+  .sb-tab { flex: none; min-height: 56px; padding-right: 2px; }
+  .sb-tab-t { white-space: nowrap; }
 }
 @media (max-width: 420px) {
   .sb-step { grid-template-columns: 80px minmax(0, 1fr); column-gap: 14px; }
