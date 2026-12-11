@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <title>Ai-ssistance Site Hi-Fi</title>
-<meta name="claude:search" content="High-fidelity design of the Ai-ssistance company website in black and gold: a hero film, a compact funded-by card with the USTDA and Microsoft logos and links to the press coverage, a moving ticker of customer brands, and an interactive product showcase with five designs to compare. One long page that scrolls, built for phones first, like a premium B2B launch site.">
+<meta name="claude:search" content="High-fidelity design of the Ai-ssistance company website in black and gold: a hero film, a compact funded-by card with the USTDA and Microsoft logos and links to the press coverage, a moving ticker of customer brands, an interactive product showcase with several designs to compare, and a closing contact section: a short letter from the CEO beside the first meeting laid out as an agenda, with "Set up a meeting" and "Write to us" buttons. One long page that scrolls, built for phones first, like a premium B2B launch site.">
 <link rel="stylesheet" href="tokens.css">
 <!-- Thai for the product page excerpts in #work; only fetched when Thai text is on screen (unicode-range) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500&amp;display=swap">
@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="showcase-e.css">
 <link rel="stylesheet" href="showcase-f.css">
 <link rel="stylesheet" href="showcase-g.css">
+<link rel="stylesheet" href="showcase-h.css">
 <style>
 /* VOICE  occasion: a quiet, premium launch site for senior people; few words, lots of air
    IDEA   the page is the film's stage: the same near-black room and gold line run from the hero to the footer
@@ -455,6 +456,85 @@
 .wk-vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Footer */
+/* Asks: after each proof moment (customers, products, the work, an opened product) an invitation that can't be missed.
+   Cards: gold-rimmed panel lit from the top-left like the funders card, a gold line glowing along the top edge,
+   the line in Jost, and a solid gold button. A light sweeps across each card once as it arrives.
+   Customers get a gold-outlined button under the brand list instead, so the proof stays the star there. */
+.ask { position: relative; overflow: hidden; display: grid; gap: 22px; margin: clamp(48px, 7vw, 80px) 0 0; padding: 30px 22px 22px; border: 1px solid rgba(224, 198, 118, .4); border-radius: 16px; background: radial-gradient(120% 160% at 0% 0%, rgba(224, 198, 118, .16), rgba(224, 198, 118, .04) 45%, rgba(224, 198, 118, 0) 72%), var(--panel); box-shadow: 0 0 70px rgba(224, 198, 118, .07); }
+.ask::before { content: ""; position: absolute; top: 0; left: 6%; right: 6%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-hi) 30%, var(--gold-hi) 70%, transparent); box-shadow: 0 0 14px rgba(243, 220, 147, .7); }
+.ask::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(243, 220, 147, .16), transparent); pointer-events: none; }
+.ask.lit::after { animation: ask-sweep 1.8s var(--ease) .2s 1 both; }
+@keyframes ask-sweep { from { left: -60%; } to { left: 130%; } }
+.ask p { position: relative; margin: 0; font: 300 clamp(25px, 2.7vw, 36px)/1.16 var(--f-display); letter-spacing: -.015em; color: var(--ink); max-width: 28ch; text-wrap: balance; }
+.ask-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 0 28px; border-radius: 28px; background: var(--gold); color: #17140c; font: 500 16px/1.2 var(--f-text); text-decoration: none; white-space: nowrap; box-shadow: 0 0 30px rgba(224, 198, 118, .25); transition: background .3s, box-shadow .3s; }
+.ask-btn svg, .ask-pill svg { width: 18px; height: 18px; flex: none; transition: transform .35s var(--ease); }
+.ask-btn:hover { background: var(--gold-hi); box-shadow: 0 0 44px rgba(224, 198, 118, .45); }
+.ask-btn:hover svg, .ask-pill:hover svg { transform: translateX(4px); }
+@media (min-width: 720px) {
+  .ask { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding: 40px 44px; }
+}
+/* customers: a gold-outlined button under the brand list */
+.tick-foot { flex-wrap: wrap; row-gap: 18px; }
+.ask-pill { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 24px; border: 1px solid var(--gold); border-radius: 26px; color: var(--gold); font: 500 15px/1.2 var(--f-text); text-decoration: none; white-space: nowrap; box-shadow: 0 0 24px rgba(224, 198, 118, .12); transition: background .3s, color .3s, box-shadow .3s; }
+.ask-pill:hover { background: var(--gold); color: #17140c; box-shadow: 0 0 36px rgba(224, 198, 118, .35); }
+/* inside an opened Nara product: the same card, a size down */
+.ask--dlg { margin-top: 40px; }
+.ask--dlg p { font-size: clamp(22px, 2.2vw, 28px); }
+@media (min-width: 720px) { .ask--dlg { padding: 32px 36px; } }
+@media (prefers-reduced-motion: reduce) { .ask::after { display: none; } }
+#ct-t:focus { outline: none; }
+
+/* Contact: the CEO's letter (A) beside the first meeting laid out as an agenda (C).
+   Phone: letter, then the agenda card with full-width buttons. Laptop: letter on 6 columns, card on 5-6. */
+.ct { display: grid; gap: 48px; }
+.ct-k { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 22px; font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.ct-k .tm-tbd { margin: 0; }
+.ct-letter .t-title { max-width: 14ch; }
+.ct-body { display: grid; gap: 16px; margin-top: 28px; max-width: 52ch; }
+.ct-body p { margin: 0; font-size: clamp(16px, 1.35vw, 18.5px); line-height: 1.6; color: var(--cream); text-wrap: pretty; }
+.ct-sign { margin-top: 36px; }
+.ct-sign::before { content: ""; display: block; width: 72px; height: 1px; margin-bottom: 18px; background: linear-gradient(90deg, var(--gold-hi), var(--gold-mid)); box-shadow: var(--glow); transform-origin: left; }
+.ct-name { margin: 0; font: 300 26px/1.15 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.nowrap { white-space: nowrap; }
+.ct-role { margin: 8px 0 0; font: 500 12px/1.45 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.ct-card { position: relative; padding: 24px 20px 22px; border: 1px solid var(--line-gold); border-radius: 14px; background: linear-gradient(160deg, rgba(224, 198, 118, .07), rgba(224, 198, 118, 0) 60%); }
+.ct-card h3 { margin: 0; font: 300 28px/1.12 var(--f-display); letter-spacing: -.015em; color: var(--ink); }
+.ct-rows { margin: 18px 0 0; display: grid; }
+.ct-rows > div { display: grid; gap: 5px; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.ct-rows dt { font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.ct-rows dd { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--cream); text-wrap: pretty; }
+.ct-rows .tm-tbd { margin-bottom: 2px; }
+.ct-acts { display: grid; gap: 10px; margin-top: 8px; }
+.ct-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 26px; font: 500 15px/1 var(--f-text); text-decoration: none; transition: background .3s, border-color .3s, color .3s, box-shadow .3s; }
+.ct-btn svg { width: 17px; height: 17px; flex: none; }
+.ct-btn--go { background: var(--gold); color: #17140c; }
+.ct-btn--go:hover { background: var(--gold-hi); box-shadow: 0 0 28px rgba(224, 198, 118, .35); }
+.ct-btn--alt { border: 1px solid var(--line-gold); color: var(--ink); }
+.ct-btn--alt:hover { border-color: var(--gold); background: var(--gold-wash); }
+.ct-note { margin: 16px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--dim); }
+.ct-note .tm-tbd { margin-bottom: 6px; }
+@media (min-width: 560px) { .ct-acts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .ct { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 32px); align-items: start; }
+  .ct-letter { grid-column: 1 / 7; }
+  .ct-card { grid-column: 7 / -1; margin-top: 46px; padding: 30px 32px 28px; }
+}
+@media (min-width: 1100px) { .ct-card { grid-column: 8 / -1; } }
+/* one slow reveal when the section arrives: letter, then the gold rule draws, then the card */
+.ct-anim .ct-letter, .ct-anim .ct-card { opacity: 0; transform: translateY(14px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
+.ct-anim .ct-card { transition-delay: .25s; }
+.ct-anim .ct-sign::before { transform: scaleX(0); transition: transform 1.4s var(--ease-out) .5s; }
+.ct-anim.in .ct-letter, .ct-anim.in .ct-card { opacity: 1; transform: none; }
+.ct-anim.in .ct-sign::before { transform: none; }
+/* Nav: "Talk to us" stays in reach on every screen */
+.nav-r { display: flex; align-items: center; gap: 6px; }
+.nav-cta { position: relative; display: inline-flex; align-items: center; height: 38px; padding: 0 18px; margin-left: 4px; border: 1px solid var(--gold); border-radius: 19px; background: var(--gold); font-size: 14px; font-weight: 500; color: #17140c; box-shadow: 0 0 22px rgba(224, 198, 118, .25); text-decoration: none; white-space: nowrap; transition: border-color .3s, background .3s, color .3s; }
+.nav-cta::after { content: ""; position: absolute; inset: -3px 0; }
+.nav-cta:hover, .nav-cta.on { border-color: var(--gold-hi); background: var(--gold-hi); color: #17140c; box-shadow: 0 0 34px rgba(224, 198, 118, .45); }
+.links a.nav-cta::after { display: none; }
+.foot-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.foot-contact .tm-tbd { margin: 0; }
+
 .foot { border-top: 1px solid var(--line); padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
 .foot .wrap { display: grid; gap: 28px; }
 .foot .logo img { width: 132px; }
@@ -478,13 +558,16 @@
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Ai-ssistance, back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
-    <nav class="links" aria-label="Sections">
-      <a href="#customers">Customers</a>
-      <a href="#products">Products</a>
-      <a href="#work">The work</a>
-      <a href="#team">Our team</a>
-    </nav>
-    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><span></span></button>
+    <div class="nav-r">
+      <nav class="links" aria-label="Sections">
+        <a href="#customers">Customers</a>
+        <a href="#products">Products</a>
+        <a href="#work">The work</a>
+        <a href="#team">Our team</a>
+      </nav>
+      <a class="nav-cta" href="#contact">Talk to us</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><span></span></button>
+    </div>
   </div>
 </header>
 <nav class="sheet" id="sheet" hidden aria-label="Sections">
@@ -492,6 +575,7 @@
   <a href="#products">Products</a>
   <a href="#work">The work</a>
   <a href="#team">Our team</a>
+  <a href="#contact">Talk to us</a>
 </nav>
 
 <main>
@@ -546,7 +630,7 @@
     <div class="row rev" id="row-b" style="--dur:100s"></div>
   </div>
   <div class="wrap">
-    <div class="tick-foot"><span id="brand-list">Samsung, Nestlé, P&amp;G, Nivea, Ralph Lauren and many more.</span></div>
+    <div class="tick-foot"><span id="brand-list">Samsung, Nestlé, P&amp;G, Nivea, Ralph Lauren and many more.</span><a class="ask-pill" href="#contact">Talk to us about your brand <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
 </section>
 
@@ -555,13 +639,8 @@
     <div class="review" role="group" aria-label="Review: choose a showcase design">
       <span>Review only · showcase</span>
       <div class="seg">
-        <button type="button" data-sc="slow-motion" aria-pressed="true">A · Slow motion</button>
-        <button type="button" data-sc="the-system" aria-pressed="false">B · The system</button>
-        <button type="button" data-sc="the-index" aria-pressed="false">C · The index</button>
-        <button type="button" data-sc="the-dial" aria-pressed="false">D · The dial</button>
-        <button type="button" data-sc="the-deck" aria-pressed="false">E · The deck</button>
-        <button type="button" data-sc="slow-motion-real" aria-pressed="false">F · Slow motion, real</button>
-        <button type="button" data-sc="the-deck-real" aria-pressed="false">G · The deck, real</button>
+        <button type="button" data-sc="slow-motion-real" aria-pressed="false">F · Slow motion, real (original)</button>
+        <button type="button" data-sc="slow-motion-next" aria-pressed="true">H · Slow motion, improved</button>
       </div>
     </div>
   </div>
@@ -2842,6 +2921,324 @@
     </div>
   </dialog>
 </section>
+<section id="slow-motion-next" class="sc sc-h" aria-labelledby="sh-title">
+  <div class="wrap sh-head">
+    <h2 id="sh-title" class="t-title">One serum, through every tool.</h2>
+    <p class="t-lead">Nara is our demo brand. Everything below came straight out of our tools, unedited.</p>
+  </div>
+  <div class="wrap sh-track">
+    <div class="sh-stage">
+      <nav class="sh-nav" aria-label="Tool groups">
+        <p class="sh-hint" aria-hidden="true"><span class="sh-hint-t">Tap</span><span class="sh-hint-c">Click</span> a group to jump to it</p>
+        <ol class="sh-groups">
+          <li><button class="sh-grp" type="button" style="--n:2"><span class="sh-grp-track" aria-hidden="true"><span class="sh-grp-fill"></span><span class="sh-tick" style="--i:0"></span><span class="sh-tick" style="--i:1"></span></span><span class="sh-grp-name"><span class="sh-vh">Group 1 of 4: </span>Know your brand</span></button></li>
+          <li><button class="sh-grp" type="button" style="--n:4"><span class="sh-grp-track" aria-hidden="true"><span class="sh-grp-fill"></span><span class="sh-tick" style="--i:0"></span><span class="sh-tick" style="--i:1"></span><span class="sh-tick" style="--i:2"></span><span class="sh-tick" style="--i:3"></span></span><span class="sh-grp-name"><span class="sh-vh">Group 2 of 4: </span>Make the content</span></button></li>
+          <li><button class="sh-grp" type="button" style="--n:2"><span class="sh-grp-track" aria-hidden="true"><span class="sh-grp-fill"></span><span class="sh-tick" style="--i:0"></span><span class="sh-tick" style="--i:1"></span></span><span class="sh-grp-name"><span class="sh-vh">Group 3 of 4: </span>Get found by AI</span></button></li>
+          <li><button class="sh-grp" type="button" style="--n:1"><span class="sh-grp-track" aria-hidden="true"><span class="sh-grp-fill"></span><span class="sh-tick" style="--i:0"></span></span><span class="sh-grp-name"><span class="sh-vh">Group 4 of 4: </span>Ask for it</span></button></li>
+        </ol>
+      </nav>
+      <ol class="sh-steps">
+        <!-- Each step: what went in (small) → a gold line → what came out (large).
+             The in and out boxes are filled by showcase-h.js from window.WORK_DATA and the
+             sh-extra data below; the copy is all here. -->
+        <li class="sh-step" data-g="0" data-kind="brand">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">01</span><span class="t-product">Brand Book</span></p><h3 class="sh-h">Learns your look from your own files.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · Nara’s logo and photos</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-o-brand">
+            <div class="sh-media">
+              <div class="sh-bb">
+                <ul class="sh-pal" aria-label="The palette Brand Book learned">
+                  <li><i style="--c:#F4EEE4"></i><b>Warm Cream</b><code>#F4EEE4</code></li>
+                  <li><i style="--c:#2B2722"></i><b>Warm Charcoal</b><code>#2B2722</code></li>
+                  <li><i style="--c:#E4D8C6"></i><b>Sand</b><code>#E4D8C6</code></li>
+                  <li><i style="--c:#C9B29A"></i><b>Soft Clay</b><code>#C9B29A</code></li>
+                  <li><i style="--c:#B9C2AE"></i><b>Sage Label Green</b><code>#B9C2AE</code></li>
+                  <li><i style="--c:#B39363"></i><b>Muted Gold</b><code>#B39363</code></li>
+                </ul>
+                <div class="sh-bb-row">
+                  <p class="sh-type"><span class="sh-aa" aria-hidden="true"><span>Aa</span><span>Aa</span></span><span class="sh-type-t">Jost<small>Light 300 · Regular 400</small></span></p>
+                  <ul class="sh-tags" aria-label="Photo style">
+                    <li>Natural daylight</li><li>Soft shadows</li><li>Warm neutral surfaces</li><li>Off-centre</li><li>Negative space</li><li>Quiet botanicals</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp">Brand Book · 30&nbsp;Nov&nbsp;2026</figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="0" data-kind="voice">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">02</span><span class="t-product">Brand Voice</span></p><h3 class="sh-h">Writes every line in your voice.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · Nara’s voice</p><div class="sh-in-media"><p class="sh-words"><span>Calm</span><span>Knowledgeable</span><span>Warm</span></p></div></div>
+          <figure class="sh-out sh-o-voice">
+            <div class="sh-media"><div class="sh-vq"></div></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp"></figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="1" data-kind="pdp">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">03</span><span class="t-product">AI PDP</span></p><h3 class="sh-h">One product, a page for every market.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · the serum’s spec</p><div class="sh-in-media"><dl class="sh-spec"><div><dt>Product</dt><dd>Daily Hydrating Serum</dd></div><div><dt>Size</dt><dd>30 ml</dd></div><div><dt>Key ingredients</dt><dd>Niacinamide + Centella</dd></div></dl></div></div>
+          <figure class="sh-out sh-o-pdp">
+            <div class="sh-media"><div class="sh-mk" role="group" aria-label="Choose a market"></div><div class="sh-pages"></div></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp"></figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="1" data-kind="image">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">04</span><span class="t-product">AI Image Studio</span></p><h3 class="sh-h">Your product photo, in every campaign size.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · the serum packshot</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-o-img">
+            <div class="sh-media"><div class="sh-is"></div></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp"></figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="1" data-kind="mini" data-extra="mini-apps">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">05</span><span class="t-product">Mini Apps</span></p><h3 class="sh-h">Weekly jobs, done in one click.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · the 12.12 banner and the Sun Fluid</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-o-mini">
+            <div class="sh-media"></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp">Mini Apps · 11&nbsp;Dec&nbsp;2026</figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="1" data-kind="video">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">06</span><span class="t-product">AI Video Studio</span></p><h3 class="sh-h">One still becomes a film.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · one still</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-out-bare sh-o-vid">
+            <div class="sh-media">
+              <div class="sh-v">
+                <video muted loop playsinline preload="none" disablepictureinpicture aria-label="Video: a slow push-in on the Nara serum on a stone counter, made from one still"></video>
+                <button class="sh-vbtn" type="button" aria-label="Play video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="sh-i-pause" d="M3 1.5h2.6v11H3zM8.4 1.5H11v11H8.4z"/><path class="sh-i-play" d="M3 1.2l10 5.8-10 5.8z"/></svg></button>
+                <span class="sh-sweep" aria-hidden="true"></span>
+              </div>
+            </div>
+            <figcaption class="sh-stamp">AI Video Studio · 30&nbsp;Nov&nbsp;2026</figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="2" data-kind="rank" data-extra="rank-monitor">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">07</span><span class="t-product">AI Rank Monitor</span></p><h3 class="sh-h">Shows whether AI assistants name you.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · questions shoppers ask</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-o-rank">
+            <div class="sh-media"></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp">AI Rank Monitor · 30&nbsp;Nov&nbsp;2026</figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="2" data-kind="content" data-extra="content-engine">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">08</span><span class="t-product">Content Engine</span></p><h3 class="sh-h">Writes the articles AI assistants read.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · a topic</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-o-content">
+            <div class="sh-media"></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp">Content Engine · 11&nbsp;Dec&nbsp;2026</figcaption>
+          </figure>
+        </li>
+        <li class="sh-step" data-g="3" data-kind="agent" data-extra="commerce-agent">
+          <div class="sh-copy"><p class="sh-kicker"><span class="sh-num">09</span><span class="t-product">AI Commerce Agent</span></p><h3 class="sh-h">Ask in plain words. It runs the tools.</h3></div>
+          <div class="sh-in"><p class="sh-in-cap">In · the request, in short</p><div class="sh-in-media"></div></div>
+          <figure class="sh-out sh-o-agent">
+            <div class="sh-media"></div>
+            <span class="sh-sweep" aria-hidden="true"></span>
+            <figcaption class="sh-stamp">AI Commerce Agent · 10&nbsp;Dec&nbsp;2026</figcaption>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </div>
+  <!-- Real outputs for steps 5, 7, 8 and 9 (Mini Apps, AI Rank Monitor, Content Engine,
+       AI Commerce Agent): a curated copy of reel-usecase/nara/outputs/showcase-extra/EXTRA.json
+       (made on staging 11 Dec 2026). A missing key shows a marked "output coming" frame.
+       Shapes: see the notes at the top of showcase-h.js. Media paths are relative to the page. -->
+  <script type="application/json" class="sh-extra">{
+ "mini-apps": {
+  "date": "11 Dec 2026",
+  "in": {
+   "cap": "In · the 12.12 banner and the Sun Fluid",
+   "imgs": [
+    {
+     "jpg": "media/work-h/swap-input-1212-serum-640.jpg",
+     "webp": "media/work-h/swap-input-1212-serum-640.webp",
+     "w": 640,
+     "h": 320,
+     "alt": "Input: Nara's 12.12 banner with the serum"
+    },
+    {
+     "jpg": "media/work-h/swap-target-sun-fluid-640.jpg",
+     "webp": "media/work-h/swap-target-sun-fluid-640.webp",
+     "w": 640,
+     "h": 800,
+     "alt": "Input: Nara Daily Sun Fluid packshot"
+    }
+   ]
+  },
+  "out": {
+   "hero": {
+    "jpg": "media/work-h/swap-output-1212-sun-fluid-1200.jpg",
+    "webp": "media/work-h/swap-output-1212-sun-fluid-1200.webp",
+    "w": 1200,
+    "h": 600,
+    "alt": "Output: the same 12.12 banner with the Sun Fluid in place of the serum"
+   },
+   "tag": "Product Swap"
+  }
+ },
+ "rank-monitor": {
+  "date": "30 Nov 2026",
+  "in": {
+   "cap": "In · questions shoppers ask",
+   "questions": [
+    {
+     "th": "เซรั่มให้ความชุ่มชื้นแบรนด์ไหนที่ดีที่สุดสำหรับผิวมัน?",
+     "en": "Which hydrating serum brand is best for oily skin?"
+    }
+   ]
+  },
+  "out": {
+   "brand": "Nara",
+   "named": 0,
+   "answers": 100,
+   "assistants": 5,
+   "insteadLabel": "Named instead · answers",
+   "instead": [
+    {
+     "name": "La Roche-Posay",
+     "count": 81
+    },
+    {
+     "name": "CeraVe",
+     "count": 54
+    },
+    {
+     "name": "L'Oréal Paris",
+     "count": 52
+    },
+    {
+     "name": "Vichy",
+     "count": 48
+    },
+    {
+     "name": "Eucerin",
+     "count": 46
+    },
+    {
+     "name": "MizuMi",
+     "count": 37
+    }
+   ],
+   "sources": {
+    "citations": 1018,
+    "sites": 132,
+    "top": ["watsons.co.th", "th.my-best.com", "cosmenet.in.th"]
+   }
+  }
+ },
+ "content-engine": {
+  "date": "11 Dec 2026",
+  "in": {
+   "cap": "In · a topic",
+   "topic": "A light daily skincare routine for humid weather"
+  },
+  "out": {
+   "page": {
+    "jpg": "media/work-h/article-humid-routine-p1-1200.jpg",
+    "webp": "media/work-h/article-humid-routine-p1-1200.webp",
+    "w": 1200,
+    "h": 1696,
+    "alt": "Page 1 of the article draft: A Light Daily Skincare Routine for Humid Weather"
+   },
+   "tag": "Draft",
+   "outline": [
+    "Why skin can feel oily and dehydrated in humid weather",
+    "Morning routine: keep it light and let each layer settle",
+    "Evening routine: remove the day, then rebuild comfort",
+    "How to adjust on very hot days and heavily air-conditioned days",
+    "Choosing textures that feel breathable, not sticky",
+    "Common mistakes that make humid-weather skincare feel heavier"
+   ]
+  }
+ },
+ "commerce-agent": {
+  "date": "10 Dec 2026",
+  "in": {
+   "cap": "In · the request, in short",
+   "request": "Make Nara a full range: new products, sizes, gift sets and bundles, with images, product pages and campaign frames for every market."
+  },
+  "out": {
+   "headline": "Handed back in 37 minutes",
+   "when": "10 Dec 2026 · 03:22–03:59 UTC",
+   "made": [
+    {
+     "n": "12",
+     "what": "products and sets"
+    },
+    {
+     "n": "36",
+     "what": "product pages"
+    },
+    {
+     "n": "36",
+     "what": "campaign frames"
+    },
+    {
+     "n": "27",
+     "what": "images"
+    },
+    {
+     "n": "1",
+     "what": "film"
+    }
+   ],
+   "callsLabel": "Tools it ran · calls",
+   "calls": [
+    {
+     "tool": "generate_carousel",
+     "n": "×17"
+    },
+    {
+     "tool": "generate_banner",
+     "n": "×10"
+    },
+    {
+     "tool": "regenerate_image",
+     "n": "×5"
+    },
+    {
+     "tool": "create_product_draft",
+     "n": "×36"
+    },
+    {
+     "tool": "generate_product_detail_page",
+     "n": "×36"
+    },
+    {
+     "tool": "regenerate_product_detail_page",
+     "n": "×7"
+    },
+    {
+     "tool": "import_campaign_frame_asset",
+     "n": "×13"
+    },
+    {
+     "tool": "generate_campaign_frame",
+     "n": "×1"
+    },
+    {
+     "tool": "generate_video",
+     "n": "×1"
+    }
+   ]
+  }
+ }
+}</script>
+</section>
+  <div class="wrap">
+    <div class="ask">
+      <p>Not sure which of these fits your brand first? That is what the first meeting is for.</p>
+      <a class="ask-btn" href="#contact">See the first meeting <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
 </section>
 
 <section class="sec" id="work" aria-labelledby="work-t">
@@ -2887,6 +3284,10 @@
       <p class="wk-note">Prices in Thai baht, invented for the demo.</p>
     </div>
     <ul class="wk-shelf" id="wk-shelf" aria-label="Nara products and sets"></ul>
+    <div class="ask">
+      <p>Nara is our demo brand. We would like to do the same for your range.</p>
+      <a class="ask-btn" href="#contact">Talk to us about your range <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
   </div>
 
   <dialog class="wk-dlg" id="wk-dlg" aria-modal="true" aria-labelledby="wk-dlg-t">
@@ -3081,14 +3482,53 @@
     </article>
   </div>
 </section>
+
+<!-- Contact: A "The invitation" + C "The first meeting, laid out".
+     PLACEHOLDERS until Gavin confirms: the letter is a draft in Jeffrey's name, the meeting length,
+     the booking link and the email address (both buttons go nowhere yet: href="#contact", data-todo). -->
+<section class="sec" id="contact" aria-labelledby="ct-t">
+  <div class="wrap">
+    <div class="ct" id="ct">
+      <article class="ct-letter">
+        <p class="ct-k">Talk to us <span class="tm-tbd">Draft · for Jeffrey to approve</span></p>
+        <h2 class="t-title" id="ct-t" tabindex="-1">Let’s talk about your brands.</h2>
+        <div class="ct-body">
+          <p>Thank you for looking through our work.</p>
+          <p>If you lead e-commerce or marketing for a brand in Southeast Asia, I would like to meet you. Tell us about your markets and what slows your team down, and we will tell you plainly where AI can help and where it can’t.</p>
+          <p>Partners and investors are welcome to write too. Every note reaches me.</p>
+        </div>
+        <div class="ct-sign">
+          <p class="ct-name">Jeffrey Logan Carroll</p>
+          <p class="ct-role">Chief Executive Officer, <span class="nowrap">Ai-ssistance</span></p>
+        </div>
+      </article>
+
+      <aside class="ct-card" aria-labelledby="ct-m">
+        <h3 id="ct-m">The first meeting</h3>
+        <dl class="ct-rows">
+          <div><dt>How long</dt><dd><span class="tm-tbd">Placeholder</span>[30] minutes, by video call or in person.</dd></div>
+          <div><dt>In the room</dt><dd>Jeffrey and someone from our team who knows your market. From your side, whoever leads e-commerce or marketing.</dd></div>
+          <div><dt>We cover</dt><dd>Your brands, markets and marketplaces. Where your team loses the most time. Which of our tools would help first.</dd></div>
+          <div><dt>You leave with</dt><dd>A plain view of where we would start.</dd></div>
+        </dl>
+        <div class="ct-acts">
+          <a class="ct-btn ct-btn--go" href="#contact" data-todo="booking link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2v4M13.5 2v4" stroke-linecap="round"/></svg>Set up a meeting</a>
+          <a class="ct-btn ct-btn--alt" href="#contact" data-todo="email address"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 5.5l7 5.5 7-5.5" stroke-linejoin="round"/></svg>Write to us</a>
+        </div>
+        <p class="ct-note"><span class="tm-tbd">Placeholder</span>Or email [address] · LINE [id]</p>
+      </aside>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Back to top"><img src="media/logo.png" alt="Ai-ssistance" width="518" height="120"></a>
     <nav aria-label="Footer">
-      <a href="#customers">Customers</a><a href="#products">Products</a><a href="#work">The work</a><a href="#team">Our team</a>
+      <a href="#customers">Customers</a><a href="#products">Products</a><a href="#work">The work</a><a href="#team">Our team</a><a href="#contact">Talk to us</a>
     </nav>
+    <p class="foot-contact"><span class="tm-tbd">Placeholder</span>[email address] · [office address]</p>
     <p>AI tools for commerce. © 2026 Ai-ssistance LLC</p>
   </div>
 </footer>
@@ -3108,11 +3548,25 @@
   menuBtn.addEventListener('click', () => setMenu(sheet.hidden));
   $$('a', sheet).forEach(a => a.addEventListener('click', () => setMenu(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-  const navLinks = $$('.links a');
+  const navLinks = $$('.links a, .nav-cta');
   const secObs = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'customers', 'products', 'work', 'team'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+  ['top', 'customers', 'products', 'work', 'team', 'contact'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+
+  /* Asks: a light sweeps across each card once as it comes into view */
+  if (!RM && 'IntersectionObserver' in window) {
+    const ioAsk = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); ioAsk.unobserve(e.target); } }), { rootMargin: '0px 0px -20% 0px' });
+    $$('.ask').forEach(el => ioAsk.observe(el));
+  }
+
+  /* Contact: one slow reveal (letter, gold rule, card), only when motion is allowed */
+  const ct = $('#ct');
+  if (ct && !RM && 'IntersectionObserver' in window) {
+    ct.classList.add('ct-anim');
+    const ioC = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ct.classList.add('in'); ioC.disconnect(); } }, { rootMargin: '0px 0px -15% 0px' });
+    ioC.observe(ct);
+  }
 
   /* Hero film: chapters, play/pause, full screen, pause off screen */
   const v = $('#film'), playBtn = $('#play'), ico = $('#play-ico'), chaps = $$('.chap');
@@ -3171,21 +3625,22 @@
     segBtns.forEach(b => { const s = document.getElementById(b.dataset.sc); if (!s) return; const on = b.dataset.sc === id; if (s.hidden === on) { s.hidden = !on; if (on) s.dispatchEvent(new Event('sc:show')); } });
     try { localStorage.setItem('aiss-hifi-showcase', id); } catch (e) {}
   };
-  const KEYS = { 'slow-motion': 'a', 'the-system': 'b', 'the-index': 'c', 'the-dial': 'd', 'the-deck': 'e', 'slow-motion-real': 'f', 'the-deck-real': 'g' };
+  const KEYS = { 'slow-motion': 'a', 'the-system': 'b', 'the-index': 'c', 'the-dial': 'd', 'the-deck': 'e', 'slow-motion-real': 'f', 'the-deck-real': 'g', 'slow-motion-next': 'h' };
   const byKey = Object.fromEntries(Object.entries(KEYS).map(([id, k]) => [k, id]));
   segBtns.forEach(b => b.addEventListener('click', () => { show(b.dataset.sc); history.replaceState(null, '', '#design-' + KEYS[b.dataset.sc]); }));
-  let start = 'slow-motion';
-  try { start = localStorage.getItem('aiss-hifi-showcase') || start; } catch (e) {}
-  const hk = (location.hash.match(/^#design-([a-g])$/) || [])[1];
+  /* only F and H are on the switch now; older options still open by #design-a … #design-g */
+  let start = 'slow-motion-next';
+  try { const st = localStorage.getItem('aiss-hifi-showcase'); if (segBtns.some(b => b.dataset.sc === st)) start = st; } catch (e) {}
+  const hk = (location.hash.match(/^#design-([a-h])$/) || [])[1];
   if (hk) start = byKey[hk];
-  if (!document.getElementById(start)) start = 'slow-motion';
+  if (!document.getElementById(start)) start = 'slow-motion-real';
   $$('#products .sc').forEach(s => s.hidden = true);
   /* the showcase scripts load after this one, so switch once they have bound their listeners */
   addEventListener('DOMContentLoaded', () => {
     show(start);
-    if (/^#design-[a-g]$/.test(location.hash)) requestAnimationFrame(() => document.getElementById('products').scrollIntoView());
+    if (/^#design-[a-h]$/.test(location.hash)) requestAnimationFrame(() => document.getElementById('products').scrollIntoView());
   });
-  addEventListener('hashchange', () => { const k = (location.hash.match(/^#design-([a-g])$/) || [])[1]; if (k && document.getElementById(byKey[k])) show(byKey[k]); });
+  addEventListener('hashchange', () => { const k = (location.hash.match(/^#design-([a-h])$/) || [])[1]; if (k && document.getElementById(byKey[k])) show(byKey[k]); });
 }
 </script>
 <script>
@@ -3317,6 +3772,8 @@
 
     /* The dialog */
     const dlg = $('#wk-dlg'), body = $('#wk-dlg-body'), tabs = $('#wk-tabs');
+    const ASK = `<div class="ask ask--dlg"><p>Want this for your own products?</p><a class="ask-btn" href="#contact" data-ask>Talk to us <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>`;
+    let toContact = false;
     let cur = null, opener = null, vPaused = RM;
     const SZ = '(min-width: 1100px) 240px, (min-width: 720px) 22vw, 45vw', SZF = '(min-width: 720px) 340px, 45vw';
     const fig = (im, few) => `<figure class="wk-fig"><div class="ph"><picture><source type="image/webp" srcset="${im.s.webp} 640w, ${im.l.webp} 1200w" sizes="${few ? SZF : SZ}"><img src="${im.s.jpg}" srcset="${im.s.jpg} 640w, ${im.l.jpg} 1200w" sizes="${few ? SZF : SZ}" alt="${im.alt}" width="${im.l.w}" height="${im.l.h}" loading="lazy" decoding="async"></picture></div><figcaption><b>${im.kind}${im.kind === 'Packshot' ? ' · ' + im.label : ''}</b>${stamp(T.image, im.date)}</figcaption></figure>`;
@@ -3346,7 +3803,7 @@
       if (it.video) panes.push({ id: 'vid', l: 'Video', s: 'Video', n: 1,
         html: `<p class="wk-intro">A five-second push-in on the gift set, made from one still image.</p><div class="wk-vid"><div class="ph"><video muted loop playsinline preload="none" poster="${it.video.posterJpg}" aria-label="Video: a slow push-in on the Nara Christmas Gift Set"><source src="${it.video.mp4}" type="video/mp4"></video><button class="wk-vplay" type="button" aria-label="Play video">${PLAY}</button></div>${stamp(T.video, it.video.date)}</div>` });
       tabs.innerHTML = panes.map((p, i) => `<button type="button" role="tab" id="wk-tab-${p.id}" aria-controls="wk-pane-${p.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="l">${p.l}</span><span class="s">${p.s}</span> <span class="n" aria-hidden="true">${p.n}</span></button>`).join('');
-      body.innerHTML = panes.map((p, i) => `<div class="wk-pane wk-pane--${p.id}" role="tabpanel" id="wk-pane-${p.id}" aria-labelledby="wk-tab-${p.id}" tabindex="0"${i ? ' hidden' : ''}>${p.html}</div>`).join('');
+      body.innerHTML = panes.map((p, i) => `<div class="wk-pane wk-pane--${p.id}" role="tabpanel" id="wk-pane-${p.id}" aria-labelledby="wk-tab-${p.id}" tabindex="0"${i ? ' hidden' : ''}>${p.html}${ASK}</div>`).join('');
       const v = $('video', body);
       if (v) {
         const btn = $('.wk-vplay', body);
@@ -3376,6 +3833,7 @@
       if (j != null) { e.preventDefault(); selTab(ts[j], true); }
     });
     body.addEventListener('click', e => {
+      if (e.target.closest('[data-ask]')) { e.preventDefault(); toContact = true; close(); return; }
       const m = e.target.closest('.wk-mk button');
       if (m) {
         $$('.wk-mk button', body).forEach(x => x.setAttribute('aria-pressed', x === m));
@@ -3415,6 +3873,14 @@
       dlg.classList.remove('on');
       document.documentElement.style.overflow = ''; document.body.style.paddingRight = '';
       const v = $('video', body); if (v) v.pause();
+      if (toContact) {
+        /* "Talk to us" inside the dialog: land on the contact section instead of going back to the tile */
+        toContact = false;
+        history.replaceState(null, '', '#contact');
+        $('#contact').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+        $('#ct-t').focus({ preventScroll: true });
+        return;
+      }
       if (/^#work-/.test(location.hash)) history.replaceState(null, '', '#work');
       if (opener && opener.isConnected) opener.focus();
     });
@@ -3442,5 +3908,6 @@
 <script src="showcase-e.js"></script>
 <script src="showcase-f.js"></script>
 <script src="showcase-g.js"></script>
+<script src="showcase-h.js"></script>
 </body>
 </html>
