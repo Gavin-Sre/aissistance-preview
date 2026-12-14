@@ -3281,7 +3281,7 @@
             </div>
             <figcaption class="si-stamp" data-f="stamp"></figcaption>
           </figure>
-          <figure class="si-card si-c-img" data-k="3" data-item="serum" aria-label="Real output: a lifestyle image and three campaign frames of the serum">
+          <figure class="si-card si-c-img" data-k="3" data-extra="seasonal" aria-label="Real output: four stills of the serum that AI Image Studio made for Songkran, Christmas and Shopee 11.11, in three sizes">
             <div class="si-media"><div class="si-is"></div><span class="si-tint" aria-hidden="true"></span></div>
             <figcaption class="si-stamp" data-f="stamp"></figcaption>
           </figure>
@@ -3377,7 +3377,7 @@
             <p class="si-kicker"><span class="si-num">04</span><span class="t-product">AI Image Studio</span></p>
             <h4 class="si-step-title">Your product photo, in every campaign size.</h4>
             <p class="si-line">Banners, carousels and campaign frames in every size, made from your real product.</p>
-            <p class="si-look"><span class="si-look-k">You're looking at:</span>A lifestyle photo of the serum, and its campaign frames for Shopee, Lazada and Tokopedia, made from one template.</p>
+            <p class="si-look"><span class="si-look-k">You're looking at:</span>The serum as Image Studio made it for Songkran, Christmas and Shopee 11.11, in three sizes: 4:5, 2:1 and 1:1.</p>
           </div>
         </div>
       </li>
@@ -3446,12 +3446,25 @@
       </li>
     </ol>
   </div>
-  <!-- Real outputs for steps 5, 7, 8 and 9 (Mini Apps, AI Rank Monitor, Content Engine,
+  <!-- Real outputs for step 4 (AI Image Studio): four serum stills from the 14 Dec seasonal
+       campaigns that passed the full-size review (reel-usecase/nara/outputs/seasonal-campaigns/
+       SITE-REVIEW.md), using the library's web files in media/work-lib/ (tools/work-library.py).
+       Steps 5, 7, 8 and 9 (Mini Apps, AI Rank Monitor, Content Engine,
        AI Commerce Agent): the same curated data option H uses (a copy of
        reel-usecase/nara/outputs/showcase-extra/EXTRA.json, made on staging 11 Dec 2026),
        less the rank monitor's "named instead" brand list, which I does not show.
        Media are H's files in media/work-h/. Shapes: see the notes in showcase-i.js. -->
   <script type="application/json" class="si-extra">{
+ "seasonal": {
+  "date": "14 Dec 2026",
+  "hero": { "jpg": "media/work-lib/season-songkran-01-water-bowl-serum-l.webp", "webp": "media/work-lib/season-songkran-01-water-bowl-serum-l.webp", "w": 1120, "h": 1400, "alt": "Songkran, 4:5: Nara Daily Hydrating Serum on a stone ledge beside a Thai silver bowl of water and jasmine", "tag": "Songkran · 4:5",
+   "small": { "jpg": "media/work-lib/season-songkran-01-water-bowl-serum-s.webp", "webp": "media/work-lib/season-songkran-01-water-bowl-serum-s.webp", "w": 512, "h": 640 } },
+  "col": [
+   { "jpg": "media/work-lib/season-shopee-11-11-01-serum-11-11-wide-s.webp", "webp": "media/work-lib/season-shopee-11-11-01-serum-11-11-wide-s.webp", "w": 640, "h": 320, "alt": "Shopee 11.11, 2:1 banner: the Nara logo, a large 11.11, the Thai line “ช้อป Nara บน Shopee” and the serum on a stone plinth", "tag": "11.11 · 2:1" },
+   { "jpg": "media/work-lib/season-christmas-03-serum-evergreen-macro-s.webp", "webp": "media/work-lib/season-christmas-03-serum-evergreen-macro-s.webp", "w": 640, "h": 640, "alt": "Christmas, 1:1: the serum backlit on dark wood, with a sprig of evergreen", "tag": "Christmas · 1:1" },
+   { "jpg": "media/work-lib/season-shopee-11-11-07-serum-11-11-dark-s.webp", "webp": "media/work-lib/season-shopee-11-11-07-serum-11-11-dark-s.webp", "w": 640, "h": 640, "alt": "Shopee 11.11, 1:1 banner on dark: 11.11, the serum’s Thai name and the serum on stone with centella leaves", "tag": "11.11 · 1:1" }
+  ]
+ },
  "mini-apps": {
   "date": "11 Dec 2026",
   "in": {

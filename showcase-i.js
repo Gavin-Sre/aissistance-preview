@@ -1254,10 +1254,13 @@
      (x 0.08 to 0.14), the drawing transforms (0.14 to 0.72), then the new card develops
      (from 0.74). The develop runs on its own clock once the gate opens, so a quick scroll
      never strobes.
-     Data: steps 1–4 read window.WORK_DATA (as F). Step 6 is H's serum push-in film and the
-     still it was made from (media/work-h/). Steps 5, 7, 8 and 9 read the JSON in
-     <script type="application/json" class="si-extra"> inside the section (H's curated copy of
-     EXTRA.json, without the "named instead" list). Shapes (img = { jpg, webp?, w, h, alt }):
+     Data: steps 1–3 read window.WORK_DATA (as F). Step 6 is H's serum push-in film and the
+     still it was made from (media/work-h/). Steps 4, 5, 7, 8 and 9 read the JSON in
+     <script type="application/json" class="si-extra"> inside the section (step 4: serum stills
+     from the 14 Dec seasonal campaigns; the rest: H's curated copy of EXTRA.json, without the
+     "named instead" list). Shapes (img = { jpg, webp?, w, h, alt }):
+       "seasonal":       { date, hero: img + { tag, small?: { jpg, webp, w, h } }, col: [img + tag] }
+                         (tag = "Season · ratio"; on small cards only the ratio shows)
        "mini-apps":      { date, in: { imgs: [img + tag] }, out: { hero: img, tag } }
        "rank-monitor":   { date, in: { questions: [{ th, en }] },
                            out: { brand, named, answers, assistants, sources: { citations, sites, top } } }
@@ -1341,16 +1344,25 @@
           c.pdp.btns.forEach((b) => b.addEventListener('click', () => { c.pdp.user = true; pdpShow(c, +b.dataset.i); }));
         }
       } else if (el.classList.contains('si-c-img')) {
-        // the serum: one lifestyle image and its campaign frames for three markets
-        const life = it && it.images.find((im) => im.kind === 'Lifestyle');
-        const frs = it ? it.frames.slice(0, 3) : [];
-        if (!life || frs.length < 3) c.ok = false;
+        // the serum as Image Studio made it for three seasons: one large still, three smaller ones in a
+        // column, each tagged "season · ratio". The shapes come from each image's w × h, so the
+        // layout (CSS --a, --s, --n1) holds for any mix of ratios.
+        const hero = x && x.hero;
+        const col = (x && x.col || []).filter((im) => im && im.w && im.h);
+        if (!hero || !hero.w || !hero.h || !col.length) c.ok = false;
         else {
-          const SH = { 'shopee-th': 'Shopee TH', 'lazada-th': 'Lazada TH', 'tokopedia-id': 'Tokopedia ID' };
-          el.querySelector('.si-is').innerHTML =
-            `<div class="si-ph si-is-hero">${pic(life.l, '', life.alt)}<span class="si-tag">Lifestyle</span></div>`
-            + `<div class="si-is-col">${frs.map((fr) => `<div class="si-ph si-sq">${pic(fr.img, '', `Nara campaign frame for ${fr.label}`)}<span class="si-tag">${SH[fr.market] || fr.label}</span></div>`).join('')}</div>`;
-          f('stamp').innerHTML = stampTxt(`Made by ${D.tool.image}`, life.date);
+          // the ratio stays on the smallest cards, where the season is dropped
+          const tag = (t) => { const i = String(t || '').lastIndexOf(' · '); return t ? (i < 0 ? esc(t) : `<span class="si-tag-s">${esc(t.slice(0, i + 3))}</span>${esc(t.slice(i + 3))}`) : ''; };
+          const ar = (im) => `aspect-ratio:${+im.w} / ${+im.h}`;
+          const hs = hero.small && hero.small.webp ? { webp: `${hero.small.webp} ${hero.small.w}w, ${hero.webp} ${hero.w}w`, jpg: `${hero.small.jpg} ${hero.small.w}w, ${hero.jpg} ${hero.w}w` } : '';
+          const is = el.querySelector('.si-is');
+          is.style.setProperty('--a', (hero.w / hero.h).toFixed(4));
+          is.style.setProperty('--s', col.reduce((s, im) => s + im.h / im.w, 0).toFixed(4));
+          is.style.setProperty('--n1', col.length - 1);
+          is.innerHTML =
+            `<div class="si-ph si-is-hero">${pic(hero, '(min-width: 900px) 560px, 62vw', hero.alt, '', hs)}${hero.tag ? `<span class="si-tag">${tag(hero.tag)}</span>` : ''}</div>`
+            + `<div class="si-is-col">${col.map((im) => `<div class="si-ph si-is-c" style="${ar(im)}">${pic(im, '', im.alt)}${im.tag ? `<span class="si-tag">${tag(im.tag)}</span>` : ''}</div>`).join('')}</div>`;
+          f('stamp').innerHTML = stampTxt(`Made by ${(D && D.tool && D.tool.image) || 'AI Image Studio'}`, x.date);
         }
       } else if (el.classList.contains('si-c-swap')) {
         // Product Swap: the 12.12 serum banner and the Sun Fluid (small) → the swapped banner (large)

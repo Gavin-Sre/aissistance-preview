@@ -112,9 +112,12 @@
     const keys = (L.products || []).map(p => p.key).filter(k => t.items.some(i => i.product === k));
     if (keys.length < 2) return '';
     const cnt = k => t.items.filter(i => i.product === k).length;
+    /* one more chip after the products: the seasonal campaign stills (items with a campaign) */
+    const nSeason = t.items.filter(i => i.campaign).length;
     return `<div class="wl-chips" role="group" aria-label="Show ${t.label.toLowerCase()} for">
       <button type="button" data-k="" aria-pressed="true">All <span class="n">${t.items.length}</span></button>
       ${keys.map(k => `<button type="button" data-k="${k}" aria-pressed="false">${pname(k)} <span class="n">${cnt(k)}</span></button>`).join('')}
+      ${nSeason ? `<button type="button" data-k="" data-season="1" aria-pressed="false">Seasonal <span class="n">${nSeason}</span></button>` : ''}
     </div>`;
   };
   const shapeOf = im => { const r = im.s.w / im.s.h; return { wide: r >= 1.5, fit: Math.abs(r - 0.8) > 0.03 }; };
@@ -136,7 +139,7 @@
 
     img: t => `${head(t)}${chips(t)}<ul class="wl-grid wl-grid--img">${t.items.map((it, i) => {
       const s = shapeOf(it.img), name = pname(it.product);
-      return `<li class="wl-tile${s.wide ? ' wl-tile--wide' : ''}" data-p="${it.product || ''}">
+      return `<li class="wl-tile${s.wide ? ' wl-tile--wide' : ''}" data-p="${it.product || ''}"${it.campaign ? ` data-c="${it.campaign}"` : ''}>
         <button class="wl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="wl-ph${s.fit ? ' fit' : ''}">${imgS(it.img, it.alt)}</span></button>
         ${caption(it.label && it.label !== it.kind ? `${it.kind} · ${it.label}` : it.kind, name)}
         ${stamp(t.tool, it.date)}
@@ -249,7 +252,7 @@
     if (c) {
       const p = c.closest('.wl-panel');
       $$('.wl-chips button', p).forEach(b => b.setAttribute('aria-pressed', b === c));
-      $$('.wl-tile', p).forEach(li => { li.hidden = !!c.dataset.k && li.dataset.p !== c.dataset.k; });
+      $$('.wl-tile', p).forEach(li => { li.hidden = c.dataset.season ? !li.dataset.c : !!c.dataset.k && li.dataset.p !== c.dataset.k; });
       return;
     }
     const o = e.target.closest('.wl-open');

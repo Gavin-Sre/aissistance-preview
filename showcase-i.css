@@ -383,13 +383,22 @@
 .si-pdp li b { font-weight: 500; color: var(--ink); }
 .si-pdp:lang(th) h5, .si-pdp:lang(th) li { line-height: 1.7; }
 
-/* AI Image Studio: the lifestyle image and the campaign frames, sized to the box */
-.si-is { --g: 10px; --h: min(100cqh, calc((100cqw - var(--g) / 3) / 1.13334)); height: 100%; display: flex; align-items: center; justify-content: center; gap: var(--g); }
-.si-is-hero { flex: none; height: var(--h); aspect-ratio: 4 / 5; }
-.si-is-col { flex: none; display: grid; gap: var(--g); }
-.si-sq { width: calc((var(--h) - 2 * var(--g)) / 3); aspect-ratio: 1; }
-.si-sq .si-tag { left: 5px; top: auto; bottom: 5px; }
-@container (max-width: 420px) { .si-is { --g: 6px; } .si-sq .si-tag { display: none; } }
+/* AI Image Studio: the serum's seasonal stills, one large and a column of smaller ones, sized to
+   the box. Set by showcase-i.js from the images: --a = hero width / height, --s = the column's
+   heights per unit of width (sum of h / w), --n1 = column gaps. The column is as tall as the hero:
+   its width c = (H - n1 g) / s, and the row is a H + g + c wide, which solves to --h below. */
+.si-is { --g: 10px; --a: .8; --s: 3; --n1: 2;
+  --h: min(100cqh, calc((100cqw - var(--g) * (1 - var(--n1) / var(--s))) / (var(--a) + 1 / var(--s))));
+  height: 100%; display: flex; align-items: center; justify-content: center; gap: var(--g); }
+.si-is-hero { flex: none; height: var(--h); aspect-ratio: var(--a); }
+.si-is-col { flex: none; display: grid; gap: var(--g); width: calc((var(--h) - var(--n1) * var(--g)) / var(--s)); container: si-col / inline-size; }
+.si-is-c { width: 100%; }
+.si-is-c .si-tag { left: 5px; top: auto; bottom: 5px; }
+@container (max-width: 520px) { .si-is { --g: 6px; } }
+/* a narrow column: its tags keep the ratio only (the seasons are in the line under the step);
+   too narrow for even that (the smallest phones): no tags on its pictures */
+@container si-col (max-width: 169px) { .si-is-c .si-tag-s { display: none; } .si-is-c .si-tag { left: 4px; bottom: 4px; padding: 2px 5px 1px; } }
+@container si-col (max-width: 90px) { .si-is-c .si-tag { display: none; } }
 
 /* AI Video Studio: the still it was made from (small), a gold arrow, the film in a 9:16 frame */
 .si-c-vid .si-media { display: flex; align-items: center; justify-content: center; }
