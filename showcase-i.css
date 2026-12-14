@@ -1,0 +1,526 @@
+/* Showcase I · Slow motion, real, clearer. A copy of showcase-f.css (option F); what differs:
+   a taller stage on phones, a 60 % stage column from 900 px, real cards that fill most of
+   the stage (sized in showcase-i.js), four new cards (Product Swap, Rank Monitor, Content
+   Engine, Commerce Agent), and plainer copy: one sentence at 16–17 px and a
+   "You're looking at" line per step.
+   Phone first: the drawing is pinned at the top (below the nav) with a slim rail of the
+   four groups under it, and the nine steps scroll underneath. From 900 px the steps are a
+   left column and the drawing is pinned on the right, the group rail under it.
+   Every class is prefixed si-. */
+
+.sc-i {
+  --si-stage-h: clamp(330px, 57svh, 640px);
+  position: relative;
+  background: var(--bg);
+  color: var(--cream);
+  padding-bottom: clamp(56px, 9vw, 128px);
+}
+.sc-i[hidden] { display: none; }
+
+/* ── heading ── */
+.si-head {
+  display: grid;
+  gap: 16px;
+  padding-top: clamp(72px, 10vw, 136px);
+  padding-bottom: clamp(20px, 3vw, 48px);
+}
+
+/* ── track: stage + steps ── */
+.si-track { position: relative; }
+
+.si-stage {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 2;
+  height: var(--si-stage-h);
+  margin-left: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px)));
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(70% 60% at 50% 46%, rgba(224, 198, 118, .05), rgba(224, 198, 118, 0) 70%),
+    var(--bg);
+}
+/* text emerging from under the pinned stage fades in instead of being cut */
+.si-stage::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 36px;
+  background: linear-gradient(var(--bg), rgba(8, 7, 6, 0));
+  pointer-events: none;
+}
+.si-canvas { position: relative; flex: 1 1 auto; min-height: 0; }
+.si-svg {
+  position: absolute;
+  inset: 6px 6px 0;
+  width: calc(100% - 12px);
+  height: calc(100% - 6px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ── group rail: four groups, a tick per product ── */
+.si-nav { position: relative; flex: 0 0 auto; padding: 4px max(10px, calc(var(--gutter) - 10px)) 10px; }
+.si-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.si-groups > li { display: flex; }
+.si-grp {
+  flex: 1 1 auto;
+  display: flex; flex-direction: column; align-items: stretch; gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  border: 0; background: none; cursor: pointer;
+  color: var(--dim);
+  -webkit-tap-highlight-color: transparent;
+}
+.si-grp-track { position: relative; height: 9px; margin: 0 2px; }
+.si-grp-track::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px;
+  background: var(--line-gold);
+}
+.si-grp-fill {
+  position: absolute; left: 0; right: 0; top: 4px; height: 1px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--si-fill, 0));
+}
+.si-tick {
+  position: absolute; top: 1px;
+  left: calc((var(--i) + .5) / var(--n) * 100%);
+  width: 7px; height: 7px; margin-left: -3.5px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-mid);
+  background: var(--bg);
+  transition: background-color .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+}
+.si-tick.is-on { background: var(--gold); border-color: var(--gold-hi); box-shadow: 0 0 0 3px rgba(224, 198, 118, .12), 0 0 10px rgba(224, 198, 118, .5); }
+.si-grp-name {
+  flex: 1 1 auto;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(244, 239, 228, .015);
+  font: 400 13px/1.2 var(--f-display);
+  letter-spacing: .01em;
+  text-align: center;
+  text-wrap: balance;
+  transition: color .4s var(--ease), border-color .4s var(--ease), background-color .4s var(--ease), box-shadow .4s var(--ease);
+}
+.si-grp.is-active { color: var(--ink); }
+.si-grp.is-active .si-grp-name {
+  border-color: rgba(224, 198, 118, .62);
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 1px rgba(224, 198, 118, .08), 0 0 18px rgba(224, 198, 118, .08);
+}
+@media (hover: hover) {
+  .si-grp:hover { color: var(--ink); }
+  .si-grp:hover .si-grp-name { border-color: var(--gold-mid); }
+}
+.si-grp:active .si-grp-name { background: rgba(224, 198, 118, .14); border-color: var(--gold); }
+.si-grp:focus-visible { outline: none; }
+.si-grp:focus-visible .si-grp-name { outline: 2px solid var(--gold); outline-offset: 2px; }
+.si-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* first-view hint, gone once the visitor reaches the second group or taps */
+.si-hint {
+  position: absolute; right: max(10px, calc(var(--gutter) - 10px)); bottom: 100%;
+  margin: 0 0 4px;
+  font: 400 13px/1.3 var(--f-text);
+  color: var(--dim);
+  pointer-events: none;
+  transition: opacity .6s var(--ease);
+}
+.si-hint::before { content: "↓ "; color: var(--gold-mid); }
+.si-hint.is-gone, .si-real-up .si-hint { opacity: 0; }
+.si-hint-c { display: none; }
+@media (hover: hover) and (pointer: fine) { .si-hint-t { display: none; } .si-hint-c { display: inline; } }
+
+/* ── steps ── */
+.si-steps { list-style: none; margin: 0; padding: 0; }
+.si-step {
+  display: flex;
+  align-items: center;
+  min-height: 60svh;
+  padding: 24px 0;
+}
+.si-step:first-child { min-height: calc(100svh - var(--nav-h) - var(--si-stage-h)); }
+/* short phones: a little less stage, so the step's words still fit under it */
+@media (max-width: 899px) and (max-height: 720px) { .sc-i { --si-stage-h: clamp(300px, 52svh, 640px); } }
+@media (max-width: 359px) { .si-look { font-size: 14px; } .sc-i .si-stamp { font-family: var(--f-text); letter-spacing: 0; } }
+.si-copy {
+  display: grid;
+  gap: 10px;
+  max-width: 32rem;
+  opacity: .4;
+  transition: opacity .6s var(--ease);
+}
+.sc-i:not(.si-js) .si-copy,
+.si-step.is-active .si-copy,
+.si-step.is-lit .si-copy { opacity: 1; }
+.si-group { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line-gold); }
+.si-group-name {
+  display: flex; align-items: baseline; gap: 12px;
+  margin: 0;
+  font: 400 18px/1.2 var(--f-display);
+  letter-spacing: .005em;
+  color: var(--gold);
+}
+.si-group-n { font: 500 13px/1 var(--f-mono); letter-spacing: .12em; color: var(--dim); }
+.si-group-line { margin: 0; font: 300 15px/1.35 var(--f-display); color: var(--cream); text-wrap: pretty; }
+.si-prod { display: grid; gap: 6px; }
+.si-kicker { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+.si-num { font: 500 13px/1.2 var(--f-mono); letter-spacing: .14em; color: var(--dim); }
+.sc-i .t-product { font-size: 13px; }
+.si-step-title {
+  margin: 0;
+  font: 400 clamp(20px, 2.2vw, 31px)/1.2 var(--f-display);
+  letter-spacing: -.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.si-line { margin: 0; max-width: 30rem; font: 400 16px/1.45 var(--f-text); color: var(--cream); text-wrap: pretty; }
+/* what the real output in the frame is, in plain words */
+.si-look { margin: 2px 0 0; max-width: 30rem; padding-left: 12px; border-left: 1px solid var(--gold-mid); font: 400 15px/1.45 var(--f-text); color: var(--ink); text-wrap: pretty; }
+.si-look-k { display: block; margin-bottom: 1px; font: 500 13px/1.4 var(--f-mono); letter-spacing: .08em; color: var(--gold); }
+.si-still { display: none; }
+
+/* ── desktop ── */
+@media (min-width: 900px) {
+  .si-track {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: clamp(28px, 3.4vw, 56px);
+  }
+  .si-stage {
+    grid-column: 2; grid-row: 1;
+    align-self: start;
+    height: calc(100vh - var(--nav-h));
+    margin: 0;
+    background: radial-gradient(60% 50% at 50% 46%, rgba(224, 198, 118, .05), rgba(224, 198, 118, 0) 72%);
+  }
+  .si-stage::after { display: none; }
+  .si-svg { inset: 2% 0 0; width: 100%; height: 98%; }
+  .si-nav { padding: 8px 0 clamp(20px, 3.4vh, 36px); }
+  .si-hint { right: 0; margin-bottom: 8px; }
+  .si-groups { gap: 10px; }
+  .si-grp { gap: 9px; }
+  .si-grp-name { font-size: 14px; padding: 6px 10px; }
+  .si-steps { grid-column: 1; grid-row: 1; }
+  .si-step,
+  .si-step:first-child { min-height: calc(100vh - var(--nav-h)); padding: 48px 0; }
+  .si-step:not(.si-step-first) { min-height: calc(82vh - var(--nav-h)); }
+  .si-group-name { font-size: 21px; }
+  .si-group { gap: 4px; padding-bottom: 14px; }
+  .si-step-title { line-height: 1.2; }
+  .si-group-line { font-size: 17px; }
+  .si-copy { gap: 16px; }
+  .si-prod { gap: 10px; }
+  .si-line { font-size: 17px; }
+  .si-look { font-size: 16px; margin-top: 6px; padding-left: 14px; }
+}
+
+/* ── drawing ── */
+.si-svg, .si-svg-still { --si-u: 2; }
+.si-s { fill: none; stroke-width: calc(var(--si-u) * 1.3px); stroke-linecap: round; stroke-linejoin: round; }
+.si-g { fill: none; stroke: var(--gold); stroke-opacity: .15; stroke-width: calc(var(--si-u) * 6px); stroke-linecap: round; stroke-linejoin: round; }
+.si-dim { stroke: rgba(224, 198, 118, .5); stroke-width: calc(var(--si-u) * 1.1px); }
+.si-hair { stroke: rgba(224, 198, 118, .3); stroke-width: calc(var(--si-u) * .8px); }
+.si-bar { stroke: rgba(224, 198, 118, .4); stroke-width: calc(var(--si-u) * 3px); }
+.si-bart { stroke: var(--gold); stroke-width: calc(var(--si-u) * 4.2px); }
+.si-thread { stroke-width: calc(var(--si-u) * 1.1px); }
+.si-lit { stroke: var(--gold-hi); stroke-width: calc(var(--si-u) * 1.6px); }
+.si-g-lit { stroke: var(--gold-hi); stroke-opacity: .3; stroke-width: calc(var(--si-u) * 10px); }
+.si-film { stroke-width: calc(var(--si-u) * 1.2px); }
+.si-g-film { stroke-opacity: .1; }
+.si-prog { stroke-width: calc(var(--si-u) * 2px); }
+.si-ph { stroke-width: calc(var(--si-u) * 1.4px); }
+.si-ph-head { fill: var(--gold-hi); }
+.si-glint { stroke: #fff4d6; stroke-width: calc(var(--si-u) * 2.2px); }
+.si-meter { stroke-width: calc(var(--si-u) * 5px); }
+.si-g-meter { stroke-opacity: .28; stroke-width: calc(var(--si-u) * 14px); }
+.si-hitglow { stroke: var(--gold-hi); stroke-opacity: .5; stroke-width: calc(var(--si-u) * 5px); }
+.si-arrow { stroke: var(--gold); stroke-width: calc(var(--si-u) * 1.4px); }
+
+.si-page-fill, .si-feed-fill { fill: var(--bg-2); }
+.si-glass { fill: rgba(224, 198, 118, .035); }
+.si-sw-ol { fill: none; stroke: rgba(244, 239, 228, .28); stroke-width: calc(var(--si-u) * .8px); }
+.si-sw-mini { stroke: rgba(244, 239, 228, .3); stroke-width: calc(var(--si-u) * .7px); }
+.si-dot { fill: var(--gold-mid); }
+.si-hole { fill: none; stroke: rgba(224, 198, 118, .55); stroke-width: calc(var(--si-u) * 1px); }
+.si-bokeh { fill: var(--gold-hi); }
+.si-caret { fill: var(--gold-hi); }
+.si-comp { fill: var(--bg-2); stroke: rgba(224, 198, 118, .5); stroke-width: calc(var(--si-u) * 1px); }
+
+.si-cap { font-family: var(--f-mono); font-weight: 500; letter-spacing: .14em; fill: var(--dim); }
+.si-cap-g, .si-cap .si-cap-g { fill: var(--gold); }
+.si-hit-t { fill: var(--bg); letter-spacing: .1em; }
+.si-code { font-family: var(--f-mono); font-weight: 500; letter-spacing: .06em; fill: var(--gold); }
+.si-aa { font-family: var(--f-display); font-weight: 300; fill: var(--ink); letter-spacing: -.01em; }
+.si-tone { font-family: var(--f-display); font-weight: 300; fill: var(--cream); }
+.si-q { font-family: var(--f-text); fill: var(--ink); }
+.si-req { font-family: var(--f-display); font-weight: 300; fill: var(--ink); }
+.si-narrow .si-long { display: none; }
+.si-dash { fill: none; stroke: rgba(224, 198, 118, .55); stroke-width: calc(var(--si-u) * 1px); stroke-dasharray: calc(var(--si-u) * 4px) calc(var(--si-u) * 4px); }
+.si-dot-hi { fill: var(--gold-hi); }
+
+/* gentle hover on swatches and pages while that step is on screen */
+@media (hover: hover) and (min-width: 900px) {
+  .si-svg .si-live { pointer-events: auto; cursor: default; }
+  .si-swatch { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .6s var(--ease-out); }
+  .si-swatch.si-live:hover { transform: translateY(-7px) rotate(-2.5deg); }
+  .si-swatch.si-live:hover .si-sw-ol { stroke: var(--gold-hi); stroke-width: calc(var(--si-u) * 1.3px); }
+  .si-page-b > g { transition: transform .6s var(--ease-out); }
+  .si-page-b.si-live:hover > g { transform: translate(-5px, -7px); }
+  .si-page.si-live:hover .si-page-fill { fill: var(--panel-2); }
+  .si-page.si-live:hover .si-code { fill: var(--gold-hi); }
+  .si-page.si-live:hover .si-cap { fill: var(--cream); }
+}
+
+/* ── F: real outputs. Each card is a thin gold frame on the stage; the drawing steps back
+   behind it while it is up. Sizes come from the card's own box (container queries), so one
+   card reads at 320 px and at 1920 px. ── */
+#products .si-head { padding-top: 0; }
+.si-svg { will-change: opacity; }
+.si-real { position: absolute; inset: 6px 6px 0; pointer-events: none; }
+.si-card {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  margin: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 14px 14px 12px;
+  border: 1px solid rgba(224, 198, 118, .5);
+  border-radius: 8px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px rgba(224, 198, 118, .05), 0 0 40px rgba(224, 198, 118, .07), 0 24px 60px rgba(0, 0, 0, .55);
+  opacity: 0; visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: opacity, transform;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.si-media {
+  position: relative;
+  flex: 1 1 auto; min-height: 0;
+  container-type: size;
+  background: var(--bg-2);
+}
+/* the darkroom tone: gold over the picture, fading as it develops */
+.si-tint { position: absolute; inset: 0; background: #a9844a; mix-blend-mode: color; pointer-events: none; opacity: 1; }
+.si-stamp {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0; padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font: 500 13px/1.45 var(--f-mono); letter-spacing: .02em;
+  color: var(--gold-mid);
+  text-wrap: pretty;
+}
+.si-stamp::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(224, 198, 118, .5); transform: translateY(-1px); }
+.si-k { margin: 0; font: 500 13px/1.35 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-mid); }
+.si-ph { position: relative; overflow: hidden; border-radius: 3px; background: #efe7da; box-shadow: 0 0 0 1px rgba(224, 198, 118, .55); }
+.si-ph img, .si-ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.si-tag { position: absolute; left: 6px; top: 6px; padding: 3px 7px 2px; border-radius: 3px; background: rgb(43 39 34 / .84); font: 500 13px/1.25 var(--f-mono); letter-spacing: .06em; color: #f4eee4; white-space: nowrap; }
+
+/* Brand Book: logo, type, the learned palette */
+.si-c-brand .si-media { display: flex; flex-direction: column; gap: 12px; }
+.si-bb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.si-bb-top picture { flex: 0 1 auto; }
+.si-logo { display: block; width: clamp(80px, 30cqw, 220px); height: auto; }
+.si-bb-type { margin: 0; display: flex; align-items: center; gap: 10px; font: 400 clamp(15px, 2.8cqw, 20px)/1.2 var(--f-display); color: var(--ink); }
+.si-bb-type small { display: block; margin-top: 3px; font: 400 13px/1.3 var(--f-text); color: var(--dim); }
+.si-aa { font: 300 clamp(30px, 11cqw, 76px)/1 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.si-pal { flex: 1 1 auto; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(9px, 5cqh, 20px) 12px; align-content: center; }
+.si-pal li { display: grid; grid-template-columns: 12px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 9px; align-items: center; }
+.si-pal i { grid-row: 1 / 3; align-self: stretch; border-radius: 3px; background: var(--si-c); box-shadow: inset 0 0 0 1px rgba(244, 239, 228, .16); }
+.si-pal b { font: 400 clamp(13px, 2.4cqw, 16px)/1.3 var(--f-text); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-pal code { font: 400 clamp(13px, 2.1cqw, 14px)/1.3 var(--f-mono); letter-spacing: .03em; color: var(--dim); }
+/* the smallest stages (about 320 px): one tight row for logo and type, tight palette rows */
+@container (max-height: 185px) {
+  .si-c-brand .si-media { gap: 6px; }
+  .si-bb-top { padding-bottom: 5px; }
+  .si-logo { width: 66px; }
+  .si-aa { font-size: 26px; }
+  .si-bb-type small { display: none; }
+  .si-pal { row-gap: 3px; }
+  .si-pal b, .si-pal code { line-height: 1.18; }
+}
+/* room to spare: the chips become colour blocks above their names */
+@container (min-height: 290px) {
+  .si-c-brand .si-media { gap: 16px; }
+  .si-pal { gap: 14px 14px; }
+  .si-pal li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: 2px; }
+  .si-pal i { grid-row: auto; height: clamp(26px, 8cqh, 64px); margin-bottom: 7px; border-radius: 4px; }
+}
+@container (min-width: 440px) and (min-height: 290px) {
+  .si-pal { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; }
+  .si-pal i { height: clamp(34px, 13cqh, 112px); }
+}
+
+/* Brand Voice: a passage written in the voice */
+.si-c-voice .si-media { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.si-quote { position: relative; margin: 0; padding-left: 18px; border-left: 1px solid var(--gold-mid); font: 300 clamp(16px, 5.6cqw, 34px)/1.42 var(--f-display); letter-spacing: -.003em; color: var(--ink); text-wrap: pretty; }
+.si-ex { margin: 0; font: 400 clamp(13px, 2.3cqw, 15px)/1.4 var(--f-text); color: var(--dim); }
+@container (max-height: 190px) { .si-ex { display: none; } .si-c-voice .si-media { gap: 8px; } .si-quote { font-size: 15px; } }
+
+/* AI PDP: the serum's page in three languages */
+.si-c-pdp .si-media { display: flex; flex-direction: column; gap: 6px; }
+.si-mk { flex: none; display: flex; gap: 2px; margin: -6px 0 0 -10px; }
+.si-mk button { position: relative; min-height: 44px; padding: 0 10px; border: 0; background: none; cursor: pointer; font: 400 14px/1 var(--f-text); color: var(--dim); transition: color .3s var(--ease); -webkit-tap-highlight-color: transparent; }
+.si-mk button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 8px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease-out); }
+.si-mk button[aria-pressed=true] { color: var(--ink); }
+.si-mk button[aria-pressed=true]::after { transform: scaleX(1); }
+@media (hover: hover) { .si-mk button:hover { color: var(--ink); } }
+.si-mk button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 6px; }
+.si-pages { position: relative; flex: 1 1 auto; min-height: 0; display: grid; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+.si-pdp { grid-area: 1 / 1; display: grid; align-content: start; gap: clamp(10px, 2cqw, 16px); opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s linear .7s;
+  font-family: var(--f-text), "IBM Plex Sans Thai", "Noto Sans Thai", "Thonburi", system-ui, sans-serif; }
+.si-pdp.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease) .15s, visibility 0s; }
+.si-pdp h5 { margin: 0; font-size: clamp(15px, 3.4cqw, 23px); font-weight: 500; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.si-pdp ul { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(8px, 1.6cqw, 12px); }
+.si-pdp li { position: relative; padding-left: 18px; font-size: clamp(14px, 2.8cqw, 18px); line-height: 1.55; color: var(--cream); }
+.si-pdp li::before { content: ""; position: absolute; left: 1px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: #b9c2ae; box-shadow: inset 0 0 0 1px #8f9b82; }
+.si-pdp li b { font-weight: 500; color: var(--ink); }
+.si-pdp:lang(th) h5, .si-pdp:lang(th) li { line-height: 1.7; }
+
+/* AI Image Studio: the lifestyle image and the campaign frames, sized to the box */
+.si-is { --g: 10px; --h: min(100cqh, calc((100cqw - var(--g) / 3) / 1.13334)); height: 100%; display: flex; align-items: center; justify-content: center; gap: var(--g); }
+.si-is-hero { flex: none; height: var(--h); aspect-ratio: 4 / 5; }
+.si-is-col { flex: none; display: grid; gap: var(--g); }
+.si-sq { width: calc((var(--h) - 2 * var(--g)) / 3); aspect-ratio: 1; }
+.si-sq .si-tag { left: 5px; top: auto; bottom: 5px; }
+@container (max-width: 420px) { .si-is { --g: 6px; } .si-sq .si-tag { display: none; } }
+
+/* AI Video Studio: the still it was made from (small), a gold arrow, the film in a 9:16 frame */
+.si-c-vid .si-media { display: flex; align-items: center; justify-content: center; }
+.si-vrow { --vh: min(100cqh, calc((100cqw - 44px) / .9625)); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.si-vin { flex: none; height: calc(var(--vh) * .5); aspect-ratio: 4 / 5; }
+.si-varrow { position: relative; flex: none; width: 24px; height: 1px; background: var(--gold-mid); }
+.si-varrow::after { content: ""; position: absolute; right: 0; top: -3.5px; width: 7px; height: 7px; border-top: 1px solid var(--gold-mid); border-right: 1px solid var(--gold-mid); transform: rotate(45deg); }
+.si-v { position: relative; flex: none; height: var(--vh); aspect-ratio: 9 / 16; background: #1a1712; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(224, 198, 118, .55); }
+.si-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.si-vbtn { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(244, 238, 228, .35); border-radius: 50%; background: rgb(43 39 34 / .72); color: #f4eee4; cursor: pointer; transition: background-color .3s var(--ease), border-color .3s var(--ease); }
+.si-vbtn svg { width: 14px; height: 14px; fill: currentColor; }
+.si-vbtn .si-i-pause { display: none; }
+.si-c-vid.is-playing .si-vbtn .si-i-pause { display: inline; }
+.si-c-vid.is-playing .si-vbtn .si-i-play { display: none; }
+@media (hover: hover) { .si-vbtn:hover { background: rgb(43 39 34 / .92); border-color: var(--gold); } }
+
+/* Mini Apps · Product Swap: the 12.12 serum banner and the Sun Fluid (small), then the
+   same banner with the Sun Fluid in it (large). A is the after banner's height (2:1). */
+.si-sw { --g: clamp(8px, 2cqh, 14px); --a: min(50cqw, calc((100cqh - 2 * var(--g) - 14px) / 1.4)); height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--g); }
+.si-sw-in { flex: none; display: flex; align-items: center; gap: 10px; height: calc(var(--a) * .4); }
+.si-sw-b { height: 100%; aspect-ratio: 2 / 1; }
+.si-sw-p { height: 100%; aspect-ratio: 4 / 5; }
+.si-plus { font: 300 20px/1 var(--f-display); color: var(--gold-mid); }
+.si-sw-arrow { position: relative; flex: none; width: 1px; height: 14px; background: var(--gold-mid); }
+.si-sw-arrow::after { content: ""; position: absolute; left: -3px; bottom: 0; width: 7px; height: 7px; border-right: 1px solid var(--gold-mid); border-bottom: 1px solid var(--gold-mid); transform: rotate(45deg); }
+@container (max-width: 520px) { .si-sw-p .si-tag { display: none; } }
+.si-sw-a { flex: none; width: calc(var(--a) * 2); aspect-ratio: 2 / 1; box-shadow: 0 0 0 1px var(--gold), 0 0 28px rgba(224, 198, 118, .12); }
+
+/* AI Rank Monitor: the question, the count, the sources */
+.si-rk { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 4cqh, 32px); }
+.si-rk-qb { display: grid; gap: 4px; padding-bottom: clamp(10px, 3cqh, 22px); border-bottom: 1px solid var(--line); }
+.si-rk-q { margin: 0; font: 400 clamp(15px, 3cqw, 20px)/1.6 "IBM Plex Sans Thai", "Noto Sans Thai", "Thonburi", var(--f-text); color: var(--ink); }
+.si-rk-qe { margin: 0; font: 400 clamp(14px, 2.5cqw, 16px)/1.45 var(--f-text); color: var(--dim); }
+.si-rk-hit { display: flex; align-items: center; gap: clamp(14px, 4cqw, 32px); }
+.si-rk-n { flex: none; font: 300 clamp(84px, 30cqh, 220px)/.82 var(--f-display); letter-spacing: -.04em; color: var(--gold); text-shadow: 0 0 40px rgba(224, 198, 118, .25); }
+.si-rk-l { margin: 0; max-width: 22ch; font: 300 clamp(17px, 4.2cqw, 30px)/1.3 var(--f-display); color: var(--ink); text-wrap: balance; }
+.si-rk-src { margin: 0; padding-top: clamp(10px, 3cqh, 22px); border-top: 1px solid var(--line); font: 400 clamp(13px, 2.4cqw, 16px)/1.5 var(--f-text); color: var(--cream); text-wrap: pretty; }
+.si-rk-sk { font: 500 13px/1.4 var(--f-mono); letter-spacing: .06em; color: var(--gold-mid); }
+@container (max-height: 215px) { .si-rk-qb { display: none; } }
+@container (max-height: 300px) { .si-rk-qe { display: none; } .si-rk-n { font-size: clamp(64px, 30cqh, 96px); } .si-rk { gap: 10px; } .si-rk-qb, .si-rk-src { padding: 0; border: 0; } }
+
+/* Content Engine: page 1 of the draft (whole page), the topic and outline beside it when wide */
+.si-art { height: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 3.4cqw, 28px); }
+.si-art-page { flex: none; height: min(100cqh, calc(100cqw * 1696 / 1200)); aspect-ratio: 1200 / 1696; background: #fff; }
+.si-art-side { display: none; }
+.si-art-topic { margin: 2px 0 12px; font: 400 clamp(16px, 2.8cqw, 20px)/1.35 var(--f-display); color: var(--ink); text-wrap: balance; }
+.si-art-ol { margin: 4px 0 0; padding: 0 0 0 22px; display: grid; gap: clamp(6px, 1.4cqh, 12px); font: 400 clamp(13px, 2.1cqw, 15px)/1.45 var(--f-text); color: var(--cream); }
+.si-art-ol li::marker { font: 500 13px var(--f-mono); color: var(--gold-mid); }
+@container (min-width: 540px) {
+  .si-art-page { height: min(100cqh, calc((100cqw - 230px) * 1696 / 1200)); }
+  .si-art-side { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; max-width: 340px; }
+}
+
+/* AI Commerce Agent: the run record */
+.si-ag { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.si-ag-main { display: grid; gap: 6px; align-content: center; }
+.si-ag-req { margin: 0 0 clamp(6px, 2cqh, 16px); padding-left: 12px; border-left: 1px solid var(--gold-mid); font: 300 clamp(15px, 2.8cqw, 21px)/1.45 var(--f-display); color: var(--cream); text-wrap: pretty; }
+.si-ag-h { margin: 0; font: 400 clamp(22px, 5.2cqw, 40px)/1.1 var(--f-display); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.si-ag-when { margin: 0; font: 500 13px/1.4 var(--f-mono); letter-spacing: .04em; color: var(--dim); }
+.si-ag-made { margin: clamp(8px, 2.4cqh, 18px) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.si-ag-made li { padding: 4px 10px 4px 8px; border: 1px solid var(--line-gold); border-radius: 999px; background: var(--gold-wash); font: 400 13px/1.3 var(--f-text); color: var(--cream); white-space: nowrap; }
+.si-ag-made b { font: 500 14px/1 var(--f-mono); color: var(--gold); margin-right: 2px; }
+.si-ag-calls { display: none; }
+.si-ag-calls ol { margin: 6px 0 0; padding: 0; list-style: none; display: grid; }
+.si-ag-calls li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.si-ag-calls code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/1.35 var(--f-mono); color: var(--cream); }
+.si-ag-calls span { flex: none; font: 500 13px/1.35 var(--f-mono); color: var(--gold); }
+/* the ledger only where it fits whole: beside the record when wide, under it when tall */
+@container (min-width: 600px) and (min-height: 360px) {
+  .si-ag { flex-direction: row; align-items: center; gap: clamp(20px, 4cqw, 40px); }
+  .si-ag-main { flex: 1 1 0; min-width: 0; }
+  .si-ag-calls { display: block; flex: 0 0 clamp(250px, 44cqw, 330px); }
+}
+@container (max-width: 599px) and (min-height: 600px) {
+  .si-ag-calls { display: block; }
+}
+/* the smallest phones: the record tightens, the chips become one line of text */
+@container (max-height: 250px) {
+  .si-ag { gap: 0; }
+  .si-ag-main { gap: 4px; }
+  .si-ag-main > .si-k { display: none; }
+  .si-ag-req { margin: 0 0 4px; padding-left: 10px; font-size: 14px; line-height: 1.4; }
+  .si-ag-h { font-size: 21px; }
+  .si-ag-made { margin-top: 2px; display: block; font: 400 13px/1.4 var(--f-text); color: var(--cream); }
+  .si-ag-made li { display: inline; padding: 0; border: 0; background: none; white-space: normal; }
+  .si-ag-made li + li::before { content: " · "; color: var(--gold-mid); }
+  .si-ag-made b { font-size: 13px; }
+}
+
+/* tight stages: a smaller frame padding */
+.si-card:not(.si-fit) { padding: 12px 12px 10px; gap: 10px; }
+
+@media (min-width: 900px) {
+  .si-real { inset: 2% 0 0; }
+}
+/* roomy frames: a little more air inside */
+.si-card.si-fit { padding: 18px 18px 14px; gap: 14px; }
+
+/* ── reduced motion: no scrubbing; the group rail sticks on top and each step shows its
+   finished drawing ── */
+@media (prefers-reduced-motion: reduce) {
+  .si-stage { height: auto; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .si-stage::after { display: block; }
+  .si-canvas { display: none; }
+  .si-nav { padding-top: 10px; }
+  .si-hint { display: none; }
+  .si-grp-name, .si-tick, .si-copy, .si-hint { transition: none; }
+  .si-step, .si-step:first-child, .si-step:not(.si-step-first) {
+    min-height: 0;
+    display: grid;
+    gap: 20px;
+    padding: 32px 0;
+  }
+  .si-still { display: block; order: 2; width: 100%; max-width: 720px; aspect-ratio: 1 / 1; }
+  .si-svg-still { display: block; width: 100%; height: 100%; overflow: visible; }
+  .si-copy { opacity: 1; }
+  .si-still { position: relative; }
+  .si-has-real .si-svg-still { opacity: .3; }
+  .si-card { transition: none; will-change: auto; }
+  .si-pdp, .si-pdp.is-on, .si-mk button::after { transition: none; }
+  @media (min-width: 900px) {
+    .si-track { display: block; }
+    .si-stage { margin: 0; }
+    .si-nav { padding: 10px 0 12px; }
+    .si-groups { max-width: 760px; }
+    .si-step, .si-step:first-child, .si-step:not(.si-step-first) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      column-gap: clamp(32px, 5vw, 80px);
+      padding: 40px 0;
+    }
+    .si-still { order: 2; justify-self: end; }
+  }
+}
