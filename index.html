@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="showcase-g.css">
 <link rel="stylesheet" href="showcase-h.css">
 <link rel="stylesheet" href="showcase-i.css">
+<link rel="stylesheet" href="library.css">
 <style>
 /* VOICE  occasion: a quiet, premium launch site for senior people; few words, lots of air
    IDEA   the page is the film's stage: the same near-black room and gold line run from the hero to the footer
@@ -3538,34 +3539,27 @@
     <div class="wk-head">
       <div class="head">
         <h2 class="t-title" id="work-t">What our tools made for one&nbsp;brand.</h2>
-        <p class="t-lead">Nara is our demo brand. Every picture, page and frame below came straight out of our tools, unedited. Pick a product to see everything made for it.</p>
+        <p class="t-lead">Nara is our demo brand. We ran it through our tools, from its brand book to its product pages, films and articles. Browse the results by tool, or pick a product to see everything made for it.</p>
       </div>
       <ul class="wk-scale" id="wk-scale" aria-label="The Nara catalogue in numbers"></ul>
     </div>
 
-    <figure class="wk-brand" aria-labelledby="wk-brand-t">
-      <div class="wk-brand-id">
-        <p class="wk-k" id="wk-brand-t">Nara, as Brand Book learned it</p>
-        <img class="wk-logo" src="media/work/brand/nara-logo-cream.png" alt="Nara Skincare logo" width="560" height="283" loading="lazy" decoding="async">
+    <!-- The Nara library (library.js, library.css; data in work-library.js). By tool is the default view;
+         By product is the shelf below. Brand Book's strip now lives in the library's Brand tab. -->
+    <div class="wl-top">
+      <p class="wl-proof">Everything here was made for Nara, our demo brand, by our tools. Nothing was edited.</p>
+      <div class="wl-views" id="wl-views" role="group" aria-label="Browse the work" hidden>
+        <button type="button" data-v="tool" aria-pressed="true">By tool</button>
+        <button type="button" data-v="product" aria-pressed="false">By product</button>
       </div>
-      <div class="wk-brand-pal">
-        <p class="wk-k">Palette</p>
-        <ul class="wk-sw">
-          <li><i style="--c:#F4EEE4"></i><b>Warm Cream</b><code>#F4EEE4</code></li>
-          <li><i style="--c:#2B2722"></i><b>Warm Charcoal</b><code>#2B2722</code></li>
-          <li><i style="--c:#E4D8C6"></i><b>Sand</b><code>#E4D8C6</code></li>
-          <li><i style="--c:#C9B29A"></i><b>Soft Clay</b><code>#C9B29A</code></li>
-          <li><i style="--c:#B9C2AE"></i><b>Sage Label Green</b><code>#B9C2AE</code></li>
-          <li><i style="--c:#B39363"></i><b>Muted Gold</b><code>#B39363</code></li>
-        </ul>
-      </div>
-      <div class="wk-brand-type">
-        <p class="wk-k">Type</p>
-        <p class="wk-aa" aria-hidden="true"><span>Aa</span><span>Aa</span></p>
-        <p class="wk-tn">Jost <span>Light 300 · Regular 400</span></p>
-      </div>
-      <figcaption class="wk-stamp">Made by Brand Book · from Nara’s logo, guidelines and photos · unedited</figcaption>
-    </figure>
+    </div>
+    <p class="wl-fallback" id="wl-fallback">The full library by tool needs JavaScript; <a href="#contact">talk to us</a> and we will walk you through it.</p>
+    <div class="wl-lib" id="wl-lib" hidden>
+      <div class="wl-bar"><div class="wl-tabs" id="wl-tabs" role="tablist" aria-label="What our tools made for Nara, by tool"></div></div>
+      <div id="wl-panels"></div>
+    </div>
+
+    <div class="wk-byproduct" id="wk-byproduct">
 
     <div class="wk-bar">
       <div class="wk-filter" role="group" aria-label="Show on the shelf">
@@ -3579,6 +3573,7 @@
     <div class="ask">
       <p>Nara is our demo brand. We would like to do the same for your range.</p>
       <a class="ask-btn" href="#contact">Talk to us about your range <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
     </div>
   </div>
 
@@ -3596,6 +3591,27 @@
         <div class="wk-tabs" id="wk-tabs" role="tablist" aria-label="What our tools made"></div>
       </header>
       <div class="wk-dlg-body" id="wk-dlg-body"></div>
+    </div>
+  </dialog>
+
+  <!-- The library's viewer: one picture or film, a product page, or an article (library.js) -->
+  <dialog class="wl-dlg" id="wl-dlg" aria-modal="true" aria-labelledby="wl-dlg-t">
+    <div class="wl-dlg-in">
+      <header class="wl-dlg-head">
+        <div class="wl-dlg-tt">
+          <p class="wl-k" id="wl-dlg-k">Nara</p>
+          <h3 id="wl-dlg-t">Nara</h3>
+        </div>
+        <p class="wl-count" id="wl-dlg-n"></p>
+        <button class="wl-x" id="wl-x" type="button" aria-label="Close">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </button>
+      </header>
+      <div class="wl-dlg-body" id="wl-dlg-body"></div>
+      <div class="wl-nav" id="wl-nav" hidden>
+        <button class="wl-prev" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Previous</span></button>
+        <button class="wl-next" type="button"><span>Next</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
     </div>
   </dialog>
 </section>
@@ -4193,6 +4209,8 @@
   }
 }
 </script>
+<script src="work-library.js"></script>
+<script src="library.js"></script>
 <script src="showcase-a.js"></script>
 <script src="showcase-b.js"></script>
 <script src="showcase-c.js"></script>
