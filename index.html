@@ -137,9 +137,12 @@
 #products > .sc { padding-top: 0; padding-bottom: 0; }
 #slow-motion .sa-head { padding-top: 0; }
 
-/* Team switch (review only): same look as the showcase switch */
+/* Our team: two chapters stacked in one section. A "The people behind it" (who we are) comes first,
+   then B "How we work with you" (what working together looks like), set off by a gold rule and a wide gap
+   so it reads as the same section's second half, not a new section. */
 .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-#team .tm[hidden] { display: none !important; }
+#team .tm { scroll-margin-top: calc(var(--nav-h) + 24px); }
+#team .tm + .tm { margin-top: clamp(88px, 12vw, 160px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line-gold); }
 
 /* Team A, the people: a leadership spread. Phone: the CEO full width, the other three two to a row, then the company facts.
    Desktop: title and lead top left, the CEO's portrait large on the right with his name under the lead,
@@ -174,6 +177,15 @@
 /* LinkedIn, to come: a quiet dashed "in" in the caption's top corner, 44px to tap */
 .tm-in { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 22px; height: 22px; border: 1px dashed rgba(224, 198, 118, .3); border-radius: 3px; font: 600 12px/1 var(--f-text); color: var(--faint); text-decoration: none; cursor: default; }
 .tm-in::after { content: ""; position: absolute; inset: -11px; }
+/* three people under the lead: in two columns the third sat alone with an empty half beside it, so on
+   phones it spans the row (photo in the left column, caption beside it) and from 560px all three share a row */
+@media (max-width: 559px) {
+  .tm-p:not(.tm-p--lead):last-child:nth-child(even) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
+  .tm-p:not(.tm-p--lead):last-child:nth-child(even) .tm-cap { margin-top: 0; }
+}
+@media (min-width: 560px) and (max-width: 899px) {
+  .tm-people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .tm-co { margin-top: clamp(56px, 8vw, 80px); }
 .tm-facts { margin: 8px 0 0; display: grid; }
 .tm-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -3629,17 +3641,9 @@
   </dialog>
 </section>
 
-<section class="sec" id="team" aria-labelledby="team-t">
+<section class="sec" id="team" aria-labelledby="team-a-t">
   <div class="wrap">
-    <div class="review" id="team-review" role="group" aria-label="Review: choose a team section design">
-      <span>Review only · our team</span>
-      <div class="seg">
-        <button type="button" data-team="a" aria-pressed="false">A · The people</button>
-        <button type="button" data-team="b" aria-pressed="true">B · How we work with you</button>
-      </div>
-    </div>
-
-    <article class="tm tm-a" id="team-a" hidden aria-labelledby="team-a-t">
+    <article class="tm tm-a" id="team-a" aria-labelledby="team-a-t">
       <!-- Portrait stand-ins, shared by the four frames: a lighter dark ground with a faint gold backlight,
            a near-black head and shoulders, a gold rim light down the left edge, then a vignette.
            The rim is each part's outline drawn first and covered by the fills, so only the outer edge shows. -->
@@ -3965,30 +3969,14 @@
 }
 </script>
 <script>
-/* Team switch (review only), A's one-time fade and B's engagement track reveal. Scoped to #team. */
+/* Our team: A's one-time fade and B's engagement track reveal. Both chapters always show. Scoped to #team. */
 {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const team = document.getElementById('team');
-  const btns = [...team.querySelectorAll('#team-review .seg button')];
   const arts = { a: document.getElementById('team-a'), b: document.getElementById('team-b') };
-  const heads = { a: 'team-a-t', b: 'team-t' };
-  const showTeam = k => {
-    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.team === k));
-    Object.entries(arts).forEach(([x, el]) => { el.hidden = x !== k; });
-    team.setAttribute('aria-labelledby', heads[k]);
-  };
-  btns.forEach(b => b.addEventListener('click', () => {
-    showTeam(b.dataset.team); history.replaceState(null, '', '#team-' + b.dataset.team);
-  }));
-  const fromHash = () => (location.hash.match(/^#team-([ab])$/) || [])[1];
-  showTeam(fromHash() || 'b');
-  /* land on the section top, so the switch shows above the chosen design */
-  if (fromHash()) addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => team.scrollIntoView()));
-  addEventListener('hashchange', () => { const k = fromHash(); if (k) { showTeam(k); team.scrollIntoView(); } });
 
   /* A: LinkedIn marks are placeholders until the profiles arrive, so they go nowhere */
   arts.a.querySelectorAll('.tm-in[aria-disabled=true]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
-  /* A: one fade as it comes into view (a hidden article never intersects, so this waits until A is chosen) */
+  /* A: one fade as it comes into view */
   if (!RM && 'IntersectionObserver' in window) {
     arts.a.classList.add('tm-a-anim');
     const ioA = new IntersectionObserver(([e]) => { if (e.isIntersecting) { arts.a.classList.add('in'); ioA.disconnect(); } }, { rootMargin: '0px 0px -10% 0px' });

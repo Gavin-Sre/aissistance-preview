@@ -274,7 +274,7 @@
       const ol = new N(mk('rect', g, null, 'sf-sw-ol'));
       return { g: new N(g), fill, ol };
     });
-    const bAa = new N(mk('text', B.main, null, 'sf-aa'));
+    const bAa = new N(mk('text', B.main, null, 'sf-chip-aa'));
     bAa.e.textContent = 'Aa';
     const bRing = new S(B, '', true, SH), bLeaf = new S(B, '', false, SH);
     const bPh = [0, 1, 2].map(() => ({ fill: F(B, 'path', { fill: url('t1') }), light: F(B, 'circle', { fill: url('lt') }), ol: new S(B, 'sf-dim', false), bt: new S(B, 'sf-hair', false) }));
@@ -489,6 +489,15 @@
         cap: Math.max(13 * u, 17), capS: Math.max(13 * u, 16), code: Math.max(15 * u, 24), tone: Math.max(13.5 * u, 26),
         q: Math.max(13.5 * u, 21), req: Math.max(15.5 * u, 30), aa: 116, aaC: Math.max(15 * u, 24),
       };
+      // the chip's "Aa" grows with u, and on narrow stages it ran past the chip's top edge and over the
+      // first swatch: cap it so it fits the 60-high chip and the gap from x 56 to the swatches at x 124
+      const aaFit = 56 / Math.max(1, tw('Aa', 10, FONT.jost) / 10);
+      fs.aaC = Math.min(fs.aaC, aaFit, 40);
+      // the sheet's big "Aa" sits between the TYPE caption (baseline 446) and JOST · LIGHT (baseline 596);
+      // the captions grow on small stages, so fit it to the room left with an even margin above and below
+      const aaBot = 596 - fs.cap * 0.72 - 22, aaTop = 446 + 22;
+      fs.aa = Math.min(116, (aaBot - aaTop) / 0.72);
+      fs.aaY = aaTop + (aaBot - aaTop + fs.aa * 0.72) / 2;
       texts.forEach((n) => n.set('font-size', fs[n.size].toFixed(1)));
       // the tool names sit under 140-wide tiles 160 apart; on the smallest stages IMAGE and VIDEO ran together,
       // so close up their tracking until the widest fits in 148
@@ -638,7 +647,7 @@
         {
           const o = item(1);
           const x = lerp(lerp(462, 56, eA), TILE(0).x + 30, chipToTile);
-          const y = lerp(lerp(552, 82, eA), TILE(0).y + 52, chipToTile);
+          const y = lerp(lerp(fs.aaY, 82, eA), TILE(0).y + 52, chipToTile);
           const size = lerp(lerp(fs.aa, fs.aaC, eA), fs.aaC, chipToTile);
           if (bAa.op(o)) bAa.set('x', f(x)).set('y', f(y)).set('font-size', f(size));
         }

@@ -242,7 +242,7 @@
 .sf-cap-g, .sf-cap .sf-cap-g { fill: var(--gold); }
 .sf-hit-t { fill: var(--bg); letter-spacing: .1em; }
 .sf-code { font-family: var(--f-mono); font-weight: 500; letter-spacing: .06em; fill: var(--gold); }
-.sf-aa { font-family: var(--f-display); font-weight: 300; fill: var(--ink); letter-spacing: -.01em; }
+.sf-chip-aa { font-family: var(--f-display); font-weight: 300; fill: var(--ink); letter-spacing: -.01em; }
 .sf-tone { font-family: var(--f-display); font-weight: 300; fill: var(--cream); }
 .sf-q { font-family: var(--f-text); fill: var(--ink); }
 .sf-req { font-family: var(--f-display); font-weight: 300; fill: var(--ink); }

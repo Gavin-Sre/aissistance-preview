@@ -257,7 +257,7 @@
 .si-cap-g, .si-cap .si-cap-g { fill: var(--gold); }
 .si-hit-t { fill: var(--bg); letter-spacing: .1em; }
 .si-code { font-family: var(--f-mono); font-weight: 500; letter-spacing: .06em; fill: var(--gold); }
-.si-aa { font-family: var(--f-display); font-weight: 300; fill: var(--ink); letter-spacing: -.01em; }
+.si-chip-aa { font-family: var(--f-display); font-weight: 300; fill: var(--ink); letter-spacing: -.01em; }
 .si-tone { font-family: var(--f-display); font-weight: 300; fill: var(--cream); }
 .si-q { font-family: var(--f-text); fill: var(--ink); }
 .si-req { font-family: var(--f-display); font-weight: 300; fill: var(--ink); }

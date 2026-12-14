@@ -102,6 +102,11 @@
 .wl-pc-b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13.5px; line-height: 1.5; color: var(--dim); }
 .wl-pc-t:lang(th), .wl-pc-b:lang(th) { line-height: 1.7; }
 .wl-pc-t:lang(th) { -webkit-line-clamp: 3; }
+/* two narrow columns on phones: some market lines wrap to two rows (TOKOPEDIA ID · BAHASA) and some don't,
+   which knocked the titles in one row out of line, so the market line always holds two rows there */
+@media (max-width: 719px) { .wl-pc-mk { min-height: 3.3em; } }
+/* the text column stretched to the row's height, which let a clipped fourth title line show under the clamp */
+.wl-pc-tx { align-content: start; }
 @media (min-width: 720px) { .wl-pc-tx { padding: 18px 18px 20px; } .wl-pc-t { font-size: 16px; } .wl-pc-b { font-size: 14px; } }
 @media (max-width: 400px) { .wl-pc-b { display: none; } }
 
