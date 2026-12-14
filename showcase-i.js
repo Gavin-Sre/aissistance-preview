@@ -1263,8 +1263,8 @@
      (x 0.08 to 0.14), the drawing transforms (0.14 to 0.72), then the new card develops
      (from 0.74). The develop runs on its own clock once the gate opens, so a quick scroll
      never strobes.
-     Data: steps 1–3 read window.WORK_DATA (as F). Step 6 is H's serum push-in film and the
-     still it was made from (media/work-h/). Steps 4, 5, 7, 8 and 9 read the JSON in
+     Data: steps 1–3 read window.WORK_DATA (as F). Step 6 is the 14 Dec "One cleanser pump" film and
+     the Shopee 11.11 still it was made from (media/work-lib/). Steps 4, 5, 7, 8 and 9 read the JSON in
      <script type="application/json" class="si-extra"> inside the section (step 4: serum stills
      from the 14 Dec seasonal campaigns; the rest: H's curated copy of EXTRA.json, without the
      "named instead" list). Shapes (img = { jpg, webp?, w, h, alt }):
@@ -1288,10 +1288,11 @@
     8: { ar: [0.85, 1.5], maxW: 840 },
   };
   const MAXH = 800;
-  // H's serum film and the still it was made from
-  const MH = 'media/work-h/';
-  const STILL = { webp: MH + 'h-in-serum-still-480.webp', jpg: MH + 'h-in-serum-still-480.jpg', w: 480, h: 600 };
-  const FILM = { mp4: MH + 'h-serum-pushin-720p.mp4', poster: MH + 'h-serum-pushin-poster.jpg', date: '30 Nov 2026' };
+  // step 6: the 14 Dec Video Studio clip "One cleanser pump" (video-showcase/30, picked from 50 staging clips
+  // after a frame-by-frame label check) and the Shopee 11.11 still it was made from; files from tools/work-library.py
+  const MH = 'media/work-h/', ML = 'media/work-lib/';
+  const STILL = { webp: ML + 'season-shopee-11-11-09-pump-pouch-retail-stack-s.webp', jpg: ML + 'season-shopee-11-11-09-pump-pouch-retail-stack-s.webp', w: 640, h: 640 };
+  const FILM = { mp4: ML + 'vid-30-one-cleanser-pump-720p.mp4', poster: ML + 'vid-30-one-cleanser-pump-poster.webp', date: '14 Dec 2026' };
 
   /* drawing progress from scroll progress: each drawing finishes before its card develops */
   function drawP(p) {
@@ -1390,7 +1391,7 @@
         c.video = el.querySelector('video');
         c.video.dataset.poster = FILM.poster;
         c.video.dataset.src = FILM.mp4;
-        f('still').innerHTML = `${pic(STILL, '', 'The serum still the film was made from')}<span class="si-tag">One still</span>`;
+        f('still').innerHTML = `${pic(STILL, '', 'The Gentle Cleanser still the film was made from')}<span class="si-tag">One still</span>`;
         c.vbtn = el.querySelector('.si-vbtn');
         c.vstate = { want: false, user: null, src: false };
         c.vbtn.addEventListener('click', () => {

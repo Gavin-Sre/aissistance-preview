@@ -75,6 +75,15 @@
 .wl-tile--wide .wl-ph { aspect-ratio: 5 / 3; }
 .wl-grid--frm .wl-ph { aspect-ratio: 1; }
 .wl-grid--vid .wl-ph { aspect-ratio: 9 / 16; background: #1a1712; }
+/* the film wall (library.js wall()): 4 px rows, each tile spans its own height; the gap is a margin */
+.wl-grid--vid.wl-wall { --wall-gap: 28px; grid-auto-rows: 4px; row-gap: 0; align-items: start; }
+@media (min-width: 720px) { .wl-grid--vid.wl-wall { --wall-gap: 36px; } }
+.wl-wall .wl-tile { margin-bottom: var(--wall-gap); }
+.wl-wall .wl-ph { aspect-ratio: var(--ar, 9 / 16); }
+.wl-spr { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 100% auto; transition: transform 1.2s var(--ease-out); }
+.wl-tv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.wl-tv.on { opacity: 1; }
+@media (hover: hover) { .wl-open:hover .wl-spr { transform: scale(1.03); } }
 .wl-cap { margin: 0; display: grid; gap: 2px; font-size: 14px; line-height: 1.4; color: var(--dim); }
 .wl-cap b { font-weight: 400; font-size: 15px; color: var(--ink); }
 .wl-play { position: absolute; left: 10px; bottom: 10px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(244, 238, 228, .55); background: rgb(8 7 6 / .55); color: #f4eee4; }

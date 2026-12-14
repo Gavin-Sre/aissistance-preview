@@ -26,6 +26,10 @@
   const ASK_DLG = `<div class="ask ask--dlg"><p>Want this for your own products?</p><a class="ask-btn" href="#contact" data-ask>Talk to us ${ARROW}</a></div>`;
   /* grid pictures use the small file; the viewer uses the large one */
   const imgS = (im, alt, extra = '') => `<picture><source type="image/webp" srcset="${im.s.webp}"><img src="${im.s.jpg}" alt="${alt}" width="${im.s.w}" height="${im.s.h}" loading="lazy" decoding="async"${extra}></picture>`;
+  /* video posters: a frame from a sprite sheet (one column of frames, see sprites() in tools/work-library.py) */
+  const posterS = (p, alt) => p && p.sprite
+    ? `<span class="wl-spr" role="img" aria-label="${alt}" style="background-image:url('${p.sprite}');background-position:50% ${p.y}%"></span>`
+    : imgS(p, alt);
   const imgL = (im, alt) => `<picture><source type="image/webp" srcset="${im.l.webp}"><img src="${im.l.jpg}" alt="${alt}" width="${im.l.w}" height="${im.l.h}" decoding="async"></picture>`;
   const blocks = bs => (bs || []).map(b => b.t === 'h' ? `<h5>${b.text}</h5>`
     /* numbered steps keep their own numbers in the text ("1. Cleanse…"), so they get no marker */
@@ -153,12 +157,17 @@
         ${stamp(t.tool, it.date)}
       </li>`).join('')}</ul>${ASK}`,
 
-    vid: t => `${head(t)}${chips(t)}<ul class="wl-grid wl-grid--vid${t.items.length < 4 ? ' few' : ''}">${t.items.map((it, i) => `
-      <li class="wl-tile" data-p="${it.product || ''}">
-        <button class="wl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="wl-ph">${imgS(it.poster, `Video: ${it.alt}`)}<span class="wl-play" aria-hidden="true">${PLAY}</span></span></button>
-        ${caption(pname(it.product) || 'Film', it.label)}
+    /* the wall: each film keeps its own shape (9:16, 1:1, 3:4), packed by wall() below; films play
+       silently while on screen (not under reduced motion or Save-Data) */
+    vid: t => `${head(t)}${chips(t)}<ul class="wl-grid wl-grid--vid${t.items.length < 4 ? ' few' : ''}">${t.items.map((it, i) => {
+      const ar = String(it.ratio || '9:16').split(':');
+      return `
+      <li class="wl-tile" data-p="${it.product || ''}"${it.campaign ? ` data-c="${it.campaign}"` : ''} style="--ar:${+ar[0] || 9} / ${+ar[1] || 16}">
+        <button class="wl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="wl-ph">${posterS(it.poster, `Video: ${it.alt}`)}<video class="wl-tv" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-src="${it.mp4}"></video><span class="wl-play" aria-hidden="true">${PLAY}</span></span></button>
+        ${caption(pname(it.product) || 'Film', it.campaign ? `${it.label}<span aria-hidden="true"> · </span>${it.campaign}` : it.label)}
         ${stamp(t.tool, it.date)}
-      </li>`).join('')}</ul>${ASK}`,
+      </li>`;
+    }).join('')}</ul>${ASK}`,
 
     art: t => `${head(t)}<ul class="wl-grid wl-grid--art">${t.items.map((it, i) => `
       <li class="wl-tile wl-ac">
@@ -232,12 +241,45 @@
       </figure>`).join('')}</div>${ASK}`,
   };
 
+  /* The film wall. Packing: the grid has 4 px rows and each tile spans as many rows as it is tall, so films of
+     different shapes sit close under each other (masonry) while the list keeps its order. Playing: a film plays
+     silently while at least half of it is on screen, at most MAXP at once (the oldest stops first). */
+  const ROW = 4, MAXP = matchMedia('(min-width: 720px)').matches ? 6 : 3;
+  const AUTO = !RM && !(navigator.connection && navigator.connection.saveData);
+  const playing = [];
+  const stopTile = v => { const i = playing.indexOf(v); if (i >= 0) playing.splice(i, 1); if (!v.paused) v.pause(); };
+  const ioPlay = AUTO && 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (!e.isIntersecting || document.getElementById('wl-dlg').open) { stopTile(v); return; }
+    if (!v.getAttribute('src')) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
+    if (!playing.includes(v)) { playing.push(v); if (playing.length > MAXP) stopTile(playing[0]); }
+    const pr = v.play(); if (pr) pr.catch(() => stopTile(v));
+  }), { threshold: 0.5 }) : null;
+  const pack = g => {
+    const gap = parseFloat(getComputedStyle(g).getPropertyValue('--wall-gap')) || 28;
+    $$('.wl-tile', g).forEach(li => {
+      if (li.hidden) return;
+      li.style.gridRowEnd = 'auto';
+      li.style.gridRowEnd = `span ${Math.ceil((li.getBoundingClientRect().height + gap) / ROW)}`;
+    });
+  };
+  const wall = p => {
+    const g = $('.wl-grid--vid', p);
+    if (!g || g.classList.contains('few')) return;
+    g.classList.add('wl-wall');
+    pack(g);
+    if ('ResizeObserver' in window) { let w = 0; new ResizeObserver(([e]) => { if (Math.abs(e.contentRect.width - w) > 1) { w = e.contentRect.width; pack(g); } }).observe(g); }
+    if (ioPlay) $$('.wl-tv', g).forEach(v => ioPlay.observe(v));
+  };
+  const pauseWall = () => playing.slice().forEach(stopTile);
+
   const draw = p => {
     if (drawn.has(p.id)) return;
     const t = T[p.id.slice(5)];
     p.innerHTML = (R[t.id] || (() => `${head(t)}${ASK}`))(t);
     drawn.add(p.id);
     lite(p);
+    if (t.id === 'vid') wall(p);
   };
   /* the gold light sweeps each closing card once, like the page's other asks */
   const ioAsk = !RM && 'IntersectionObserver' in window
@@ -253,6 +295,7 @@
       const p = c.closest('.wl-panel');
       $$('.wl-chips button', p).forEach(b => b.setAttribute('aria-pressed', b === c));
       $$('.wl-tile', p).forEach(li => { li.hidden = c.dataset.season ? !li.dataset.c : !!c.dataset.k && li.dataset.p !== c.dataset.k; });
+      const g = $('.wl-wall', p); if (g) pack(g);
       return;
     }
     const o = e.target.closest('.wl-open');
@@ -303,7 +346,7 @@
   const html = e => {
     if (e.mode === 'media') {
       const stage = e.mp4
-        ? `<video class="wl-v" muted loop playsinline preload="auto" poster="${e.im.l.jpg}" aria-label="Video: ${e.alt}"><source src="${e.mp4}" type="video/mp4"></video><button class="wl-vplay" type="button" aria-label="Play video">${PLAY}</button>`
+        ? `<video class="wl-v" muted loop playsinline preload="auto"${e.im && e.im.l ? ` poster="${e.im.l.jpg}"` : ''} aria-label="Video: ${e.alt}"><source src="${e.mp4}" type="video/mp4"></video><button class="wl-vplay" type="button" aria-label="Play video">${PLAY}</button>`
         : imgL(e.im, e.alt);
       const from = e.from ? `<figure class="wl-from"><span class="wl-from-ph">${imgS(e.from, 'The still image this film was made from')}</span><figcaption>Made from this still</figcaption></figure>` : '';
       return `<div class="wl-stage${e.mp4 ? ' is-vid' : ''}">${stage}</div><div class="wl-vcap">${from}<div class="wl-vcap-tx"><p class="wl-alt">${e.alt}</p>${stamp(e.tool, e.date)}</div></div>`;
@@ -373,6 +416,7 @@
     const sbw = innerWidth - document.documentElement.clientWidth;
     document.documentElement.style.overflow = 'hidden';
     if (sbw > 0) document.body.style.paddingRight = sbw + 'px';
+    pauseWall();
     dlg.showModal();
     drawV();
     $('#wl-x').focus();
@@ -386,6 +430,8 @@
   };
   dlg.addEventListener('close', () => {
     dlg.classList.remove('on');
+    /* the wall picks up again: re-observing reports each film's current visibility */
+    if (ioPlay) $$('.wl-wall .wl-tv').forEach(v => { ioPlay.unobserve(v); ioPlay.observe(v); });
     document.documentElement.style.overflow = ''; document.body.style.paddingRight = '';
     const v = $('video', body); if (v) { v.pause(); v.removeAttribute('src'); $$('source', v).forEach(s => s.remove()); v.load(); }
     body.innerHTML = '';
