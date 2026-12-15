@@ -1304,6 +1304,33 @@
   }
   const GATE = [-0.26, 0.08];
 
+  /* I, wireframe to real (15 Dec 2026): each real output starts inside the gold wireframe that
+     drew it, so the sketch visibly turns into the real thing. Pictures (04 Image Studio, 05 Mini
+     Apps, 06 Video Studio, 08 Content Engine) appear in their own frames of the finished drawing,
+     develop there from gold to their own colours, then glide to their places in the card while
+     the card's frame and words fade in around them. Cards that are mostly words (01, 02, 03, 07,
+     09) open out of the drawing's main panel, edged by a gold rim. Rects are in viewBox units, as
+     the drawing has them at p = k (drawP reaches k before the gate opens). The morph runs on its
+     own clock (MDUR s) once the gate opens; leaving, the card fades where it is (MOUT s).
+     Tiles: [selector in the card, wireframe rect, 'top' to crop from the top while in the frame]. */
+  const MDUR = 1.9, MOUT = 0.25, MIN = 0.15;
+  const MORPH = {
+    0: { card: SHEET },
+    1: { card: SHEET },
+    2: { card: PSLOT(0) },
+    // Songkran 4:5 → the 4:5 feed frame; Lunar New Year 2:1 → the 16:9 campaign frame;
+    // Christmas 1:1 → the 1:1 square; 11.11 1:1 → the 9:16 story (in si-extra "seasonal" col order)
+    3: { tiles: [['.si-is-hero', SLOT[1]], ['.si-is-c:nth-child(1)', SLOT[3]], ['.si-is-c:nth-child(2)', SLOT[0]], ['.si-is-c:nth-child(3)', SLOT[2]]] },
+    // before banner → "any banner" (left), after → the banner with your product (right)
+    4: { tiles: [['.si-sw-b', MSLOT[4]], ['.si-sw-a', MSLOT[3]]] },
+    // the still → the film cell under the playhead; the film → the upright feed phone
+    5: { tiles: [['.si-vin', CELL(2)], ['.si-v', FEED[1]]] },
+    6: { card: R(150, 140, 720, 690) },
+    // page 1 of the draft → the WRITE box
+    7: { tiles: [['.si-art-page', CSLOT(3), 'top']] },
+    8: { card: R(110, 170, 780, 600) },
+  };
+
   function Real(sec, steps) {
     const D = window.WORK_DATA;
     const layer = sec.querySelector('.si-real');
@@ -1449,6 +1476,24 @@
     // each step with a card: its still host knows, for the reduced-motion view
     cards.forEach((c) => { const s = steps[c.k]; if (s) s.classList.add('si-has-real'); });
 
+    // wireframe to real: a gold rim for word cards, a flying copy of each picture for picture cards
+    const aside = (cls) => { const e = document.createElement('span'); e.className = cls; e.setAttribute('aria-hidden', 'true'); layer.appendChild(e); return e; };
+    cards.forEach((c) => {
+      const M = MORPH[c.k];
+      if (!M) return;
+      c.m = { card: M.card || null, tiles: [] };
+      c.v = 0;
+      if (M.card) { c.rim = aside('si-rim'); c.el.classList.add('si-mc'); return; }
+      (M.tiles || []).forEach(([sel, A, al]) => {
+        const el = c.el.querySelector(sel);
+        if (!el) return;
+        const fly = aside('si-fly' + (al === 'top' ? ' si-fly-top' : ''));
+        fly.innerHTML = '<img alt="" decoding="async"><i></i>';
+        c.m.tiles.push({ el, A, fly, img: fly.firstChild, tn: fly.lastChild });
+      });
+      if (c.m.tiles.length) c.el.classList.add('si-mt'); else c.m = null;
+    });
+
     function pdpShow(c, i) {
       const P = c.pdp;
       P.i = i; P.t = 0;
@@ -1486,15 +1531,91 @@
       st.left = r.x.toFixed(1) + 'px'; st.top = r.y.toFixed(1) + 'px';
       st.width = r.w.toFixed(1) + 'px'; st.height = r.h.toFixed(1) + 'px';
       c.el.classList.toggle('si-fit', r.w >= 480 && r.h >= 420);
+      c.F = r;
+    }
+    let LW = 0, LH = 0;
+    // a rect in the drawing's viewBox units → px in the layer (the svg's box, preserveAspectRatio meet)
+    function toPx(A) {
+      const m = Math.min(LW, LH) / 1000, ox = (LW - 1000 * m) / 2, oy = (LH - 1000 * m) / 2;
+      return R(ox + A.x * m, oy + A.y * m, A.w * m, A.h * m);
     }
     function layout() {
       const W = layer.clientWidth, H = layer.clientHeight;
       if (!W || !H) return;
+      LW = W; LH = H;
       cards.forEach((c) => { if (c.el.parentNode === layer) place(c, W, H); });
     }
 
     const set = (e, k, v, c, key) => { if (c[key] !== v) { c[key] = v; e.style[k] = v; } };
+    const put = (e, k, v) => { const m = e.siS || (e.siS = {}); if (m[k] !== v) { m[k] = v; e.style[k] = v; } };
+    const n3 = (v) => (Math.round(v * 1000) / 1000).toString();
+    const px = (v) => v.toFixed(1) + 'px';
+    const box = (e, r) => { put(e, 'left', px(r.x)); put(e, 'top', px(r.y)); put(e, 'width', px(r.w)); put(e, 'height', px(r.h)); };
+    const flySrc = (t) => {
+      const im = t.el.querySelector('img');
+      if (im) return im.currentSrc || im.src || '';
+      const v = t.el.querySelector('video');
+      return v ? v.poster || FILM.poster : '';
+    };
+
+    /* the morph, d 0 → 1 on its clock, v the leave fade:
+       0 – 0.18 the real thing appears inside its wireframe, gold-toned;
+       0.06 – 0.42 it develops in the frame, most of the gold clearing;
+       0.45 – 0.88 it glides to its place in the card, the last of the gold clearing by 0.92;
+       0.5 – 0.9 the card's frame and words fade in (picture cards); 0.8 – 1 the stamp. */
+    function mpaint(c, d, v) {
+      const M = c.m;
+      const a = es(d, 0, 0.18) * v;
+      const tn = d < 0.45 ? 1 - 0.62 * es(d, 0.06, 0.42) : 0.38 * (1 - es(d, 0.5, 0.92));
+      const g = es(d, 0.45, 0.88);
+      const flying = a > 0.002 && g < 1;
+      // read every rect before writing anything (one layout per frame)
+      let L = null, rs = null;
+      if (flying && !M.card) { L = layer.getBoundingClientRect(); rs = M.tiles.map((t) => t.el.getBoundingClientRect()); }
+      if (c.stamp) put(c.stamp, 'opacity', n3(es(d, 0.8, 1)));
+      if (c.tint) put(c.tint, 'opacity', n3(tn));
+      if (M.card) {
+        put(c.el, 'opacity', n3(a));
+        put(c.el, 'visibility', a > 0.002 ? 'visible' : 'hidden');
+        const F = c.F;
+        if (!flying || !F || !LW) {
+          put(c.el, 'transform', ''); put(c.el, 'clipPath', '');
+          put(c.rim, 'visibility', 'hidden');
+          return;
+        }
+        // the card is scaled to cover the window V and clipped to it; V runs from the panel to the card
+        const V = lr(toPx(M.card), F, g);
+        const s = Math.max(V.w / F.w, V.h / F.h);
+        const x0 = V.x + (V.w - F.w * s) / 2, y0 = V.y + (V.h - F.h * s) / 2;
+        put(c.el, 'transform', `translate(${px(x0 - F.x)}, ${px(y0 - F.y)}) scale(${s.toFixed(4)})`);
+        const ins = [V.y - y0, x0 + F.w * s - V.x - V.w, y0 + F.h * s - V.y - V.h, V.x - x0].map((n) => px(Math.max(0, n / s)));
+        put(c.el, 'clipPath', `inset(${ins.join(' ')} round ${px(8 / s)})`);
+        put(c.rim, 'visibility', 'visible');
+        put(c.rim, 'opacity', n3(a * (1 - es(d, 0.8, 0.88))));
+        box(c.rim, V);
+        return;
+      }
+      // picture cards: the card's frame and words fade in; the pictures fly
+      const ch = es(d, 0.5, 0.9) * v;
+      put(c.el, 'opacity', n3(ch));
+      put(c.el, 'visibility', ch > 0.002 ? 'visible' : 'hidden');
+      c.el.classList.toggle('si-landed', g >= 1);
+      M.tiles.forEach((t, i) => {
+        put(t.el, 'visibility', g >= 1 ? '' : 'hidden');
+        put(t.fly, 'visibility', flying ? 'visible' : 'hidden');
+        if (!flying) return;
+        const r = rs[i];
+        const V = lr(toPx(t.A), R(r.left - L.left, r.top - L.top, r.width, r.height), g);
+        const src = flySrc(t);
+        if (src && t.img.getAttribute('src') !== src) t.img.setAttribute('src', src);
+        put(t.fly, 'opacity', n3(a));
+        put(t.tn, 'opacity', n3(tn));
+        box(t.fly, V);
+      });
+    }
+
     function paint(c, d) {
+      if (c.m) { mpaint(c, d, 1); return; }
       const o = ease(clamp(d / 0.6));
       const vis = o > 0.002;
       const op = vis ? (Math.round(o * 500) / 500).toString() : '0';
@@ -1514,12 +1635,20 @@
       cards.forEach((c) => {
         const x = p - c.k;
         const gate = x > GATE[0] && x < GATE[1] ? 1 : 0;
-        const rate = gate > c.d ? 2.3 : 7;
-        c.d += (gate - c.d) * (1 - Math.exp(-dt * rate));
-        if (Math.abs(gate - c.d) < 0.002) c.d = gate;
         if (p > c.k - 1.6) load(c);
-        paint(c, c.d);
-        dim = Math.max(dim, c.d);
+        if (c.m) {
+          // wireframe to real: forward on its own clock while the gate is open; leaving, fade where it is
+          if (gate) { c.v = Math.min(1, c.v + dt / MIN); c.d = Math.min(1, c.d + dt / MDUR); }
+          else if (c.d > 0) { c.v = Math.max(0, c.v - dt / MOUT); if (c.v === 0) c.d = 0; }
+          mpaint(c, c.d, c.v);
+          dim = Math.max(dim, es(c.d, 0.42, 0.85) * c.v);
+        } else {
+          const rate = gate > c.d ? 2.3 : 7;
+          c.d += (gate - c.d) * (1 - Math.exp(-dt * rate));
+          if (Math.abs(gate - c.d) < 0.002) c.d = gate;
+          paint(c, c.d);
+          dim = Math.max(dim, ease(c.d));
+        }
         if (c.pdp) {
           // a slow swap through the three languages while the page is held, until a visitor picks one
           if (c.d > 0.98 && visible && !c.pdp.user) { c.pdp.t += dt; if (c.pdp.t > 5.5) pdpShow(c, (c.pdp.i + 1) % c.pdp.pages.length); }
@@ -1527,14 +1656,14 @@
         }
         if (c.video) {
           if (visible && p > c.k - 1.4) loadVideo(c);
-          const want = visible && c.d > 0.45;
+          const want = visible && c.d > (c.m ? 0.88 : 0.45) && (c.v == null || c.v > 0.5);
           if (!want) c.vstate.user = null;
           if (want && c.vstate.user !== 'pause' && c.video.paused) { loadVideo(c); c.video.play().catch(() => {}); }
           if (!want && !c.video.paused) c.video.pause();
         }
       });
       // the drawing steps back while a real output is up
-      const so = Math.round((1 - 0.64 * ease(dim)) * 500) / 500;
+      const so = Math.round((1 - 0.64 * dim) * 500) / 500;
       if (so !== svgO) { svgO = so; svg.style.opacity = so; sec.classList.toggle('si-real-up', dim > 0.3); }
       return cards.some((c) => c.d !== 0 && c.d !== 1);
     }
@@ -1545,7 +1674,7 @@
       cards.forEach((c) => {
         const host = on ? steps[c.k] && steps[c.k].querySelector('.si-still') : layer;
         if (host && c.el.parentNode !== host) host.appendChild(c.el);
-        if (on) { load(c); c.d = 1; paint(c, 1); } else { c.d = 0; paint(c, 0); }
+        if (on) { load(c); c.d = 1; c.v = 1; paint(c, 1); } else { c.d = 0; c.v = 0; paint(c, 0); }
         if (c.video && on && !c.video.paused) c.video.pause();
       });
       if (!on) layout();

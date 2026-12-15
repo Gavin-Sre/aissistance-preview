@@ -488,6 +488,33 @@
   .si-ag-made b { font-size: 13px; }
 }
 
+/* ── wireframe to real (15 Dec 2026): the real outputs start inside the gold wireframes.
+   Word cards (.si-mc) are scaled and clipped from the drawing's panel, edged by .si-rim;
+   picture cards (.si-mt) fade their frame in while a copy of each picture (.si-fly) glides
+   from its wireframe frame to its place, gold-toned at first (the darkroom develop). ── */
+.si-card.si-mc { transform-origin: 0 0; }
+.si-rim {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  border: 1px solid var(--gold); border-radius: 8px;
+  box-shadow: 0 0 22px rgba(224, 198, 118, .22), inset 0 0 18px rgba(224, 198, 118, .08);
+  pointer-events: none; visibility: hidden; opacity: 0;
+}
+.si-fly {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  overflow: hidden; isolation: isolate;
+  border-radius: 3px;
+  background: #1a1712;
+  box-shadow: 0 0 0 1px var(--gold), 0 0 26px rgba(224, 198, 118, .24);
+  pointer-events: none; visibility: hidden; opacity: 0;
+  will-change: left, top, width, height, opacity;
+}
+.si-fly img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.si-fly-top img { object-position: 50% 0; }
+.si-fly i { position: absolute; inset: 0; background: #a9844a; mix-blend-mode: color; opacity: 1; }
+/* the pictures' labels and the film's button come in once the pictures have landed */
+.si-mt .si-tag, .si-mt .si-vbtn { transition: opacity .35s ease; }
+.si-mt:not(.si-landed) .si-tag, .si-mt:not(.si-landed) .si-vbtn { opacity: 0; }
+
 /* tight stages: a smaller frame padding */
 .si-card:not(.si-fit) { padding: 12px 12px 10px; gap: 10px; }
 
@@ -518,6 +545,8 @@
   .si-still { position: relative; }
   .si-has-real .si-svg-still { opacity: .3; }
   .si-card { transition: none; will-change: auto; }
+  .si-rim, .si-fly { display: none; }
+  .si-mt .si-tag, .si-mt .si-vbtn { transition: none; }
   .si-pdp, .si-pdp.is-on, .si-mk button::after { transition: none; }
   @media (min-width: 900px) {
     .si-track { display: block; }
