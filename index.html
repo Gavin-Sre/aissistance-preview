@@ -54,7 +54,7 @@
    narrower than 900px and taller than wide (phones and tablets held upright) -> the 4:5 cut, full width on phones,
    capped on tablets so the chapter bar stays on screen; anything 900px or wider, or held sideways -> the 16:9 film,
    so a square or tall desktop window still shows the headline in the first screen.
-   Both cuts run on one 64 s timeline, so the chapter bar works with either. */
+   Both cuts run on one 66 s timeline, so the chapter bar works with either. */
 @media (max-width: 899px) and (orientation: portrait) {
   .film { aspect-ratio: 4 / 5; width: min(100%, max(480px, calc((100svh - var(--nav-h) - 220px) * 4 / 5))); }
 }
@@ -606,7 +606,7 @@
       <button class="chap" type="button" data-t="10.5" style="--w:7.5"><b><span class="s">PDP</span><span class="l">PDP &amp; AI Images</span></b><i></i></button>
       <button class="chap" type="button" data-t="18" style="--w:16.5"><b><span class="s">Campaign</span><span class="l">Campaign Engine</span></b><i></i></button>
       <button class="chap" type="button" data-t="34.5" style="--w:14"><b><span class="s">Video</span><span class="l">AI Video</span></b><i></i></button>
-      <button class="chap" type="button" data-t="48.5" style="--w:15.5"><b><span class="s">Rank</span><span class="l">AI Rank Monitor</span></b><i></i></button>
+      <button class="chap" type="button" data-t="48.5" style="--w:17.5"><b><span class="s">Rank</span><span class="l">AI Rank Monitor</span></b><i></i></button>
     </div>
     <button class="full" id="full" type="button" aria-label="Watch full screen">
       <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg>
@@ -3919,7 +3919,7 @@
   chaps.forEach((c, i) => c.addEventListener('click', () => { v.currentTime = starts[i] + .05; userPaused = false; tryPlay(); }));
   $('#full').addEventListener('click', () => { const f = v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen; if (f) try { const r = f.call(v); if (r && r.catch) r.catch(() => {}); } catch (e) {} });
   const tickFilm = () => {
-    const t = v.currentTime || 0, d = v.duration || 64;
+    const t = v.currentTime || 0, d = v.duration || 66;
     chaps.forEach((c, i) => {
       const a = starts[i], b = starts[i + 1] ?? d;
       const p = Math.max(0, Math.min(1, (t - a) / (b - a)));
