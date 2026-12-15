@@ -97,11 +97,15 @@
 
   /* Cached DOM writes */
   class N {
-    constructor(e) { this.e = e; this.c = Object.create(null); this.v = true; }
+    constructor(e) { this.e = e; this.c = Object.create(null); this.v = true; this.k = 1; }
     set(k, v) { if (this.c[k] !== v) { this.c[k] = v; this.e.setAttribute(k, v); } return this; }
     op(v) {
+      // raw: the opacity render asked for; k: the outline-to-real factor. A node faded out by k
+      // still reports itself on, so render keeps its geometry current (the real picture follows it)
+      this.raw = v;
+      v *= this.k;
       v = v <= 0.004 ? 0 : v >= 0.996 ? 1 : Math.round(v * 250) / 250;
-      if (v === 0) { if (this.v) { this.v = false; this.e.style.visibility = 'hidden'; } return false; }
+      if (v === 0) { if (this.v) { this.v = false; this.e.style.visibility = 'hidden'; } return this.raw > 0.004; }
       if (!this.v) { this.v = true; this.e.style.visibility = ''; }
       this.set('opacity', v);
       return true;
@@ -222,6 +226,35 @@
 
   /* ───────────────────────── the scene ───────────────────────── */
   let SID = 0;
+  /* Pictures for the outline-to-real slots in Scene. Every one is a real Nara output, or a frame
+     taken from one, except the serum cutout: the background-removed packshot from the catalogue
+     run (reel-usecase/nara/outputs/catalogue/_inputs/cutouts/serum-cutout.png), imported into
+     Campaign Frames on staging. Frames from the films: tools note in media/work-i (ffmpeg). */
+  const MI = 'media/work-i/', MLB = 'media/work-lib/';
+  // the rank monitor's real question (si-extra "rank-monitor", in English)
+  const RANKQ = 'Which hydrating serum brand is best for oily skin?';
+  const RIMG = {
+    cut: MI + 'serum-cutout.webp', cutAR: 216 / 720,
+    logo: 'media/work/brand/nara-logo-cream.webp', logoAR: 283 / 560,
+    style: [MLB + 'batch-25-serum-glass-architecture-s.webp', MLB + 'batch-26-serum-droplet-tile-s.webp', MLB + 'batch-27-serum-linen-portrait-s.webp'],
+    pdp: MLB + 'batch-26-serum-droplet-tile-s.webp',
+    ghost: MLB + 'frame-1212-wide-lazada-th-s.webp',
+    // phones: story = the Songkran portrait ad, feed = the cleanser film, shop = the Sun Fluid in hand
+    feed: [MI + 'vid05-frame.webp', MLB + 'vid-51-gentle-cleanser-pump-stone-tray-poster.webp', MI + 'vid02-frame.webp'],
+    frame(s, k) {
+      if (s === 2) return k === 0 ? this.pdp : null; // frame 0 is the front page's picture
+      if (s === 3) return [MLB + 'season-christmas-03-serum-evergreen-macro-s.webp', MLB + 'season-songkran-01-water-bowl-serum-s.webp',
+        MLB + 'season-shopee-11-11-07-serum-11-11-dark-s.webp', MLB + 'season-lunar-new-year-03-lunar-new-year-hero-wide-l.webp',
+        MLB + 'frame-1212-wide-shopee-th-s.webp'][k];
+      if (s === 4) return k === 3 ? 'media/work-h/swap-output-1212-sun-fluid-1200.webp' : k === 4 ? 'media/work-h/swap-input-1212-serum-640.webp' : null; // 0–2: feature cards, which failed on the platform
+      const j = CELLOF[k];
+      if (s === 5) return j === 2 ? MLB + 'batch-01-cleanser-pump-in-hand-s.webp' : MI + `film51-f${j}.webp`;
+      // tool tiles: PDP, Image, Video; Brand is the chip, Rank Monitor was not part of the agent's run
+      if (s === 8) return [null, this.pdp, MLB + 'season-christmas-03-serum-evergreen-macro-s.webp', MLB + 'vid-51-gentle-cleanser-pump-stone-tray-poster.webp', null][j];
+      return null;
+    },
+  };
+
   function Scene(svg) {
     const uid = ++SID;
     svg.textContent = '';
@@ -485,6 +518,64 @@
     const iconHi = new S(AG, 'si-bart', false);
     const tcap = TCAP.map((c) => T(AG, c, 'si-cap', 'cap', { 'text-anchor': 'middle' }));
 
+    /* I, outline to real (15 Dec 2026): every gold outline of the product, its pictures and its
+       outputs turns into the real thing while a step's real output is up. A slot names the lines it
+       fades (fade), the node whose box and opacity it follows (ref), the picture it shows at each
+       step (href(k), null = none) and how the picture sits in the box (fit). The picture goes into
+       the drawing at the slot's own depth, so pages and frames in front still cover it. The gold
+       lines fade by a factor on N.op, so render keeps every opacity it already computes. */
+    const RL = [];
+    const IM = (parent, before) => {
+      const e = mk('image', null, { preserveAspectRatio: 'xMidYMid slice' }, 'si-im');
+      parent.insertBefore(e, before || null);
+      const n = new N(e); n.op(0); return n;
+    };
+    const slot = (o) => { o.img = IM(o.parent, o.before); o.on = o.on || (() => true); RL.push(o); return o; };
+    const bboxOf = (els) => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      els.forEach((e) => { const b = e.getBBox(); if (!b.width && !b.height) return; x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
+      return x1 > x0 ? R(x0, y0, x1 - x0, y1 - y0) : null;
+    };
+    // the main bottle: the real serum, cut out (steps 01 and 02); while it sits in a frame (03 to 06)
+    // its lines just make way for the frame's own picture
+    slot({ parent: MB.main, ref: mb.body.m, box: () => [mb.body.m.e, mb.cap.m.e], fit: 'cutout', on: (k) => k <= 5,
+      fade: [mbGlass, mbCapFill, ...Object.values(mb)], href: (k) => (k <= 1 ? RIMG.cut : null) });
+    // the logo mark, on the brand sheet and in the chip: Nara's real logo
+    slot({ parent: B.main, ref: bRing.m, box: () => [bRing.m.e], fit: 'logo', on: (k) => k <= 7, fade: [bRing, bLeaf], href: () => RIMG.logo });
+    // photo style: three real Nara serum stills in the style Brand Book learned
+    bPh.forEach((ph, i) => slot({ parent: B.main, ref: ph.ol.m, box: () => [ph.ol.m.e], on: (k) => k === 0, fade: [ph.fill, ph.light, ph.bt], href: () => RIMG.style[i] }));
+    // the market pages' pictures: the serum's product-page photo
+    PG.forEach((pg) => { if (pg.frame) slot({ parent: pg.cl.main, before: pg.frame.m.e, ref: pg.frame.m, box: () => [pg.frame.m.e], on: (k) => k === 2, fade: [pg.mb], href: () => RIMG.pdp }); });
+    // the frames, through every shape they take: page picture, formats, swap, film cells, tool tiles
+    FR.forEach((fk, k) => slot({ parent: fk.cl.main, before: fk.border.m.e, ref: fk.border.m, box: () => [fk.border.m.e],
+      fade: [fk.tint, fk.light, fk.lit, fk.litFill, fk.mb, fk.pod, fk.sw, fk.h1, fk.h2, fk.cta], href: (s) => RIMG.frame(s, k) }));
+    // the campaign set's middle copy
+    slot({ parent: GH.main, before: gh.border.m.e, ref: gh.border.m, box: () => [gh.border.m.e], on: (k) => k === 3,
+      fade: [gh.tint, gh.mb, gh.h1, gh.h2, gh.cta], href: () => RIMG.ghost });
+    // the phones: real films in story, feed and shop shapes
+    FD.forEach((fd) => slot({ parent: fd.fill.e.parentNode, ref: fd.border.m, box: () => [fd.clipR.e], on: (k) => k === 5,
+      fade: [fd.fill, fd.light, fd.streak, ...fd.bokeh, fd.mb].filter(Boolean), href: () => RIMG.feed[fd.j] }));
+    // the agent's tool tiles' icons make way for the real outputs in the tiles (see RIMG.frame)
+    icons.slice(0, 3).forEach((ic) => RL.push({ fadeOnly: true, on: (k) => k === 8, fade: [ic] }));
+    // the AI answers: the drawing shows how a named brand would look (tagged ILLUSTRATION); it turns
+    // into Nara's real first check: the real question, every assistant NOT NAMED, an empty meter
+    {
+      const named = rows.filter((r) => r.res.e.textContent === 'NAMED');
+      const q0 = rkQ.e.textContent, t0 = mTagT.e.textContent;
+      let on = false;
+      RL.push({ fadeOnly: true, on: (k) => k === 6, fade: [mFill, ...rows.flatMap((r) => [r.pill, r.pillG, r.ptxt])],
+        apply(r) {
+          const want = r > 0.5;
+          if (want === on) return;
+          on = want;
+          named.forEach((row) => { row.res.e.textContent = on ? 'NOT NAMED' : 'NAMED'; row.res.e.classList.toggle('si-cap-g', !on); });
+          rkQ.e.textContent = on ? RANKQ : q0;
+          // the real question is longer: fit it to the pill (about 600 wide inside its 700)
+          rkQ.set('font-size', (on ? Math.min(fs.q, fs.q * 590 / tw(RANKQ, fs.q, FONT.inter)) : fs.q).toFixed(1));
+          mTagT.e.textContent = on ? 'REAL RESULT' : t0;
+        } });
+    }
+
     /* scale-dependent sizes */
     let u = 2, fs = {}, reqWrap = [REQ], tagW = 0, reqLH = 40, boxH = 180, narrow = false;
     function setScale(scale) {
@@ -548,6 +639,14 @@
     /* ───────────── render ───────────── */
     function render(p, t, opts = {}) {
       const still = !!opts.still;
+      const RV = opts.real && opts.real.r > 0.002 ? opts.real : null;
+      RL.forEach((o) => {
+        o.r = RV && o.on(RV.k) ? RV.r : 0;
+        o.src = o.r && o.href ? o.href(RV.k) : null;
+        const kf = o.r && (o.fadeOnly || o.src || o.fit === 'cutout') ? 1 - o.r : 1;
+        if (o.apply) o.apply(o.r);
+        o.fade.forEach((n) => { if (!n) return; if (n.m) { n.m.k = kf; if (n.g) n.g.k = kf; } else n.k = kf; });
+      });
       // settle bookkeeping (arrival times for loops, sweep trigger)
       for (let k = 0; k <= 8; k++) {
         if (Math.abs(p - k) < 0.06) { if (arrive[k] == null) arrive[k] = t; }
@@ -1223,7 +1322,7 @@
           if (j === 4) d = rrd(R(x + 26, y + 30, 72, 32), 12) + `M${x + 40} ${y + 62}l-6 10 14 -10` + rrd(R(x + 42, y + 78, 72, 32), 12) + hl(x + 54, y + 94, x + 70);
           icons[n].d(d);
           icons[n].op(1, 0, es(b5, 0.05 + n * 0.08, 0.6 + n * 0.08));
-          icons[n].m.set('opacity', icons[n].m.v ? (0.75 + 0.25 * lit[j]).toFixed(3) : 0);
+          icons[n].m.set('opacity', icons[n].m.v ? ((0.75 + 0.25 * lit[j]) * icons[n].m.k).toFixed(3) : 0);
         });
         iconHi.d(hl(TILE(4).x + 74, TILE(4).y + 94, TILE(4).x + 102)); iconHi.op(1, 0, es(b5, 0.4, 0.9));
         tcap.forEach((n, j) => {
@@ -1232,6 +1331,21 @@
           n.e.classList.toggle('si-cap-g', lit[j] > 0.5);
         });
       }
+
+      /* outline to real: the pictures, where their outlines now are */
+      RL.forEach((o) => {
+        if (!o.img) return;
+        const refOp = o.ref ? (o.ref.raw == null ? 0 : o.ref.raw) : 0;
+        if (!o.src || !(refOp > 0.01)) { o.img.op(0); return; }
+        const bb = bboxOf(o.box());
+        if (!bb) { o.img.op(0); return; }
+        let r = bb, par = 'xMidYMid slice';
+        if (o.fit === 'cutout') { const w = bb.h * RIMG.cutAR; r = R(bb.x + bb.w / 2 - w / 2, bb.y, w, bb.h); par = 'xMidYMax meet'; }
+        else if (o.fit === 'logo') { const w = bb.w * 2.6, h = w * RIMG.logoAR; r = R(bb.x + bb.w / 2 - w / 2, bb.y + bb.h / 2 - h / 2, w, h); par = 'xMidYMid meet'; }
+        o.img.set('href', o.src).set('preserveAspectRatio', par)
+          .set('x', f(r.x)).set('y', f(r.y)).set('width', f(r.w)).set('height', f(r.h));
+        o.img.op(o.r * Math.min(1, refOp));
+      });
     }
 
     // headline bars and button for a format frame (k: 1 feed, 2 story, 3–4 banner)
@@ -1313,7 +1427,7 @@
      the drawing has them at p = k (drawP reaches k before the gate opens). The morph runs on its
      own clock (MDUR s) once the gate opens; leaving, the card fades where it is (MOUT s).
      Tiles: [selector in the card, wireframe rect, 'top' to crop from the top while in the frame]. */
-  const MDUR = 1.9, MOUT = 0.25, MIN = 0.15;
+  const MDUR = 2.3, MOUT = 0.25, MIN = 0.15;
   const MORPH = {
     0: { card: SHEET },
     1: { card: SHEET },
@@ -1328,7 +1442,7 @@
     6: { card: R(150, 140, 720, 690) },
     // page 1 of the draft → the WRITE box
     7: { tiles: [['.si-art-page', CSLOT(3), 'top']] },
-    8: { card: R(110, 170, 780, 600) },
+    8: { card: R(110, 170, 780, 230) }, // the request box: the tool tiles below stay in view while they turn real
   };
 
   function Real(sec, steps) {
@@ -1575,6 +1689,9 @@
       if (c.stamp) put(c.stamp, 'opacity', n3(es(d, 0.8, 1)));
       if (c.tint) put(c.tint, 'opacity', n3(tn));
       if (M.card) {
+        // word cards wait in their panel until the outlines around them have turned real
+        const a = es(d, 0.3, 0.46) * v, g = es(d, 0.46, 0.88);
+        const flying = a > 0.002 && g < 1;
         put(c.el, 'opacity', n3(a));
         put(c.el, 'visibility', a > 0.002 ? 'visible' : 'hidden');
         const F = c.F;
@@ -1665,7 +1782,11 @@
       // the drawing steps back while a real output is up
       const so = Math.round((1 - 0.64 * dim) * 500) / 500;
       if (so !== svgO) { svgO = so; svg.style.opacity = so; sec.classList.toggle('si-real-up', dim > 0.3); }
-      return cards.some((c) => c.d !== 0 && c.d !== 1);
+      // how far the drawing should have turned real, and for which step: the outlines turn real
+      // while the outputs develop in their frames (d 0.02 – 0.36), and go back as the card leaves
+      let rv = null;
+      cards.forEach((c) => { if (!c.m) return; const r = es(c.d, 0.02, 0.36) * c.v; if (r > 0 && (!rv || r > rv.r)) rv = { k: c.k, r }; });
+      return rv;
     }
     function pause() { cards.forEach((c) => { if (c.video && !c.video.paused) c.video.pause(); }); }
 
@@ -1721,7 +1842,7 @@
         // the sticky group rail is the only pinned thing: focus on the middle of the rest
         const sb = nh + stage.getBoundingClientRect().height;
         focus = sb + (vh - sb) / 2;
-        stills.forEach(({ sc, el, k }) => { const r = el.getBoundingClientRect(); if (r.width) { sc.setScale(Math.min(r.width, r.height) / 1000); sc.render(k, 0, { still: true }); } });
+        stills.forEach(({ sc, el, k }) => { const r = el.getBoundingClientRect(); if (r.width) { sc.setScale(Math.min(r.width, r.height) / 1000); sc.render(k, 0, { still: true, real: { k, r: 1 } }); } });
         if (real) real.layoutStills();
         stillActive();
         return;
@@ -1786,8 +1907,8 @@
       if (Math.abs(pT - pS) < 0.0004) pS = pT;
       const near = Math.round(pS);
       const settled = Math.abs(pS - near) < 0.02 && Math.abs(pT - pS) < 0.01 && near >= 0 ? near : null;
-      scene.render(drawP(pS), now(), { settled });
-      if (real) real.update(pS, dt, visible);
+      const rv = real ? real.update(pS, dt, visible) : null;
+      scene.render(drawP(pS), now(), { settled, real: rv });
       setActive(clamp(Math.round(pS), 0, last));
       setFill(pS);
       if (visible) raf = requestAnimationFrame(frame);
