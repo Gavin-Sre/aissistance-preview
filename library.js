@@ -41,6 +41,26 @@
   const tabs = L.tabs.filter(t => t.items && t.items.length);
   const T = Object.fromEntries(tabs.map(t => [t.id, t]));
 
+  /* The article is shown as a post on Nara's own journal, built from what the library already holds:
+     an AI Image Studio still for the cover, packshots and shelf prices (WORK_DATA) for the products the
+     routine names. Only the article text comes from the Content Engine; the page around it is our mock. */
+  const libImg = id => { const x = T.img && T.img.items.find(i => i.id === id); return x ? x.img : null; };
+  const BLOG = {
+    cover: 'img-carousel-bathroom-shelf',
+    /* the routine's four steps, in order, with the packshot and size shown */
+    shop: [['cleanser', 'img-cleanser-100ml-packshot', '100 ml', 'Cleanse'], ['serum', 'img-serum-30ml-packshot', '30 ml', 'Hydrate'],
+      ['cream', 'img-cream-50ml-packshot', '50 ml', 'Moisturise where needed'], ['sun-fluid', 'img-sun-fluid-40ml-packshot', '40 ml', 'Protect, every morning']],
+  };
+  const shelfPrice = (key, size) => {
+    const it = ((window.WORK_DATA || {}).items || []).find(x => x.key === key);
+    const z = it && (it.sizes || []).find(s => s.label === size);
+    return z ? `฿${num(z.price)}` : '';
+  };
+  const words = it => (it.blocks || []).map(b => b.text || (b.items || []).join(' ')).join(' ').split(/\s+/).filter(Boolean).length;
+  const readMin = it => Math.max(1, Math.round(words(it) / 220));
+  const slug = s => String(s).toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const dek = it => { const b = (it.blocks || []).find(x => x.t === 'p'); return b ? b.text : ''; };
+
   /* Head: the scale numbers count the whole library */
   const scale = $('#wk-scale');
   if (scale) {
@@ -169,14 +189,23 @@
       </li>`;
     }).join('')}</ul>${ASK}`,
 
-    art: t => `${head(t)}<ul class="wl-grid wl-grid--art">${t.items.map((it, i) => `
+    /* each article is a journal card: cover, title, opening line, then it opens as a blog post */
+    art: t => `${head(t)}<ul class="wl-grid wl-grid--art">${t.items.map((it, i) => {
+      const cover = libImg(BLOG.cover);
+      return `
       <li class="wl-tile wl-ac">
         <button class="wl-open" type="button" data-i="${i}" aria-haspopup="dialog">
-          <span class="wl-ph">${it.pages && it.pages[0] ? imgS(it.pages[0], `Cover page of the article: ${it.title}`) : ''}<span class="wl-tag">${it.status || 'Draft'}</span></span>
-          <span class="wl-ac-tx"><span class="wl-ac-t" lang="${it.lang || 'en'}">${it.title}</span><span class="wl-ac-m">${(it.pages || []).length} ${(it.pages || []).length === 1 ? 'page' : 'pages'}<span aria-hidden="true"> · </span>Read the full text</span></span>
+          <span class="wl-ph">${cover ? imgS(cover, '') : ''}<span class="wl-tag">${it.status || 'Draft'}</span></span>
+          <span class="wl-ac-tx" lang="${it.lang || 'en'}">
+            <span class="wl-ac-k">${brand} Journal<span aria-hidden="true"> · </span>${readMin(it)} min read</span>
+            <span class="wl-ac-t">${it.title}</span>
+            <span class="wl-ac-x">${dek(it)}</span>
+            <span class="wl-ac-m" lang="en">Read it as a blog post ${ARROW}</span>
+          </span>
         </button>
         ${stamp(t.tool, it.date)}
-      </li>`).join('')}</ul>${ASK}`,
+      </li>`;
+    }).join('')}</ul>${ASK}`,
 
     vis: t => `${head(t)}${t.items.map(it => {
       const s = it.sources || {};
@@ -343,6 +372,61 @@
       </div>
     </article>${stamp(e.tool, pg.date)}`;
 
+  /* The article as a post on Nara's journal, inside a browser frame. The text is the Content Engine's,
+     unedited: its first paragraph is the standfirst, the rest is the body. Where the text names a Nara
+     product, a product card follows that paragraph; the routine's products close the post. */
+  const blogProduct = ([key, id, size, step], cls) => {
+    const im = libImg(id);
+    return `<div class="${cls}">
+      <span class="wl-blog-pi">${im ? imgS(im, `${brand} ${pname(key)}, ${size}`) : ''}</span>
+      <span class="wl-blog-pt">${cls === 'wl-blog-card' ? '<span class="wl-blog-pk">In this step</span>' : `<span class="wl-blog-pk">${step}</span>`}<b>${brand} ${pname(key)}</b><span>${size}${shelfPrice(key, size) ? `<span aria-hidden="true"> · </span>${shelfPrice(key, size)}` : ''}</span></span>
+      ${cls === 'wl-blog-card' ? '<span class="wl-blog-add" aria-hidden="true">Add to bag</span>' : ''}
+    </div>`;
+  };
+  const blogPost = e => {
+    const it = e.it, lang = it.lang || 'en', cover = libImg(BLOG.cover);
+    const bs = it.blocks || [], first = bs.findIndex(b => b.t === 'p');
+    const body = bs.map((b, i) => {
+      if (i === first) return '';
+      let out = blocks([b]);
+      const named = b.t === 'p' && BLOG.shop.find(s => b.text.includes(`${brand} ${pname(s[0])}`));
+      if (named) out += blogProduct(named, 'wl-blog-card');
+      return out;
+    }).join('');
+    const nav = ['Shop', 'Routines', 'Journal', 'About'];
+    return `<div class="wl-art">
+      <div class="wl-art-note"><span class="wl-tag">${it.status || 'Draft'}</span><p><b>One way to use it.</b> The article text below is unedited. The page around it is our example of where it could live: ${brand}’s own journal, with the products it mentions a tap away.</p></div>
+      <div class="wl-blog">
+        <div class="wl-blog-bar" aria-hidden="true"><span class="wl-blog-dots"><i></i><i></i><i></i></span><span class="wl-blog-url"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>${slug(brand)}<span>/journal/${slug(it.title)}</span></span></div>
+        <div class="wl-blog-site">
+          <div class="wl-blog-nav" aria-hidden="true">
+            <img src="media/work/brand/nara-logo-cream.png" alt="" width="560" height="283">
+            <span class="wl-blog-links">${nav.map(n => `<span${n === 'Journal' ? ' class="on"' : ''}>${n}</span>`).join('')}</span>
+            <span class="wl-blog-bag">Bag (0)</span>
+          </div>
+          <article class="wl-blog-post" lang="${lang}" aria-label="The article, shown as a blog post">
+            <header class="wl-blog-hero">
+              <div class="wl-blog-hd">
+                <p class="wl-blog-k" lang="en">Journal<span aria-hidden="true"> · </span>Routines for the heat</p>
+                <h4>${it.title}</h4>
+                <p class="wl-blog-dek">${dek(it)}</p>
+                <p class="wl-blog-by" lang="en">${brand} Journal<span aria-hidden="true"> · </span>${nb(it.date)}<span aria-hidden="true"> · </span>${readMin(it)} min read</p>
+              </div>
+              ${cover ? `<figure class="wl-blog-fig">${imgL(cover, `${brand} ${pname('serum')} on a stone vanity with a linen towel and centella leaves`)}<figcaption lang="en">Cover made with AI Image Studio</figcaption></figure>` : ''}
+            </header>
+            <div class="wl-blog-body">${body}</div>
+            <aside class="wl-blog-shop" lang="en" aria-label="The routine in this post">
+              <h5>Shop the routine in this post</h5>
+              <div class="wl-blog-row">${BLOG.shop.map(s => blogProduct(s, 'wl-blog-prod')).join('')}</div>
+            </aside>
+          </article>
+        </div>
+      </div>
+      ${it.sourcesNote ? `<p class="wl-art-src"><b>Sources.</b> ${it.sourcesNote}</p>` : ''}
+      ${stamp(e.tool, it.date)}
+    </div>${ASK_DLG}`;
+  };
+
   const html = e => {
     if (e.mode === 'media') {
       const stage = e.mp4
@@ -356,23 +440,7 @@
       return `<div class="wl-langs" role="group" aria-label="Market and language">${e.pages.map((pg, i) => `<button type="button" data-pg="${i}" aria-pressed="${i === sel}"><b>${shortLang(pg.langName)}</b><span>${pg.market}</span></button>`).join('')}</div>
         <div class="wl-sheet" aria-live="polite">${pdpSheet(e, e.pages[sel])}</div>${ASK_DLG}`;
     }
-    if (e.mode === 'art') {
-      const it = e.it, pages = it.pages || [];
-      return `<div class="wl-art">
-        <div class="wl-art-note"><span class="wl-tag">${it.status || 'Draft'}</span><p><b>Sources.</b> ${it.sourcesNote || ''}</p></div>
-        <div class="wl-art-cols">
-          ${pages.length ? `<div class="wl-art-pages">
-            <div class="wl-art-big">${imgL(pages[0], `Page 1 of ${pages.length} of the article`)}</div>
-            ${pages.length > 1 ? `<div class="wl-art-th" role="group" aria-label="Pages of the article">${pages.map((pg, i) => `<button type="button" data-page="${i}" aria-pressed="${i === 0}" aria-label="Page ${i + 1}">${imgS(pg, '')}<span aria-hidden="true">${i + 1}</span></button>`).join('')}</div>` : ''}
-          </div>` : ''}
-          <article class="wl-page wl-art-text" lang="${it.lang || 'en'}">
-            <header class="wl-page-top" lang="en"><span>Article · ${it.status || 'Draft'}</span><span>Full text · unedited</span></header>
-            <div class="wl-page-main"><h4>${it.title}</h4>${blocks(it.blocks)}</div>
-          </article>
-        </div>
-        ${stamp(e.tool, it.date)}
-      </div>${ASK_DLG}`;
-    }
+    if (e.mode === 'art') return blogPost(e);
     return '';
   };
 
@@ -457,13 +525,6 @@
       pdpLang = pg.marketKey;
       $$('.wl-langs button', body).forEach(x => x.setAttribute('aria-pressed', x === lb));
       $('.wl-sheet', body).innerHTML = pdpSheet(ent, pg);
-      return;
-    }
-    const pb = e.target.closest('.wl-art-th button');
-    if (pb) {
-      const pages = V.list[V.pos].it.pages, i = +pb.dataset.page;
-      $$('.wl-art-th button', body).forEach(x => x.setAttribute('aria-pressed', x === pb));
-      $('.wl-art-big', body).innerHTML = imgL(pages[i], `Page ${i + 1} of ${pages.length} of the article`);
       return;
     }
     if (e.target.closest('.wl-vplay')) {
