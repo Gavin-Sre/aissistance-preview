@@ -22,8 +22,8 @@
   const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2l10 5.8-10 5.8z" fill="currentColor"/></svg>';
   const PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h2.6v11H3zM8.4 1.5H11v11H8.4z" fill="currentColor"/></svg>';
-  const ASK = `<div class="ask wl-ask"><p>This is what we made for ${brand}. We can do the same for your products.</p><a class="ask-btn" href="#contact">Talk to us ${ARROW}</a></div>`;
-  const ASK_DLG = `<div class="ask ask--dlg"><p>Want this for your own products?</p><a class="ask-btn" href="#contact" data-ask>Talk to us ${ARROW}</a></div>`;
+  const ASK = `<div class="ask wl-ask"><p>This is what we made for ${brand}. We can do the same for your products.</p><a class="ask-btn" href="#contact">Book a coffee chat ${ARROW}</a></div>`;
+  const ASK_DLG = `<div class="ask ask--dlg"><p>Want this for your own products?</p><a class="ask-btn" href="#contact" data-ask>Book a coffee chat ${ARROW}</a></div>`;
   /* grid pictures use the small file; the viewer uses the large one */
   const imgS = (im, alt, extra = '') => `<picture><source type="image/webp" srcset="${im.s.webp}"><img src="${im.s.jpg}" alt="${alt}" width="${im.s.w}" height="${im.s.h}" loading="lazy" decoding="async"${extra}></picture>`;
   /* video posters: a frame from a sprite sheet (one column of frames, see sprites() in tools/work-library.py) */
