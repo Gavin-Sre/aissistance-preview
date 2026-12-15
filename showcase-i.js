@@ -239,11 +239,11 @@
     style: [MLB + 'batch-25-serum-glass-architecture-s.webp', MLB + 'batch-26-serum-droplet-tile-s.webp', MLB + 'batch-27-serum-linen-portrait-s.webp'],
     pdp: MLB + 'batch-26-serum-droplet-tile-s.webp',
     ghost: MLB + 'frame-1212-wide-lazada-th-s.webp',
-    // phones: story = the Songkran portrait ad, feed = the cleanser film, shop = the Sun Fluid in hand
+    // phones: story = the Lunar New Year serum still (4:5), feed = the cleanser film, shop = the Sun Fluid in hand
     feed: [MI + 'vid05-frame.webp', MLB + 'vid-51-gentle-cleanser-pump-stone-tray-poster.webp', MI + 'vid02-frame.webp'],
     frame(s, k) {
       if (s === 2) return k === 0 ? this.pdp : null; // frame 0 is the front page's picture
-      if (s === 3) return [MLB + 'season-christmas-03-serum-evergreen-macro-s.webp', MLB + 'season-songkran-01-water-bowl-serum-s.webp',
+      if (s === 3) return [MLB + 'season-christmas-03-serum-evergreen-macro-s.webp', MLB + 'season-lunar-new-year-01-serum-red-envelope-l.webp',
         MLB + 'season-shopee-11-11-07-serum-11-11-dark-s.webp', MLB + 'season-lunar-new-year-03-lunar-new-year-hero-wide-l.webp',
         MLB + 'frame-1212-wide-shopee-th-s.webp'][k];
       if (s === 4) return k === 3 ? 'media/work-h/swap-output-1212-sun-fluid-1200.webp' : k === 4 ? 'media/work-h/swap-input-1212-serum-640.webp' : null; // 0–2: feature cards, which failed on the platform
@@ -1432,7 +1432,7 @@
     0: { card: SHEET },
     1: { card: SHEET },
     2: { card: PSLOT(0) },
-    // Songkran 4:5 → the 4:5 feed frame; Lunar New Year 2:1 → the 16:9 campaign frame;
+    // Lunar New Year 4:5 → the 4:5 feed frame; Lunar New Year 2:1 → the 16:9 campaign frame;
     // Christmas 1:1 → the 1:1 square; 11.11 1:1 → the 9:16 story (in si-extra "seasonal" col order)
     3: { tiles: [['.si-is-hero', SLOT[1]], ['.si-is-c:nth-child(1)', SLOT[3]], ['.si-is-c:nth-child(2)', SLOT[0]], ['.si-is-c:nth-child(3)', SLOT[2]]] },
     // before banner → "any banner" (left), after → the banner with your product (right)
@@ -1845,6 +1845,7 @@
         stills.forEach(({ sc, el, k }) => { const r = el.getBoundingClientRect(); if (r.width) { sc.setScale(Math.min(r.width, r.height) / 1000); sc.render(k, 0, { still: true, real: { k, r: 1 } }); } });
         if (real) real.layoutStills();
         stillActive();
+        headFade();
         return;
       }
       if (deskQ.matches) focus = nh + (vh - nh) / 2;
@@ -1861,6 +1862,20 @@
       target();
       kick();
     }
+    // the pinned heading: shown while step 1 is read, fading out over the first morph (20–55 % of the way to step 2)
+    const head = sec.querySelector('.si-head');
+    let headO = -1, headPin = null;
+    function headFade() {
+      if (!head) return;
+      const live = mode === 'live';
+      // stuck = sitting at its sticky top while the track slides up underneath
+      const pin = live && head.getBoundingClientRect().top <= parseFloat(getComputedStyle(head).top) + 1
+        && head.nextElementSibling.getBoundingClientRect().top < head.getBoundingClientRect().bottom;
+      const o = live ? 1 - clamp((pT - 0.2) / 0.35) : 1;
+      const q = Math.round(o * 100) / 100;
+      if (q !== headO) { headO = q; head.style.setProperty('--si-head-o', q); head.style.setProperty('--si-band-o', Math.min(1, q * 2.5)); head.classList.toggle('si-gone', q === 0); }
+      if (pin !== headPin) { headPin = pin; head.classList.toggle('si-pinned', pin); }
+    }
     function target() {
       if (!centers.length) return;
       const y = window.scrollY + focus, c = centers, n = c.length;
@@ -1869,6 +1884,7 @@
       else if (y >= c[n - 1]) p = n - 1;
       else { let k = 0; while (k < n - 2 && y >= c[k + 1]) k++; p = k + (y - c[k]) / (c[k + 1] - c[k]); }
       pT = p;
+      headFade();
     }
     function setActive(k) {
       if (k === active) return;

@@ -25,6 +25,28 @@
   padding-bottom: clamp(20px, 3vw, 48px);
 }
 
+/* ── pinned heading (2026-12-15): "How it works." stays under the nav while the first step
+   is read, then fades as the drawing starts to move (showcase-i.js sets --si-head-o and
+   .si-pinned). Phones: it sits over the stage's empty top-left; from 900 px it keeps to the
+   steps column. Not under reduced motion, where nothing is pinned but the rail. ── */
+@media (prefers-reduced-motion: no-preference) {
+  .si-js .si-head { position: sticky; top: var(--nav-h); z-index: 3; pointer-events: none; }
+  .si-js .si-head > * { pointer-events: auto; }
+  /* the words fade by colour, the band under them by opacity, so the band can outlast the words */
+  .si-js .si-head .t-title { color: color-mix(in srgb, var(--ink) calc(var(--si-head-o, 1) * 100%), transparent); }
+  .si-js .si-head .t-lead { transition: opacity .35s; }
+  .si-js .si-head.si-pinned > * { pointer-events: none; }
+  .si-js .si-head.si-pinned .t-lead { opacity: 0; }
+  .si-js .si-head.si-gone { visibility: hidden; }
+  /* while pinned, the title carries a band of page black so step text slides under it, not through it */
+  .si-js .si-head .t-title { position: relative; }
+  .si-js .si-head.si-pinned .t-title::before { content: ""; position: absolute; z-index: -1; inset: -12px -16px -28px; background: linear-gradient(var(--bg) 70%, rgba(8, 7, 6, 0)); opacity: var(--si-band-o, 1); }
+}
+@media (min-width: 900px) {
+  .si-head { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(28px, 3.4vw, 56px); }
+  .si-head > * { grid-column: 1; }
+}
+
 /* ── track: stage + steps ── */
 .si-track { position: relative; }
 

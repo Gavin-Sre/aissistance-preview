@@ -38,7 +38,8 @@
     : `<p>${b.text}</p>`).join('');
   const firstBullet = it => { const b = (it.blocks || []).find(x => x.t === 'bullets' && x.items && x.items.length); return b ? b.items[0] : ''; };
 
-  const tabs = L.tabs.filter(t => t.items && t.items.length);
+  /* Videos lead (Gavin, 2026-12-15); the rest keep the data's order */
+  const tabs = L.tabs.filter(t => t.items && t.items.length).sort((a, b) => (b.id === 'vid') - (a.id === 'vid'));
   const T = Object.fromEntries(tabs.map(t => [t.id, t]));
 
   /* The article is shown as a post on Nara's own journal, built from what the library already holds:
