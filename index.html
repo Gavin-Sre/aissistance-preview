@@ -110,9 +110,9 @@
 .row.rev { animation-direction: reverse; }
 .ticker.paused .row { animation-play-state: paused; }
 .row > div { display: flex; }
-.cell { flex: none; width: clamp(140px, 16vw, 210px); height: clamp(84px, 9vw, 112px); display: grid; place-items: center; border-right: 1px solid var(--line); border-top: 1px solid var(--line); }
+.cell { flex: none; width: clamp(140px, 16vw, 210px); height: clamp(84px, 9vw, 112px); display: grid; grid-template: 100% / 100%; place-items: center; border-right: 1px solid var(--line); border-top: 1px solid var(--line); }
 .row.rev .cell { border-bottom: 1px solid var(--line); }
-.cell img { max-width: 62%; max-height: 42%; width: auto; height: auto; opacity: .72; transition: opacity .3s; }
+.cell img { max-width: 62%; max-height: 48%; width: auto; height: auto; opacity: .72; transition: opacity .3s; }
 .cell:hover img { opacity: 1; }
 /* colour on hover (mouse only): the row stops, the cell turns to a soft cream card and the brand's own colour logo fades in */
 .cell { position: relative; transition: background-color .35s var(--ease); }
@@ -576,7 +576,7 @@
     <div class="row rev" id="row-b" style="--dur:100s"></div>
   </div>
   <div class="wrap">
-    <div class="tick-foot"><span id="brand-list">Samsung, Nestlé, P&amp;G, Nivea, Ralph Lauren and many more.</span><a class="ask-pill" href="#contact">Book a coffee chat <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <div class="tick-foot"><span id="brand-list">Samsung, Unilever, P&amp;G, Nivea, Ralph Lauren and many more.</span><a class="ask-pill" href="#contact">Book a coffee chat <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
 </section>
 
@@ -1196,17 +1196,17 @@
   syncBtn();
 
   /* Customer ticker */
-  const LOGOS = [["Samsung","samsung.png"],["Nestlé","nestle.png"],["P&G","p-g.png"],["Panasonic","panasonic.png"],["Mars","mars.png"],["Ralph Lauren","ralph-lauren.png"],["Häfele","hafele.png"],["Oakley","oakley.png"],["Amore Pacific","amore-pacific.png"],["Decathlon","decathlon.png"],["Galderma","galderma.png"],["Bioré","biore.png"],["Cetaphil","cetaphil.png"],["Jergens","jergens.png"],["Boots","boots.png"],["Suntory","suntory.png"],["Kohler","kohler.png"],["Kellogg’s","kelloggs.png"],["Electrolux","electrolux.png"],["Curél","curel.png"],["Wrigley","wrigley.png"],["Blackmores","blackmores.png"],["Lotus’s","lotuss.png"],["Makro","makro.png"],["Michelin","michelin.png"],["Nivea","nivea.png"],["Alastin","alastin.png"],["Restylane","restylane.png"],["Eucerin","eucerin.png"],["Supersports","supersports.png"],["Unicharm","unicharm.png"],["Pigeon","pigeon.png"],["Ray-Ban","ray-ban.png"],["Royal Canin","royal-canin.png"],["Benzac","benzac.png"],["Pure Form","pure-form.png"],["Rojukiss","rojukiss.png"],["Konvy","konvy.png"]];
+  const LOGOS = [["Samsung","samsung.png"],["Unilever","unilever.png"],["P&G","p-g.png"],["Ralph Lauren","ralph-lauren.png"],["Sony","sony.png"],["Mars","mars.png"],["Shiseido","shiseido.png"],["Nivea","nivea.png"],["Microsoft","microsoft.png"],["Laneige","laneige.png"],["Decathlon","decathlon.png"],["Cetaphil","cetaphil.png"],["Häfele","hafele.png"],["Haleon","haleon.png"],["Boots","boots.png"],["Kellanova","kellanova.png"],["Blackmores","blackmores.png"],["Buzz Pets Food","buzz-pets-food.png"],["NARS","nars.png"],["Konvy","konvy.png"],["Beiersdorf","beiersdorf.png"],["Royal Canin","royal-canin.png"],["Amore Pacific","amore-pacific.png"],["Vaseline","vaseline.png"],["Galderma","galderma.png"],["Kohler","kohler.png"],["Eucerin","eucerin.png"],["Lee Kum Kee","lee-kum-kee.png"],["Sulwhasoo","sulwhasoo.png"],["Supersports","supersports.png"],["Essilor","essilor.png"],["Anessa","anessa.png"],["Kalbe","kalbe.png"],["Dysport","dysport.png"],["Lamptan","lamptan.png"],["Benzac","benzac.png"],["Rojukiss","rojukiss.png"],["Sculptra","sculptra.png"],["Pure Form","pure-form.png"]];
   const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* colour versions from each brand's own site or Wikimedia (media/LOGOS-AUDIT.md), shown on hover with a mouse */
-  const COLOR = new Set(["alastin.png", "amore-pacific.png", "benzac.png", "biore.png", "blackmores.png", "boots.png", "cetaphil.png", "curel.png", "decathlon.png", "electrolux.png", "eucerin.png", "galderma.png", "hafele.png", "jergens.png", "kelloggs.png", "kohler.png", "konvy.png", "lotuss.png", "makro.png", "mars.png", "michelin.png", "nestle.png", "nivea.png", "oakley.png", "p-g.png", "panasonic.png", "pigeon.png", "ralph-lauren.png", "ray-ban.png", "restylane.png", "rojukiss.png", "royal-canin.png", "samsung.png", "suntory.png", "supersports.png", "unicharm.png", "wrigley.png"]);
+  const COLOR = new Set(["amore-pacific.png", "anessa.png", "beiersdorf.png", "benzac.png", "blackmores.png", "boots.png", "buzz-pets-food.png", "cetaphil.png", "decathlon.png", "dysport.png", "essilor.png", "eucerin.png", "galderma.png", "hafele.png", "haleon.png", "kalbe.png", "kellanova.png", "kohler.png", "konvy.png", "lamptan.png", "laneige.png", "lee-kum-kee.png", "mars.png", "microsoft.png", "nars.png", "nivea.png", "p-g.png", "ralph-lauren.png", "rojukiss.png", "royal-canin.png", "samsung.png", "sculptra.png", "shiseido.png", "sony.png", "sulwhasoo.png", "supersports.png", "unilever.png", "vaseline.png"]);
   const HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const cells = list => list.map(([n, f]) => {
     const c = HOVER && COLOR.has(f);
     return `<div class="cell${c ? ' has-c' : ''}"><img src="media/logos/${f}" alt="${esc(n)}" loading="lazy">${c ? `<img class="lc" src="media/logos-color/${f}" alt="" loading="lazy">` : ''}</div>`;
   }).join('');
   const fill = (el, list) => { el.innerHTML = `<div>${cells(list)}</div><div aria-hidden="true">${cells(list)}</div>`; $$('[aria-hidden] img', el).forEach(i => i.alt = ''); };
-  fill($('#row-a'), LOGOS.slice(0, 19)); fill($('#row-b'), LOGOS.slice(19));
+  fill($('#row-a'), LOGOS.slice(0, 20)); fill($('#row-b'), LOGOS.slice(20));
   const ticker = $('#ticker');
   new IntersectionObserver(([e]) => ticker.classList.toggle('paused', !e.isIntersecting)).observe(ticker);
 
