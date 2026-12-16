@@ -99,7 +99,7 @@
 .sec + .sec { border-top: 1px solid var(--line); }
 .head { display: grid; gap: 16px; max-width: 760px; }
 /* no one-word last lines in page copy (the showcases set their own) */
-.hero p, #customers p { text-wrap: pretty; }
+.hero p, #customers p, #how p, #how dd { text-wrap: pretty; }
 
 /* Customers */
 .cust-head { display: grid; gap: 10px; }
@@ -124,6 +124,83 @@
 
 /* placeholder tag: a dashed mono label on draft copy (used in the contact section) */
 .tm-tbd { display: inline-block; margin: 0 8px 4px 0; padding: 2px 6px 2px 7px; border: 1px dashed rgba(224, 198, 118, .4); border-radius: 3px; font: 500 12px/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-mid); vertical-align: 1px; }
+
+/* How we work with you (#how): an engagement track. Phone: one gold rail down the left.
+   Desktop: the five phases as columns on one rail, the human checks sitting on the rail between them. */
+.tm-track { --rx: 7px; --pad: 40px; --d: 850ms; position: relative; list-style: none; margin: clamp(48px, 7vw, 72px) 0 0; padding: 0; }
+.tm-ph { position: relative; padding-left: var(--pad); }
+.tm-ph::before { content: ""; position: absolute; left: calc(var(--rx) - .5px); top: 9px; bottom: -9px; width: 1px; background: linear-gradient(180deg, var(--gold), var(--gold-mid)); opacity: .6; transform-origin: 50% 0; }
+.tm-ph:last-child::before { bottom: 0; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.tm-node { position: absolute; left: calc(var(--rx) - 3.5px); top: 5.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-hi); box-shadow: var(--glow); }
+.tm-n { margin: 0; font: 500 12px/18px var(--f-mono); letter-spacing: .2em; color: var(--gold); }
+.tm-ph h3 { margin: 10px 0 0; font: 300 30px/1.12 var(--f-display); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.tm-rows { margin: 22px 0 0; display: grid; }
+.tm-rows > div { display: grid; gap: 5px; align-content: start; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.tm-rows dt { font: 500 12px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-mid); }
+.tm-rows dd { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--cream); }
+.tm-ok { position: relative; display: flex; align-items: center; min-height: 20px; margin: 0; padding: 22px 0 44px; font: 500 12px/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.tm-ok svg { position: absolute; left: calc(var(--rx) - var(--pad) - 10px); top: 50%; margin-top: -21px; width: 20px; height: 20px; max-width: none; overflow: visible; filter: drop-shadow(0 0 6px rgba(224, 198, 118, .35)); }
+.tm-ok svg circle { fill: var(--bg); stroke: var(--gold); stroke-width: 1; }
+.tm-ok svg path { fill: none; stroke: var(--gold-hi); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.tm-ph:last-child { padding-bottom: 8px; }
+.tm-ways { display: grid; margin-top: 48px; border-top: 1px solid var(--line-gold); }
+.tm-ways > div { padding: 24px 0 26px; }
+.tm-ways > div + div { border-top: 1px solid var(--line); }
+.tm-ways h3 { margin: 0; font: 300 24px/1.2 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.tm-ways p { margin: 8px 0 0; font-size: 15.5px; color: var(--cream); max-width: 48ch; }
+/* five columns only once each is about 190px wide (1220px); below that the phases stay on the left rail,
+   kept to a readable measure, and from 900px each phase's three rows sit side by side */
+@media (min-width: 600px) and (max-width: 899px) { .tm-track { max-width: 720px; } }
+@media (min-width: 900px) and (max-width: 1219px) { .tm-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
+@media (min-width: 1220px) {
+  .tm-track { --g: clamp(36px, 3vw, 44px); --d: 620ms; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--g); margin-top: 112px; }
+  .tm-ph { grid-row: span 5; display: grid; grid-template-rows: subgrid; padding: 30px 0 0; }
+  .tm-ph::before { left: 0; right: calc(-1 * var(--g)); top: 0; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, var(--gold), var(--gold-mid)); transform-origin: 0 50%; }
+  .tm-ph:last-child::before { right: 0; -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent); mask-image: linear-gradient(90deg, #000 50%, transparent); }
+  .tm-node { left: -3.5px; top: -3.5px; }
+  .tm-ph h3 { font-size: clamp(24px, 2.1vw, 30px); margin-top: 8px; }
+  .tm-rows { grid-row: span 3; display: grid; grid-template-rows: subgrid; margin-top: 26px; }
+  .tm-rows dd { font-size: 15px; }
+  /* the check sits on the rail in the gap after its phase, its label above the rail */
+  .tm-ok { position: absolute; top: 0; left: calc(100% + var(--g) / 2); width: 0; min-height: 0; padding: 0; display: block; }
+  .tm-ok svg { left: -10px; top: -10px; margin: 0; }
+  .tm-ok span { position: absolute; bottom: 22px; left: 0; width: 9em; transform: translateX(-50%); text-align: center; color: var(--gold-mid); }
+  .tm-ph:last-child { padding-bottom: 0; }
+}
+@media (min-width: 900px) {
+  .tm-ways { grid-template-columns: 1fr 1fr; margin-top: clamp(72px, 7vw, 104px); }
+  .tm-ways > div { padding: 30px 48px 0 0; }
+  .tm-ways > div + div { border-top: 0; border-left: 1px solid var(--line); padding-left: 48px; }
+  .tm-ways h3 { font-size: clamp(24px, 2vw, 28px); }
+}
+/* Reveal, once: the rail draws from phase 01 to 05 and each phase fades in as the line reaches it.
+   The script adds .tm-anim only when motion is allowed, so without it everything simply shows. */
+.tm-anim .tm-ph::before { transform: scale(1, 0); transition: transform var(--d) linear; }
+.tm-anim .tm-node { opacity: 0; transition: opacity .5s var(--ease); }
+.tm-anim .tm-n, .tm-anim .tm-ph h3, .tm-anim .tm-rows { opacity: 0; transform: translateY(8px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.tm-anim .tm-ok { opacity: 0; transition: opacity .5s var(--ease) calc(var(--d) * .8); }
+.tm-anim .tm-ph.in::before { transform: none; }
+.tm-anim .tm-ph.in .tm-node, .tm-anim .tm-ph.in .tm-n, .tm-anim .tm-ph.in h3, .tm-anim .tm-ph.in .tm-rows, .tm-anim .tm-ph.in .tm-ok { opacity: 1; transform: none; }
+.tm-anim .tm-ph.now::before, .tm-anim .tm-ph.now * { transition: none !important; }
+@media (min-width: 1220px) { .tm-anim .tm-ph::before { transform: scale(0, 1); } }
+
+/* Free assessment (2026-12-16): one gold box around phases 01 and 02, drawn by the two phases' ::after,
+   with its label sitting on the top edge. Phone and up to 1219px the box runs down the rail;
+   from 1220px it frames the first two columns' cards, under the rail. */
+.tm-free::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border: 1px solid var(--line-gold); background: rgba(224, 198, 118, .035); }
+.tm-free--a::after { top: -28px; right: -12px; bottom: 0; left: -12px; border-bottom: 0; border-radius: 16px 16px 0 0; }
+.tm-free--b::after { top: 0; right: -12px; bottom: 12px; left: -12px; border-top: 0; border-radius: 0 0 16px 16px; }
+.tm-free-k { position: absolute; top: -40px; left: 0; z-index: 1; margin: 0; padding: 4px 10px; border-radius: 12px; background: var(--gold); color: #17140c; font: 500 12px/16px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.tm-track { isolation: isolate; margin-top: clamp(72px, 9vw, 96px); }
+@media (min-width: 1220px) {
+  /* the box frames the two phases' cards under the rail, so the rail, checks and their labels stay clear of it */
+  .tm-ph { padding-top: 44px; }
+  .tm-free--a::after { top: 20px; right: calc(-1 * var(--g) / 2); bottom: -28px; left: -22px; border: 1px solid var(--line-gold); border-right: 0; border-radius: 16px 0 0 16px; }
+  .tm-free--b::after { top: 20px; right: calc(-1 * var(--g) / 2); bottom: -28px; left: calc(-1 * var(--g) / 2); border: 1px solid var(--line-gold); border-left: 0; border-radius: 0 16px 16px 0; }
+  .tm-free-k { top: 8px; left: -10px; }
+}
+.tm-anim .tm-free::after, .tm-anim .tm-free-k { opacity: 0; transition: opacity .7s var(--ease); }
+.tm-anim .tm-ph.in.tm-free::after, .tm-anim .tm-ph.in .tm-free-k { opacity: 1; }
 
 /* The work: Nara, our demo brand, shown as a brand's own range page on the dark gold stage.
    Head and true counts, then what Brand Book learned, then the shelf of 12 cream packshots.
@@ -882,6 +959,78 @@
   </dialog>
 </section>
 
+<section class="sec" id="how" aria-labelledby="how-t">
+  <div class="wrap">
+    <div class="tm">
+      <div class="head">
+        <h2 class="t-title" id="how-t">How we work with you.</h2>
+        <p class="t-lead">Five phases, from learning your brand to work live in every market. The first two, up to the audit, are a free assessment. A person checks the work at every step.</p>
+      </div>
+      <ol class="tm-track" id="tm-track">
+      <li class="tm-ph tm-free tm-free--a">
+        <p class="tm-free-k">Free assessment</p>
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">01</p>
+        <h3>Discovery</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Turn your guidelines, past campaigns and product data into a Brand Book and Brand Voice.</dd></div>
+          <div><dt>You get</dt><dd>Your brand, captured once and used by every tool.</dd></div>
+          <div><dt>In the room</dt><dd>Your brand and marketing leads, with our team.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph tm-free tm-free--b">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">02</p>
+        <h3>Audit</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Check your product pages, images and AI visibility, market by market.</dd></div>
+          <div><dt>You get</dt><dd>An audit readout with what to fix first.</dd></div>
+          <div><dt>In the room</dt><dd>Your e-commerce leads, with our team.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">03</p>
+        <h3>Plan</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Agree priorities and the next campaign with you.</dd></div>
+          <div><dt>You get</dt><dd>A plan for each market.</dd></div>
+          <div><dt>In the room</dt><dd>Your marketing leads, with our team.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">04</p>
+        <h3>Produce</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Make product pages, images, campaign frames, video and articles with our tools.</dd></div>
+          <div><dt>You get</dt><dd>Finished work, every piece checked by a person.</dd></div>
+          <div><dt>In the room</dt><dd>Our team. You approve.</dd></div>
+        </dl>
+        <p class="tm-ok"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.3 10.3l2.5 2.5 5-5.4"/></svg><span>Checked by a person</span></p>
+      </li>
+      <li class="tm-ph">
+        <span class="tm-node" aria-hidden="true"></span>
+        <p class="tm-n" aria-hidden="true">05</p>
+        <h3>Launch and&nbsp;measure</h3>
+        <dl class="tm-rows">
+          <div><dt>We</dt><dd>Put the work live on your marketplaces and track sales and AI visibility.</dd></div>
+          <div><dt>You get</dt><dd>A regular readout of what moved.</dd></div>
+          <div><dt>In the room</dt><dd>Your e-commerce leads, with our team.</dd></div>
+        </dl>
+      </li>
+      </ol>
+      <div class="tm-ways">
+        <div><h3>We run it for you.</h3><p>Our team runs every phase, start to finish.</p></div>
+        <div><h3>Your team runs it.</h3><p>Ask the agent in plain words; our team checks what it makes.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Contact: A "The invitation" + C "The first meeting, laid out".
      PLACEHOLDERS until Gavin confirms: the letter is a draft in Jeffrey's name, the meeting length and
      the email address. Email is the only channel (2026-12-15). The address never sits in the HTML as text:
@@ -1029,6 +1178,33 @@
   /* Showcase I. Its section starts hidden; show it once its script has bound the sc:show listener */
   const sc = document.getElementById('slow-motion-clear');
   if (sc) addEventListener('DOMContentLoaded', () => { sc.hidden = false; sc.dispatchEvent(new Event('sc:show')); });
+}
+</script>
+<script>
+/* How we work (#how): the track reveal. Phases join a queue as they scroll into view and play
+   strictly in order, one at a time; a phase already scrolled past shows at once. */
+{
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const track = document.getElementById('tm-track');
+  if (!RM && 'IntersectionObserver' in window) {
+    track.classList.add('tm-anim');
+    const phs = [...track.children];
+    let ready = -1, shown = -1, busy = false;
+    const dur = () => parseFloat(getComputedStyle(track).getPropertyValue('--d')) || 700;
+    const step = () => {
+      while (!busy && shown < ready) {
+        const ph = phs[++shown];
+        if (ph.getBoundingClientRect().bottom < 0) { ph.classList.add('now', 'in'); continue; }
+        ph.classList.add('in'); busy = true;
+        setTimeout(() => { busy = false; step(); }, dur());
+      }
+    };
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting || e.boundingClientRect.top < 0) { ready = Math.max(ready, phs.indexOf(e.target)); io.unobserve(e.target); }
+      step();
+    }, { rootMargin: '0px 0px -12% 0px' });
+    phs.forEach(ph => io.observe(ph));
+  }
 }
 </script>
 <script src="work-data.js"></script>
