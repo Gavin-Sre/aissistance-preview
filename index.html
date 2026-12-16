@@ -190,7 +190,8 @@
 .tm-free::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border: 1px solid var(--line-gold); background: rgba(224, 198, 118, .035); }
 .tm-free--a::after { top: -28px; right: -12px; bottom: 0; left: -12px; border-bottom: 0; border-radius: 16px 16px 0 0; }
 .tm-free--b::after { top: 0; right: -12px; bottom: 12px; left: -12px; border-top: 0; border-radius: 0 0 16px 16px; }
-.tm-free-k { position: absolute; top: -40px; left: 0; z-index: 1; margin: 0; padding: 4px 10px; border-radius: 12px; background: var(--gold); color: #17140c; font: 500 12px/16px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.tm-free-k { position: absolute; top: -40px; left: 0; z-index: 1; margin: 0; }
+.tm-free-k span { display: inline-block; padding: 4px 10px; border-radius: 12px; background: var(--gold); color: #17140c; font: 500 12px/16px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
 .tm-track { isolation: isolate; margin-top: clamp(72px, 9vw, 96px); }
 @media (min-width: 1220px) {
   /* the box frames the two phases' cards under the rail, so the rail, checks and their labels stay clear of it */
@@ -199,6 +200,11 @@
   .tm-free--b::after { top: 20px; right: calc(-1 * var(--g) / 2); bottom: -28px; left: calc(-1 * var(--g) / 2); border: 1px solid var(--line-gold); border-left: 0; border-radius: 0 16px 16px 0; }
   .tm-free-k { top: 8px; left: -10px; }
 }
+/* phones to 1219px: the box runs longer than a screen, so its chip follows the reader down it,
+   pinned under the nav, and leaves with the box's bottom edge (the #how script sets .is-stuck and top) */
+/* pinned, the chip's box becomes a band the box's width: page black fading out at the bottom,
+   with gold sides that carry on the box's own edges, so the steps slide under it */
+.tm-free-k.is-stuck { position: fixed; z-index: 40; padding: 12px 11px 22px; border: 1px solid var(--line-gold); border-width: 0 1px; background: linear-gradient(var(--bg) 70%, rgba(8, 7, 6, 0)); }
 .tm-anim .tm-free::after, .tm-anim .tm-free-k { opacity: 0; transition: opacity .7s var(--ease); }
 .tm-anim .tm-ph.in.tm-free::after, .tm-anim .tm-ph.in .tm-free-k { opacity: 1; }
 
@@ -968,7 +974,7 @@
       </div>
       <ol class="tm-track" id="tm-track">
       <li class="tm-ph tm-free tm-free--a">
-        <p class="tm-free-k">Free assessment</p>
+        <p class="tm-free-k"><span>Free assessment</span></p>
         <span class="tm-node" aria-hidden="true"></span>
         <p class="tm-n" aria-hidden="true">01</p>
         <h3>Discovery</h3>
@@ -1204,6 +1210,36 @@
       step();
     }, { rootMargin: '0px 0px -12% 0px' });
     phs.forEach(ph => io.observe(ph));
+  }
+
+  /* Free assessment chip: on phones and up to 1219px it follows the reader down the box (Discovery
+     and Audit), pinned under the nav, then leaves with the box's bottom edge, like a sticky label
+     that spans both phases. From 1220px the box fits on one screen and the chip stays put. */
+  const chip = track.querySelector('.tm-free-k'), fa = track.querySelector('.tm-free--a'), fb = track.querySelector('.tm-free--b');
+  const narrow = matchMedia('(max-width: 1219px)');
+  let raf = 0, stuck = false;
+  const unstick = () => { if (!stuck) return; stuck = false; chip.classList.remove('is-stuck'); chip.style.top = chip.style.left = chip.style.width = ''; };
+  const follow = () => {
+    raf = 0;
+    if (!narrow.matches) return unstick();
+    const nh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 56;
+    const a = fa.getBoundingClientRect(), ok = fb.querySelector('.tm-ok');
+    const end = (ok || fb).getBoundingClientRect()[ok ? 'top' : 'bottom'] - 4;
+    // resting, the pill sits 40px above Discovery on the box's top edge; it pins (12px under the nav)
+    // once that spot passes under the nav, and the band leaves just above Audit's closing check
+    if (a.top - 40 >= nh + 12) return unstick();
+    if (!stuck) { stuck = true; chip.classList.add('is-stuck'); }
+    const h = chip.offsetHeight, top = Math.min(nh, end - h);
+    if (end < nh) return unstick();
+    chip.style.left = (a.left - 12) + 'px';
+    chip.style.width = (a.width + 24) + 'px';
+    chip.style.top = top + 'px';
+  };
+  if (chip && fa && fb) {
+    const ask = () => { if (!raf) raf = requestAnimationFrame(follow); };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    follow();
   }
 }
 </script>
