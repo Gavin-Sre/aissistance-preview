@@ -370,7 +370,7 @@
   .wl-dlg-body { padding: 18px max(var(--gutter), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
   .wl-dlg--media .wl-dlg-body { padding: 14px max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left)); }
   .wl-nav { padding: 10px max(var(--gutter), env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
-  .wl-langs button { min-width: 0; flex: 1 1 0; padding: 7px 12px; }
+  .wl-langs button { min-width: 0; flex: 1 1 30%; padding: 7px 12px; }
   .wl-page-top { padding: 12px 16px; }
   .wl-page-grid { padding: 18px 16px 26px; }
 }

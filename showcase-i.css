@@ -382,12 +382,31 @@
 .si-c-voice .si-media { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 .si-quote { position: relative; margin: 0; padding-left: 18px; border-left: 1px solid var(--gold-mid); font: 300 clamp(16px, 5.6cqw, 34px)/1.42 var(--f-display); letter-spacing: -.003em; color: var(--ink); text-wrap: pretty; }
 .si-ex { margin: 0; font: 400 clamp(13px, 2.3cqw, 15px)/1.4 var(--f-text); color: var(--dim); }
+/* Brand Voice rules (16 Dec 2026): Nara's real avoided words, struck through in gold as the card lands
+   (.is-here, set with the active step), and two "no" rules. Smaller cards show fewer chips, then none. */
+.si-rules { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.si-rules-k { margin: 0; font: 500 clamp(11px, 1.9cqw, 13px)/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.si-rules-l { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.si-rules-l li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid var(--line-gold); border-radius: 999px; font: 400 clamp(13px, 2.4cqw, 15px)/1.25 var(--f-text); color: var(--cream); white-space: nowrap; }
+.si-rules-l s { position: relative; text-decoration: none; color: color-mix(in srgb, var(--cream) 62%, transparent); }
+.si-rules-l s::after { content: ""; position: absolute; left: -3px; right: -3px; top: 54%; height: 1.5px; border-radius: 1px; background: var(--gold-hi); box-shadow: 0 0 6px rgba(224, 198, 118, .5); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease); }
+.si-rules-l li:nth-child(2) s::after { transition-delay: .18s; }
+.si-rules-l li:nth-child(3) s::after { transition-delay: .36s; }
+.si-rules-l li:nth-child(4) s::after { transition-delay: .54s; }
+.si-card.is-here .si-rules-l s::after { transform: none; transition-delay: calc(var(--si-rd, .9s) + var(--si-rn, 0s)); }
+.si-rules-l li:nth-child(2) { --si-rn: .18s; }
+.si-rules-l li:nth-child(3) { --si-rn: .36s; }
+.si-rules-l li:nth-child(4) { --si-rn: .54s; }
+.si-no svg { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
+@container (max-height: 300px) { .si-rules-l li:nth-child(4), .si-rules-l li:nth-child(6) { display: none; } .si-rules { padding-top: 8px; gap: 6px; } }
+@container (max-height: 230px) { .si-rules { display: none; } }
+@media (prefers-reduced-motion: reduce) { .si-rules-l s::after { transform: none; transition: none; } }
 @container (max-height: 190px) { .si-ex { display: none; } .si-c-voice .si-media { gap: 8px; } .si-quote { font-size: 15px; } }
 
-/* AI PDP: the serum's page in three languages */
+/* AI PDP: the serum's page in six languages */
 .si-c-pdp .si-media { display: flex; flex-direction: column; gap: 6px; }
-.si-mk { flex: none; display: flex; gap: 2px; margin: -6px 0 0 -10px; }
-.si-mk button { position: relative; min-height: 44px; padding: 0 10px; border: 0; background: none; cursor: pointer; font: 400 14px/1 var(--f-text); color: var(--dim); transition: color .3s var(--ease); -webkit-tap-highlight-color: transparent; }
+.si-mk { flex: none; display: flex; flex-wrap: wrap; gap: 0 2px; margin: -6px 0 0 -10px; }
+.si-mk button { position: relative; min-height: 40px; padding: 0 10px; white-space: nowrap; border: 0; background: none; cursor: pointer; font: 400 14px/1 var(--f-text); color: var(--dim); transition: color .3s var(--ease); -webkit-tap-highlight-color: transparent; }
 .si-mk button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 8px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease-out); }
 .si-mk button[aria-pressed=true] { color: var(--ink); }
 .si-mk button[aria-pressed=true]::after { transform: scaleX(1); }

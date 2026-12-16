@@ -17,7 +17,7 @@
   const nb = s => String(s == null ? '' : s).replace(/ /g, '&nbsp;');
   const num = n => Number(n).toLocaleString('en-US');
   const brand = L.brand || 'Nara';
-  const shortLang = n => String(n).replace(/^Bahasa Indonesia$/, 'Bahasa');
+  const shortLang = n => ({ 'Bahasa Indonesia': 'Bahasa ID', 'Bahasa Melayu': 'Bahasa MY' })[n] || String(n);
   const stamp = (tool, date) => `<p class="wl-stamp">Made by ${tool} for ${brand}&nbsp;· ${nb(date)}&nbsp;· unedited</p>`;
   const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2l10 5.8-10 5.8z" fill="currentColor"/></svg>';

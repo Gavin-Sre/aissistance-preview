@@ -114,6 +114,15 @@
 .row.rev .cell { border-bottom: 1px solid var(--line); }
 .cell img { max-width: 62%; max-height: 42%; width: auto; height: auto; opacity: .72; transition: opacity .3s; }
 .cell:hover img { opacity: 1; }
+/* colour on hover (mouse only): the row stops, the cell turns to a soft cream card and the brand's own colour logo fades in */
+.cell { position: relative; transition: background-color .35s var(--ease); }
+.cell img.lc { position: absolute; inset: 0; margin: auto; opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .row:hover { animation-play-state: paused; }
+  .cell.has-c:hover { background-color: #f3eee4; }
+  .cell.has-c:hover img { opacity: 0; }
+  .cell.has-c:hover img.lc { opacity: 1; }
+}
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .tick-foot { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--dim); }
 
@@ -604,12 +613,26 @@
             <div class="si-media">
               <p class="si-k" data-f="meta"></p>
               <blockquote class="si-quote" lang="en" data-f="text"></blockquote>
+              <!-- Nara's rules as set in its Brand Voice on staging (8026e7df…, read 16 Dec 2026): the struck words are
+                   from its avoided terms; "No medical claims" and "No exclamation marks" from its instructions.
+                   The excerpt above uses none of them (checked against the whole page). -->
+              <div class="si-rules">
+                <p class="si-rules-k">Ruled out by Nara's Brand Voice</p>
+                <ul class="si-rules-l" aria-label="Words and claims Nara's Brand Voice rules out">
+                  <li><s>miracle</s></li>
+                  <li><s>guaranteed</s></li>
+                  <li><s>whitening</s></li>
+                  <li><s>flawless</s></li>
+                  <li class="si-no"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M2.8 9.2l6.4-6.4"/></svg>No medical claims</li>
+                  <li class="si-no"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M2.8 9.2l6.4-6.4"/></svg>No exclamation marks</li>
+                </ul>
+              </div>
               <p class="si-ex">Excerpt from a product page our tools wrote</p>
               <span class="si-tint" aria-hidden="true"></span>
             </div>
             <figcaption class="si-stamp" data-f="stamp"></figcaption>
           </figure>
-          <figure class="si-card si-c-pdp" data-k="2" data-item="serum" aria-label="Real output: the serum's product page for three markets">
+          <figure class="si-card si-c-pdp" data-k="2" data-item="serum" aria-label="Real output: the serum's product page for six markets, in six languages">
             <div class="si-media">
               <div class="si-mk" role="group" aria-label="Choose a market"></div>
               <div class="si-pages"></div>
@@ -702,7 +725,7 @@
             <p class="si-kicker"><span class="si-num">03</span><span class="t-product">AI PDP</span></p>
             <h4 class="si-step-title">One product, a page for every market.</h4>
             <p class="si-line">Write it once and each marketplace gets its own page, in its own language.</p>
-            <p class="si-look"><span class="si-look-k">You're looking at:</span>The serum's Shopee Thailand page, written in Nara's voice. Tap Bahasa or English for its Tokopedia and own-site pages.</p>
+            <p class="si-look"><span class="si-look-k">You're looking at:</span>The serum's Shopee Thailand page, written in Nara's voice. Tap another language for its pages in Indonesia, Malaysia, Vietnam, the Philippines and on Nara's own site.</p>
           </div>
         </div>
       </li>
@@ -1175,7 +1198,13 @@
   /* Customer ticker */
   const LOGOS = [["Samsung","samsung.png"],["Nestlé","nestle.png"],["P&G","p-g.png"],["Panasonic","panasonic.png"],["Mars","mars.png"],["Ralph Lauren","ralph-lauren.png"],["Häfele","hafele.png"],["Oakley","oakley.png"],["Amore Pacific","amore-pacific.png"],["Decathlon","decathlon.png"],["Galderma","galderma.png"],["Bioré","biore.png"],["Cetaphil","cetaphil.png"],["Jergens","jergens.png"],["Boots","boots.png"],["Suntory","suntory.png"],["Kohler","kohler.png"],["Kellogg’s","kelloggs.png"],["Electrolux","electrolux.png"],["Curél","curel.png"],["Wrigley","wrigley.png"],["Blackmores","blackmores.png"],["Lotus’s","lotuss.png"],["Makro","makro.png"],["Michelin","michelin.png"],["Nivea","nivea.png"],["Alastin","alastin.png"],["Restylane","restylane.png"],["Eucerin","eucerin.png"],["Supersports","supersports.png"],["Unicharm","unicharm.png"],["Pigeon","pigeon.png"],["Ray-Ban","ray-ban.png"],["Royal Canin","royal-canin.png"],["Benzac","benzac.png"],["Pure Form","pure-form.png"],["Rojukiss","rojukiss.png"],["Konvy","konvy.png"]];
   const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const cells = list => list.map(([n, f]) => `<div class="cell"><img src="media/logos/${f}" alt="${esc(n)}" loading="lazy"></div>`).join('');
+  /* colour versions from each brand's own site or Wikimedia (media/LOGOS-AUDIT.md), shown on hover with a mouse */
+  const COLOR = new Set(["alastin.png", "amore-pacific.png", "benzac.png", "biore.png", "blackmores.png", "boots.png", "cetaphil.png", "curel.png", "decathlon.png", "electrolux.png", "eucerin.png", "galderma.png", "hafele.png", "jergens.png", "kelloggs.png", "kohler.png", "konvy.png", "lotuss.png", "makro.png", "mars.png", "michelin.png", "nestle.png", "nivea.png", "oakley.png", "p-g.png", "panasonic.png", "pigeon.png", "ralph-lauren.png", "ray-ban.png", "restylane.png", "rojukiss.png", "royal-canin.png", "samsung.png", "suntory.png", "supersports.png", "unicharm.png", "wrigley.png"]);
+  const HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const cells = list => list.map(([n, f]) => {
+    const c = HOVER && COLOR.has(f);
+    return `<div class="cell${c ? ' has-c' : ''}"><img src="media/logos/${f}" alt="${esc(n)}" loading="lazy">${c ? `<img class="lc" src="media/logos-color/${f}" alt="" loading="lazy">` : ''}</div>`;
+  }).join('');
   const fill = (el, list) => { el.innerHTML = `<div>${cells(list)}</div><div aria-hidden="true">${cells(list)}</div>`; $$('[aria-hidden] img', el).forEach(i => i.alt = ''); };
   fill($('#row-a'), LOGOS.slice(0, 19)); fill($('#row-b'), LOGOS.slice(19));
   const ticker = $('#ticker');

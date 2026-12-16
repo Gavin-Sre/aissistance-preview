@@ -1481,11 +1481,11 @@
           f('stamp').innerHTML = stampTxt(`Written by ${D.tool.pdp}`, pg.date);
         }
       } else if (el.classList.contains('si-c-pdp')) {
-        const order = ['th', 'id', 'en'];
+        const order = ['th', 'id', 'ms', 'vi', 'tl', 'en'];
         const pgs = it ? order.map((l) => it.pdp.find((p) => p.lang === l)).filter(Boolean) : [];
         if (!pgs.length) c.ok = false;
         else {
-          const LANG = { th: 'Thai', id: 'Bahasa', en: 'English' };
+          const LANG = { th: 'Thai', id: 'Bahasa ID', ms: 'Bahasa MY', vi: 'Vietnamese', tl: 'Tagalog', en: 'English' };
           f('stamp').innerHTML = stampTxt('Made by AI PDP', pgs[0].date);
           el.querySelector('.si-mk').innerHTML = pgs.map((pg, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}">${LANG[pg.lang]}</button>`).join('');
           el.querySelector('.si-pages').innerHTML = pgs.map((pg, i) => {
@@ -1891,6 +1891,8 @@
       active = k;
       const g = grpOf[k];
       steps.forEach((s, i) => s.classList.toggle('is-active', i === k));
+      // the active step's real card (the Brand Voice card strikes Nara's banned words as it lands)
+      sec.querySelectorAll('.si-card').forEach((c) => c.classList.toggle('is-here', +c.dataset.k === k));
       groups.forEach((G, i) => {
         G.b.classList.toggle('is-active', i === g);
         if (i === g) G.b.setAttribute('aria-current', 'true'); else G.b.removeAttribute('aria-current');
