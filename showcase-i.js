@@ -158,6 +158,14 @@
   const TONES = ['Calm', 'Clear', 'Warm'];
   const SUBV = ['SERUMS', 'TH', 'VN'];
   const VLINE = 'Calm skin, all day.';
+  // Nara's rules, as its Brand Voice on staging has them: preferred terms, avoid terms, and "no hype, no
+  // exclamation marks, no medical or whitening claims" from its instructions. The avoided words get a gold
+  // line through them as the card draws.
+  const RULES = [
+    { k: 'USE', w: ['calm skin', 'gentle', 'daily'], x: false },
+    { k: 'NEVER SAY', w: ['miracle', 'whitening', 'guaranteed', 'flawless'], x: true },
+    { k: 'NO', w: ['hype', 'medical claims', '“!”'], x: false },
+  ];
   // a small wave: the voice mark (in the chip and on the voice card)
   function wave(x0, x1, cy, amp, ph = 0, n = 48, fan = null) {
     let d = '';
@@ -333,6 +341,11 @@
     const vPill = F(VC, 'path', { fill: url('lq') });
     const vPillG = new S(VC, 'si-hitglow', false);
     const vVerd = T(VC, 'ON VOICE', 'si-cap si-hit-t', 'capS');
+    const vRule = RULES.map((r) => ({
+      k: T(VC, r.k, 'si-cap si-cap-g', 'cap'),
+      w: r.w.map((w) => T(VC, w, r.x ? 'si-q si-rule-x' : 'si-q', 'q')),
+      s: r.w.map(() => (r.x ? new S(VC, 'si-strike', false, SH) : null)),
+    }));
 
     /* L0 threads (bottle label → sheet) */
     const TH = CL();
@@ -628,10 +641,38 @@
       TONES.forEach((w) => { toneX.push(x); x += tw(w, fs.tone, FONT.jost) + fs.tone * 0.9; });
       vLineW = tw(VLINE, fs.q, FONT.inter);
       verdW = tw('ON VOICE', fs.capS, FONT.mono, 0.1) + fs.capS * 1.6;
+      // the rules: each label with its words just after it; on narrow stages the words go on the line below.
+      // A row keeps as many words as fit inside the card (at least one)
+      const gap = fs.q * 0.9;
+      // (rows without strikes run as a list: "calm skin · gentle · daily")
+      ruleL = RULES.map((r, i) => {
+        const xs = [], ws = [];
+        let x = narrow ? 468 : 468 + tw(r.k, fs.cap, FONT.mono, 0.14) + fs.cap;
+        for (const w of r.w) {
+          const ww = tw(w, fs.q, FONT.inter), sep = r.x ? 0 : tw(' ·', fs.q, FONT.inter);
+          if (xs.length && x + ww + sep > 912) break;
+          xs.push(x); ws.push(ww); x += ww + (r.x ? gap : sep + gap * 0.5);
+        }
+        if (!r.x) vRule[i].w.forEach((n, j) => { n.e.textContent = r.w[j] + (j < xs.length - 1 ? ' ·' : ''); });
+        return { xs, ws };
+      });
+      // rows' baselines (label, words), the hairline and the checked line. Wide: each row on one line between
+      // the strands and the check. Narrow: label over words, spaced by the type; if the three rows would push
+      // the check too low (the smallest phones), the USE row goes
+      if (!narrow) ruleY = { ky: [532, 574, 616], wy: [532, 574, 616], on: [1, 1, 1], div: 488, ly: 680 };
+      else {
+        const lw = fs.q * 1.1, step = fs.cap * 0.8 + lw + fs.q * 0.55, k0 = 252 + fs.cap * 1.45;
+        const fit = (n) => k0 + (n - 1) * step + lw + fs.q * 2.1 <= 668;
+        const rows = fit(3) ? [0, 1, 2] : [1, 2];
+        const ky = [0, 0, 0], on = [0, 0, 0];
+        rows.forEach((r, n) => { ky[r] = k0 + n * step; on[r] = 1; });
+        const last = ky[2] + lw;
+        ruleY = { ky, wy: ky.map((y) => y + lw), on, div: last + fs.q * 0.6, ly: last + fs.q * 2.1 };
+      }
       platX = []; x = 178;
       PLAT.forEach((w) => { platX.push(x); x += tw(w, fs.capS, FONT.mono, 0.14) + fs.capS * 1.4; });
     }
-    let reqW = [], pillW = { y: 150, c: 170 }, toneX = [468, 560, 660], vLineW = 300, verdW = 150, platX = [178, 420, 560];
+    let reqW = [], pillW = { y: 150, c: 170 }, toneX = [468, 560, 660], vLineW = 300, verdW = 150, platX = [178, 420, 560], ruleL = [], ruleY = { ky: [], wy: [], on: [], div: 488, ly: 680 };
 
     const arrive = {};
     let sweepK = null, sweepT = -10;
@@ -786,20 +827,40 @@
         }
       }
 
-      /* ── brand voice: tone words, one voice in three strands, a new line checked ── */
+      /* ── brand voice: tone words, one voice in three strands, the brand's rules, a new line checked.
+         On narrow stages there is no room for both, so the rules take the place of the tones and strands ── */
       {
         const out = 1 - seg(vOut, 0, 0.7);
-        vTone.forEach((n, i) => { if (n.op(es(vIn, 0.22 + i * 0.08, 0.5 + i * 0.08) * out)) n.set('x', f(toneX[i])).set('y', 350); });
-        const NY = [404, 452, 500];
+        const wide = narrow ? 0 : 1;
+        vTone.forEach((n, i) => { if (n.op(wide * es(vIn, 0.22 + i * 0.08, 0.5 + i * 0.08) * out)) n.set('x', f(toneX[i])).set('y', 318); });
+        const NY = [380, 414, 448];
         vStr.forEach((s, i) => {
-          s.d(wave(468, 724, 452, 46, i * 1.15, 56, NY[i]));
-          s.op(out * (i === 1 ? 1 : 0.85), 0, es(vIn, 0.3 + i * 0.05, 0.72 + i * 0.05));
+          s.d(wave(468, 724, 414, 30, i * 1.15, 56, NY[i]));
+          s.op(wide * out * (i === 1 ? 1 : 0.85), 0, es(vIn, 0.3 + i * 0.05, 0.72 + i * 0.05));
         });
-        vNode.forEach((s, i) => { s.d(circ(730, NY[i], 6)); s.op(out * seg(vIn, 0.66, 0.8), 0, es(vIn, 0.66, 0.86)); });
-        vSub.forEach((n, i) => { if (n.op(es(vIn, 0.7 + i * 0.04, 0.9 + i * 0.03) * out)) n.set('x', 750).set('y', f(NY[i] + fs.cap * 0.36)); });
+        vNode.forEach((s, i) => { s.d(circ(730, NY[i], 6)); s.op(wide * out * seg(vIn, 0.66, 0.8), 0, es(vIn, 0.66, 0.86)); });
+        vSub.forEach((n, i) => { if (n.op(wide * es(vIn, 0.7 + i * 0.04, 0.9 + i * 0.03) * out)) n.set('x', 750).set('y', f(NY[i] + fs.cap * 0.36)); });
+        // the rules: what Nara says, never says and never claims
+        vRule.forEach((R_, i) => {
+          const L = ruleL[i] || { xs: [], ws: [] };
+          const ky = ruleY.ky[i], wy = ruleY.wy[i], on = ruleY.on[i] ? out : 0;
+          const t0 = 0.34 + i * 0.1;
+          if (R_.k.op(es(vIn, t0, t0 + 0.22) * on)) R_.k.set('x', 468).set('y', f(ky));
+          R_.w.forEach((n, j) => {
+            const shown = j < L.xs.length;
+            const o = shown ? es(vIn, t0 + 0.04 + j * 0.03, t0 + 0.26 + j * 0.03) * on : 0;
+            if (n.op(o)) n.set('x', f(L.xs[j])).set('y', f(wy));
+            const st = R_.s[j];
+            if (!st) return;
+            if (!shown) { st.op(0); return; }
+            const sy = wy - fs.q * 0.33;
+            st.d(hl(L.xs[j] - 3, sy, L.xs[j] + L.ws[j] + 3));
+            st.op(on, 0, es(vIn, t0 + 0.22 + j * 0.04, t0 + 0.36 + j * 0.04));
+          });
+        });
         const ck = es(vIn, 0.74, 1) * out;
-        vDiv.d(hl(468, 580, 912)); vDiv.op(ck, 0, es(vIn, 0.72, 0.95));
-        const ly = 650;
+        vDiv.d(hl(468, ruleY.div, 912)); vDiv.op(narrow ? ck : wide * out, 0, es(vIn, narrow ? 0.72 : 0.3, narrow ? 0.95 : 0.6));
+        const ly = ruleY.ly;
         if (vLine.op(ck)) vLine.set('y', f(ly));
         const uy = ly + fs.q * 0.5;
         vUnder.d(hl(468, uy, 468 + vLineW)); vUnder.op(ck, 0, ck);

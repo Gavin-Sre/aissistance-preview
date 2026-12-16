@@ -282,6 +282,8 @@
 .si-chip-aa { font-family: var(--f-display); font-weight: 300; fill: var(--ink); letter-spacing: -.01em; }
 .si-tone { font-family: var(--f-display); font-weight: 300; fill: var(--cream); }
 .si-q { font-family: var(--f-text); fill: var(--ink); }
+.si-rule-x { fill: color-mix(in srgb, var(--cream) 62%, transparent); }
+.si-strike { stroke-width: calc(var(--si-u) * 1.3px); }
 .si-req { font-family: var(--f-display); font-weight: 300; fill: var(--ink); }
 .si-narrow .si-long { display: none; }
 .si-dash { fill: none; stroke: rgba(224, 198, 118, .55); stroke-width: calc(var(--si-u) * 1px); stroke-dasharray: calc(var(--si-u) * 4px) calc(var(--si-u) * 4px); }
